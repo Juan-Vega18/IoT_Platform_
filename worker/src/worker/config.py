@@ -35,7 +35,7 @@ class Settings(BaseSettings):
     mqtt_username: str | None = None
     mqtt_password: SecretStr | None = None
     mqtt_client_id: str = Field(pattern=r"^[A-Za-z0-9_-]{1,64}$")
-    mqtt_session_expiry_seconds: int = Field(default=604800, ge=1)
+    mqtt_session_expiry_seconds: int = Field(default=604800, ge=1, le=4294967295)
     mqtt_shared_group: str = "ingesta"
     mqtt_tenant_filter: str = "+"
     mqtt_qos: Literal[1] = 1
