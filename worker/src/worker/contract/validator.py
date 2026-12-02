@@ -120,18 +120,43 @@ def _unwrap(value: Any) -> Any:
 
 def _read_str(value: Any) -> str | None:
     # U+0000 no cabe en una columna TEXT de PostgreSQL: no se usa como identidad.
-    return value if isinstance(value, str) and "\x00" not in value else None
+    return value if isinstance(value, str) and not _bad_string(value) else None
 
 
-def _contains_nul(value: Any) -> bool:
-    """``True`` si alguna clave o cadena contiene U+0000 (no representable en JSONB)."""
+_MAX_SAFE_INT = 9007199254740991  # 2**53 - 1 (ADR-003 §3)
+
+
+def _bad_string(text: str) -> bool:
+    """U+0000 o sustitutos UTF-16 aislados: válidos como escapes JSON, pero
+    PostgreSQL no los admite en JSONB ni en TEXT."""
+    return any(ch == "\x00" or "\ud800" <= ch <= "\udfff" for ch in text)
+
+
+def _find_unstorable(value: Any, path: str) -> tuple[str, str] | None:
+    """Busca valores que no se pueden guardar ni canonicalizar (JSONB, JCS).
+
+    Devuelve ``(ruta, motivo)`` con motivo ``"string"`` o ``"integer"``.
+    """
     if isinstance(value, str):
-        return "\x00" in value
+        return (path, "string") if _bad_string(value) else None
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return (path, "integer") if abs(value) > _MAX_SAFE_INT else None
     if isinstance(value, dict):
-        return any("\x00" in key or _contains_nul(item) for key, item in value.items())
+        for key, item in value.items():
+            child = _child_path(path, key)
+            if _bad_string(key):
+                return child, "string"
+            found = _find_unstorable(item, child)
+            if found is not None:
+                return found
     if isinstance(value, list):
-        return any(_contains_nul(item) for item in value)
-    return False
+        for index, item in enumerate(value):
+            found = _find_unstorable(item, f"{path}[{index}]")
+            if found is not None:
+                return found
+    return None
 
 
 def _read_int(value: Any) -> int | None:
@@ -391,14 +416,26 @@ def _validate(
             topic_node_id=topic_info.node_id,
         )
     document = cast(dict[str, Any], _unwrap(raw_document))
-    if _contains_nul(document):
-        # JSON válido, pero PostgreSQL no puede guardarlo en JSONB: si se aceptara,
-        # el INSERT fallaría en cada reentrega (mensaje venenoso). Los bytes
-        # originales se conservan igualmente en raw_messages.payload.
+    unstorable = _find_unstorable(document, "$")
+    if unstorable is not None:
+        # Si se aceptaran, el INSERT en JSONB o la huella JCS fallarían en cada
+        # reentrega (mensaje venenoso). Los bytes se conservan en raw_messages.
+        bad_path, reason = unstorable
+        if reason == "string":
+            return _rejected_from_document(
+                RejectionCode.INVALID_JSON,
+                document,
+                {
+                    "path": bad_path,
+                    "message": "cadena con U+0000 o sustituto UTF-16 aislado, "
+                    "no representable en JSONB",
+                },
+                topic_node_id=topic_info.node_id,
+            )
         return _rejected_from_document(
-            RejectionCode.INVALID_JSON,
+            RejectionCode.ENVELOPE_INVALID,
             document,
-            {"path": "", "message": "el JSON contiene U+0000, no representable en JSONB"},
+            {"path": bad_path, "message": "entero fuera de ±(2^53−1) (ADR-003 §3)"},
             topic_node_id=topic_info.node_id,
         )
 
