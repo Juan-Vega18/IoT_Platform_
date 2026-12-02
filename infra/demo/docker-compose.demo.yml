@@ -1,0 +1,136 @@
+# Demo completa de la plataforma: PostgreSQL, Mosquitto, worker, API, interfaz web y nodos
+# simulados por el banco de resiliencia (worker/bench/simulator.py).
+#
+#   docker compose -f infra/demo/docker-compose.demo.yml up --build
+#   → http://localhost:8080   (demo@lab.example.org / demo-metrologia)
+#
+# SOLO PARA DEMOSTRACIÓN. Las contraseñas de abajo son públicas y el broker es anónimo.
+#
+# Red: todos los servicios comparten el espacio de red de `red` y se hablan por 127.0.0.1.
+# Así el worker cumple sus guardas sin excepciones (MQTT sin TLS y PostgreSQL sin sslmode
+# solo se aceptan en localhost, ADR-002 §1) y nada escucha fuera salvo la web, publicada
+# únicamente en 127.0.0.1:8080 del anfitrión.
+
+name: iot-demo
+
+x-servicios: &servicios
+  image: iot-demo-servicios
+  build:
+    context: ../..
+    dockerfile: infra/demo/servicios.Dockerfile
+  network_mode: "service:red"
+  environment: &entorno
+    PG_ADMIN_URL: postgresql://iot_demo:iot_demo_solo_local@127.0.0.1:5432/iot_demo
+    WORKER_DB_PASSWORD: worker_demo_solo_local
+    API_DB_PASSWORD: api_demo_solo_local
+    DEMO_ADMIN_EMAIL: demo@lab.example.org
+    IOT_API_BOOTSTRAP_PASSWORD: demo-metrologia
+    IOT_API_DATABASE_URL: postgresql://iot_api_demo:api_demo_solo_local@127.0.0.1:5432/iot_demo
+    IOT_API_JWT_SECRET: demo-solo-local-no-usar-en-produccion-0123456789
+    IOT_API_MQTT_BROKER_HOST: localhost
+    IOT_API_MQTT_BROKER_PORT: "1883"
+    IOT_API_MQTT_BROKER_TLS: "false"
+
+services:
+  # Dueño del espacio de red compartido. Reutiliza la imagen de PostgreSQL para no
+  # descargar otra; solo duerme.
+  red:
+    image: postgres:16
+    entrypoint: ["sleep", "infinity"]
+    ports:
+      - "127.0.0.1:${DEMO_WEB_PORT:-8080}:8080"
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16
+    network_mode: "service:red"
+    depends_on: [red]
+    environment:
+      POSTGRES_DB: iot_demo
+      POSTGRES_USER: iot_demo
+      POSTGRES_PASSWORD: iot_demo_solo_local
+    command: ["postgres", "-c", "listen_addresses=127.0.0.1"]
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U iot_demo -d iot_demo"]
+      interval: 2s
+      timeout: 3s
+      retries: 60
+    restart: unless-stopped
+
+  mosquitto:
+    image: eclipse-mosquitto:2
+    network_mode: "service:red"
+    depends_on: [red]
+    volumes:
+      - ./mosquitto.demo.conf:/mosquitto/config/mosquitto.conf:ro
+      - mosquitto-data:/mosquitto/data
+    restart: unless-stopped
+
+  # Migraciones, logins de servicio, tipos de dispositivo y administrador. Termina y sale.
+  preparar:
+    <<: *servicios
+    command: ["sh", "/app/demo/preparar.sh"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  worker:
+    <<: *servicios
+    command: ["python", "-m", "worker"]
+    environment:
+      MQTT_HOST: 127.0.0.1
+      MQTT_PORT: "1883"
+      MQTT_TLS: "false"
+      MQTT_CLIENT_ID: worker-demo-1
+      MQTT_TENANT_FILTER: "+"
+      BROKER_ID: mosquitto-demo
+      DATABASE_URL: postgresql://iot_worker_demo:worker_demo_solo_local@127.0.0.1:5432/iot_demo
+    depends_on:
+      preparar: { condition: service_completed_successfully }
+      mosquitto: { condition: service_started }
+    restart: unless-stopped
+
+  api:
+    <<: *servicios
+    command: ["uvicorn", "app.main:create_app", "--factory", "--host", "127.0.0.1", "--port", "8000",
+              "--proxy-headers", "--forwarded-allow-ips", "127.0.0.1"]
+    depends_on:
+      preparar: { condition: service_completed_successfully }
+    restart: unless-stopped
+
+  # Nodos simulados: se registran por la API y publican por MQTT (ver sembrar.py).
+  simulador:
+    <<: *servicios
+    command: ["python", "/app/demo/sembrar.py"]
+    environment:
+      <<: *entorno
+      DEMO_TENANT: lab-demo
+      DEMO_RATE_HZ: "1"
+      DEMO_MINUTOS: "${DEMO_MINUTOS:-240}"
+    volumes:
+      - simulador-estado:/var/lib/iot-demo
+    depends_on:
+      worker: { condition: service_started }
+      api: { condition: service_started }
+
+  web:
+    build:
+      context: ../..
+      dockerfile: frontend/Dockerfile
+      args:
+        VITE_DEMO_NOTICE: >-
+          Los nodos son simulados por el banco de resiliencia; sus mensajes pasan por el broker,
+          el worker, PostgreSQL y la API reales.
+        VITE_DEMO_LOGIN: demo@lab.example.org demo-metrologia
+    image: iot-demo-web
+    network_mode: "service:red"
+    depends_on: [red, api]
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+  mosquitto-data:
+  simulador-estado:

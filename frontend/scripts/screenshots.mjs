@@ -1,31 +1,50 @@
-// Capturas de escritorio y móvil de cada pantalla contra el mock.
-// Uso: npm run dev (en otra terminal) y luego: node scripts/screenshots.mjs [salida] [tema]
+// Capturas de escritorio y móvil de cada pantalla contra la API real (la demo de infra/demo).
+// Uso: docker compose -f infra/demo/docker-compose.demo.yml up -d --build
+//      node scripts/screenshots.mjs [salida] [temas]       (temas: graphite,paper)
+// Variables: BASE_URL (http://localhost:8080), DEMO_EMAIL, DEMO_PASSWORD, SCALE.
 import { createRequire } from 'node:module'
-const { chromium, devices } = createRequire(import.meta.url)('playwright')
 import { mkdirSync } from 'node:fs'
+const { chromium, devices } = createRequire(import.meta.url)('playwright')
 
-const BASE = process.env.BASE_URL ?? 'http://localhost:5173'
+const BASE = process.env.BASE_URL ?? 'http://localhost:8080'
+const EMAIL = process.env.DEMO_EMAIL ?? 'demo@lab.example.org'
+const PASSWORD = process.env.DEMO_PASSWORD ?? 'demo-metrologia'
 const OUT = process.argv[2] ?? 'shots'
 const THEMES = (process.argv[3] ?? 'graphite').split(',')
 const SCALE = Number(process.env.SCALE ?? 1)
 mkdirSync(OUT, { recursive: true })
 
+// Los identificadores salen de la propia API: las capturas muestran evidencia real, no inventada.
+async function api(path, token) {
+  const res = await fetch(`${BASE}/api/v1${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} })
+  if (!res.ok) throw new Error(`${path}: ${res.status}`)
+  return res.json()
+}
+const login = await fetch(`${BASE}/api/v1/auth/login`, {
+  method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: EMAIL, password: PASSWORD }),
+}).then((r) => r.json())
+const token = login.access_token
+const raw = async (q) => (await api(`/raw-messages?limit=1&${q}`, token)).items[0]?.raw_message_id
+const conflict = await raw('classification=IDENTITY_CONFLICT')
+const badUtf8 = (await api('/raw-messages?limit=50&validation_status=REJECTED', token)).items.find((r) => r.rejection_code === 'INVALID_UTF8')?.raw_message_id
+const obs = (await api('/nodes/sim-env-01/observations?limit=1&order=asc&boot_counter=0&from_sequence=49', token)).items[0]?.observation_id
+
 const pages = [
-  ['login', '/login', null],
   ['nodos', '/nodos', 'table'],
-  ['nodo-serie', '/nodos/lab-a-env-001?vista=serie&rango=48h', '.chart canvas'],
-  ['nodo-serie-obs', '/nodos/lab-a-env-001?vista=serie&rango=48h&obs=12007311', '.reading'],
-  ['nodo-integridad', '/nodos/enose-01?vista=integridad', '.tape'],
-  ['nodo-recepciones', '/nodos/lab-a-env-001?vista=recepciones', 'tbody tr:visible, .rows li:visible'],
-  ['nodo-exportar', '/nodos/lab-a-env-001?vista=exportar', 'form'],
+  ['nodo-serie', '/nodos/sim-env-01?vista=serie&rango=1h', '.chart canvas'],
+  ['nodo-serie-obs', `/nodos/sim-env-01?vista=serie&rango=1h&obs=${obs}`, '.reading'],
+  ['nodo-integridad', '/nodos/sim-env-04?vista=integridad', '.tape'],
+  ['nodo-integridad-hueco', '/nodos/sim-env-01?vista=integridad', '.tape'],
+  ['nodo-recepciones', '/nodos/sim-env-01?vista=recepciones', 'tbody tr:visible, .rows li:visible'],
+  ['nodo-exportar', '/nodos/sim-env-02?vista=exportar', 'form'],
   ['integridad', '/integridad', '.tape'],
   ['evidencia', '/evidencia', 'tbody tr:visible, .rows li:visible'],
-  ['crudo-conflicto', '/evidencia/48029246', '.code'],
-  ['crudo-utf8', '/evidencia/9000000000003', '.code'],
+  ['crudo-conflicto', `/evidencia/${conflict}`, '.code'],
+  ['crudo-utf8', `/evidencia/${badUtf8}`, '.code'],
   ['nodo-nuevo', '/nodos/nuevo', 'form'],
   ['tipos', '/tipos', '.panel'],
   ['tipo-nuevo', '/tipos/nuevo?de=generic-env', 'textarea'],
-  ['nodo-sin-datos', '/nodos/lab-a-env-003', '.notice'],
+  ['nodo-sin-datos', '/nodos/sim-env-05', '.notice'],
 ]
 
 const browser = await chromium.launch()
@@ -40,20 +59,21 @@ for (const theme of THEMES) {
     const page = await ctx.newPage()
     page.on('console', (m) => m.type() === 'error' && errors.push(`${label} ${page.url()}: ${m.text()}`))
     page.on('pageerror', (e) => errors.push(`${label} ${page.url()}: ${e.message}`))
+    page.on('response', (r) => r.url().includes('/api/') && r.status() >= 400 && errors.push(`${label} ${r.status()} ${r.url()}`))
     await page.goto(`${BASE}/login`)
     await page.waitForSelector('#email')
-    if (label === 'desktop' || theme === THEMES[0]) await page.screenshot({ path: `${OUT}/${theme}-${label}-login.png`, fullPage: true })
-    await page.fill('#email', 'operador@lab-a.example')
-    await page.fill('#password', 'demo')
+    await page.screenshot({ path: `${OUT}/${theme}-${label}-login.png`, fullPage: true })
+    await page.fill('#email', EMAIL)
+    await page.fill('#password', PASSWORD)
     await page.click('button[type=submit]')
     await page.waitForURL('**/nodos')
-    for (const [name, path, sel] of pages.slice(1)) {
+    for (const [name, path, sel] of pages) {
       await page.goto(`${BASE}${path}`)
       if (sel) await page.waitForSelector(sel, { timeout: 15000 }).catch(() => errors.push(`${label} ${name}: no apareció ${sel}`))
-      await page.waitForTimeout(700)
+      await page.waitForTimeout(900)
       if (name === 'nodo-exportar') {
         await page.click('button[type=submit]')
-        await page.waitForSelector('.notice--ok, .notice--bad', { timeout: 15000 }).catch(() => errors.push(`${label} export: sin verificación`))
+        await page.waitForSelector('.notice--ok, .notice--bad', { timeout: 30000 }).catch(() => errors.push(`${label} export: sin verificación`))
       }
       await page.screenshot({ path: `${OUT}/${theme}-${label}-${name}.png`, fullPage: true })
     }
@@ -61,4 +81,4 @@ for (const theme of THEMES) {
   }
 }
 await browser.close()
-console.log(errors.length ? `ERRORES:\n${errors.join('\n')}` : 'sin errores de consola')
+console.log(errors.length ? `ERRORES:\n${errors.join('\n')}` : 'sin errores de consola ni respuestas 4xx/5xx')

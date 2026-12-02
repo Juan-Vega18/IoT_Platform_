@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { ApiError } from '../api/client'
-import { API_MOCK } from '../api/config'
+import { DEMO_LOGIN } from '../api/config'
 import { useAuth } from '../auth/AuthProvider'
 import { Identity } from '../components/Bits'
 import { Mark } from '../components/Icon'
@@ -65,9 +65,9 @@ export function LoginPage() {
           <button className="btn btn--primary" type="submit" disabled={busy || !email || !password}>
             {busy ? 'Comprobando…' : 'Iniciar sesión'}
           </button>
-          {API_MOCK && (
+          {DEMO_LOGIN && (
             <p className="muted small">
-              API simulada: usa cualquier correo y la contraseña <code className="m ink-2">demo</code>.
+              Cuenta de demostración: <code className="m ink-2">{DEMO_LOGIN.split(' ')[0]}</code> con la contraseña <code className="m ink-2">{DEMO_LOGIN.split(' ').slice(1).join(' ')}</code>.
             </p>
           )}
         </form>

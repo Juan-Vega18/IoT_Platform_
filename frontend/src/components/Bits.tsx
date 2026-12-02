@@ -1,6 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import type { Classification, HealthStatus, Severity, TimeQuality } from '../api/types'
-import { classificationHelp, classificationLabel, healthLabel, severityLabel, timeQualityLabel } from '../lib/labels'
+import { classificationHelp, classificationLabel, healthLabel, known, severityLabel, timeQualityLabel } from '../lib/labels'
 import { ago, int, utc } from '../lib/format'
 import { Icon } from './Icon'
 
@@ -23,14 +22,22 @@ export function Identity({ node, boot, seq, showNode = true }: { node?: string |
   )
 }
 
-const healthTone: Record<HealthStatus, string> = { receiving: 'chip--ok', late: 'chip--warn', silent: 'chip--bad', never: 'chip--muted', retired: 'chip--muted' }
-export function HealthChip({ status }: { status: HealthStatus }) {
+// La API declara estos campos como texto. Un valor que la interfaz no conoce se muestra tal cual,
+// con su código, en lugar de ocultarlo o traducirlo a ciegas.
+function Unknown({ code }: { code: string }) {
+  return <span className="chip" title="Valor que esta versión de la interfaz no reconoce">{code}</span>
+}
+
+const healthTone: Record<keyof typeof healthLabel, string> = { receiving: 'chip--ok', late: 'chip--warn', silent: 'chip--bad', never: 'chip--muted', retired: 'chip--muted' }
+export function HealthChip({ status }: { status: string }) {
+  if (!known(healthLabel, status)) return <Unknown code={status} />
   return <span className={`chip ${healthTone[status]}`}>{healthLabel[status]}</span>
 }
 
-const classTone: Record<Classification, string> = { NEW: 'chip--muted', GAP: 'chip--warn', OUT_OF_ORDER: 'chip--cool', DUPLICATED: '', IDENTITY_CONFLICT: 'chip--bad' }
-export function ClassChip({ c }: { c: Classification | null | undefined }) {
+const classTone: Record<keyof typeof classificationLabel, string> = { NEW: 'chip--muted', GAP: 'chip--warn', OUT_OF_ORDER: 'chip--cool', DUPLICATED: '', IDENTITY_CONFLICT: 'chip--bad' }
+export function ClassChip({ c }: { c: string | null | undefined }) {
   if (!c) return <span className="chip chip--bad">Rechazado</span>
+  if (!known(classificationLabel, c)) return <Unknown code={c} />
   return (
     <span className={`chip ${classTone[c]}`} title={classificationHelp[c]}>
       {classificationLabel[c]}
@@ -38,14 +45,16 @@ export function ClassChip({ c }: { c: Classification | null | undefined }) {
   )
 }
 
-const sevTone: Record<Severity, string> = { INFO: 'chip--muted', WARNING: 'chip--warn', CRITICAL: 'chip--bad' }
-export function SeverityChip({ s }: { s: Severity }) {
+const sevTone: Record<keyof typeof severityLabel, string> = { INFO: 'chip--muted', WARNING: 'chip--warn', CRITICAL: 'chip--bad' }
+export function SeverityChip({ s }: { s: string }) {
+  if (!known(severityLabel, s)) return <Unknown code={s} />
   return <span className={`chip ${sevTone[s]}`}>{severityLabel[s]}</span>
 }
 
-const tqTone: Record<TimeQuality, string> = { SYNCED: 'chip--muted', UNSYNCED: 'chip--warn', NO_DEVICE_TIME: 'chip--bad' }
-export function TimeQualityChip({ q }: { q: TimeQuality | null | undefined }) {
+const tqTone: Record<keyof typeof timeQualityLabel, string> = { SYNCED: 'chip--muted', UNSYNCED: 'chip--warn', NO_DEVICE_TIME: 'chip--bad' }
+export function TimeQualityChip({ q }: { q: string | null | undefined }) {
   if (!q) return <span className="muted">—</span>
+  if (!known(timeQualityLabel, q)) return <Unknown code={q} />
   return <span className={`chip ${tqTone[q]}`}>{timeQualityLabel[q]}</span>
 }
 

@@ -66,32 +66,62 @@ export function ReceptionsTable({ items, showNode = true, compact = false }: { i
   )
 }
 
+// Texto de cada evento a partir de sus `details` reales (worker/persistence/repository.py y
+// backend/app). Solo se usan las claves que vienen: si falta una, no se inventa ni se imprime
+// "undefined"; un evento desconocido se muestra con sus detalles tal cual.
 function detailText(e: AuditEvent): string {
-  const d = e.details as Record<string, unknown>
+  const d = (e.details ?? {}) as Record<string, unknown>
+  const has = (k: string) => d[k] !== undefined && d[k] !== null
+  const short = (k: string) => String(d[k]).slice(0, 12)
   switch (e.event_type) {
     case 'SEQUENCE_GAP_DETECTED':
-      return `Arranque ${d.boot_counter}: faltaban las secuencias ${d.from} a ${d.to} (${Number(d.to) - Number(d.from) + 1}).`
+      return has('from') && has('to')
+        ? `Faltaban las secuencias ${d.from} a ${d.to} (${Number(d.to) - Number(d.from) + 1}) antes de esta recepción.`
+        : 'Faltaban secuencias antes de esta recepción.'
     case 'OUT_OF_ORDER_RECEIVED':
-      return `Arranque ${d.boot_counter}: llegaron ${d.count} secuencias atrasadas (${d.from} a ${d.to}) desde el respaldo del nodo.`
+      return 'Llegó una secuencia menor que la última del arranque: rellena un hueco (típico del respaldo del nodo).'
     case 'DUPLICATE_RECEIVED':
-      return `Arranque ${d.boot_counter}, secuencia ${d.sample_sequence}: mismo contenido, no crea dato nuevo.`
+      return 'Identidad ya guardada con la misma huella: reenvío, no crea dato nuevo.'
     case 'IDENTITY_CONFLICT':
-      return `Arranque ${d.boot_counter}, secuencia ${d.sample_sequence}: misma identidad con contenido distinto. La observación canónica no cambia.`
+      return `Misma identidad con contenido distinto${has('canonical_sha256') ? `: canónica ${short('canonical_sha256')}…, recibida ${short('received_sha256')}…` : ''}. La observación canónica no cambia.`
     case 'BOOT_REGRESSION':
-      return `Llegó el arranque ${d.received_boot_counter} después del ${d.previous_max_boot_counter}. ${d.hint ?? ''}`
+      return `Llegó el arranque ${d.boot_counter} cuando ya se conocía el ${d.max_known}.`
     case 'MESSAGE_REJECTED':
-      return `${d.rejection_code}: ${d.message ?? ''}`
+      return `${d.rejection_code ?? 'Rechazado'}. Se guardaron los bytes y se confirmó al broker.`
     case 'WORKER_DISCONNECTED':
-      return `${e.actor_id} perdió la conexión con el broker. ${d.reason ?? ''}`
+      return `${e.actor_id} perdió la conexión con el broker.${has('reason') ? ` ${d.reason}` : ''}`
     case 'WORKER_CONNECTED':
-      return `${e.actor_id} reconectó${d.session_present ? ' con la sesión persistente intacta' : ''}.`
+      return `${e.actor_id} conectó con ${d.broker_id ?? 'el broker'}${d.session_present ? ', con la sesión persistente intacta' : ', sesión nueva'}.`
     case 'NODE_REGISTERED':
-      return `Tipo ${d.device_type}, primer arranque esperado ${d.initial_boot_counter}.`
+      return `Tipo ${d.device_type_id} v${d.device_type_version}, primer arranque esperado ${d.initial_boot_counter}.`
     case 'NODE_RETIRED':
       return `Motivo: ${d.reason}`
-    default:
-      return JSON.stringify(d)
+    case 'MQTT_CREDENTIAL_ISSUED':
+      return `Credencial #${d.credential_id}${has('rotated_credential_id') ? `, sustituye a #${d.rotated_credential_id}` : ''}.`
+    case 'MQTT_CREDENTIAL_REVOKED':
+      return has('credential_id') ? `Credencial #${d.credential_id} revocada.` : 'Credencial revocada.'
+    case 'DEVICE_TYPE_VERSION_PUBLISHED':
+      return `${d.device_type_id} v${d.version}, SHA-256 ${short('schema_sha256')}…`
+    case 'LOGIN_SUCCEEDED':
+    case 'LOGIN_FAILED':
+    case 'LOGIN_THROTTLED':
+    case 'LOGOUT':
+      return [has('client_ip') && `Desde ${d.client_ip}`, has('reason') && String(d.reason)].filter(Boolean).join('. ')
+    case 'PLATFORM_ADMIN_BOOTSTRAPPED':
+      return `${d.email ?? ''}`
+    case 'TENANT_CREATED':
+      return `${d.name ?? ''}`
+    default: {
+      const keys = Object.keys(d)
+      return keys.length ? JSON.stringify(d) : ''
+    }
   }
+}
+
+function actorText(e: AuditEvent): string {
+  if (e.actor_type === 'user') return `usuario #${e.actor_id}`
+  if (e.actor_type === 'worker') return e.actor_id
+  return `${e.actor_type} ${e.actor_id}`.trim()
 }
 
 /** Traza de auditoría sobre una espina: cuándo (reloj del servidor), qué, quién. */
@@ -105,11 +135,11 @@ export function AuditTrail({ events, showNode = false }: { events: AuditEvent[];
             <strong style={{ fontWeight: 500 }}>{eventLabel[e.event_type] ?? e.event_type}</strong>
             {e.severity !== 'INFO' && <SeverityChip s={e.severity} />}
             {showNode && e.node_id && <Link className="link m small" to={`/nodos/${e.node_id}?vista=integridad`}>{e.node_id}</Link>}
-            <span className={`small ${e.actor_type === 'user' ? 'amber' : 'muted'}`}>{e.actor_type === 'user' ? e.actor_id : e.actor_type === 'worker' ? e.actor_id : e.actor_type}</span>
+            <span className={`small ${e.actor_type === 'user' ? 'amber' : 'muted'}`}>{actorText(e)}</span>
           </div>
           <div className="details">
             {detailText(e)}{' '}
-            {e.raw_message_id && <Link className="link" to={`/evidencia/${e.raw_message_id}`}>Ver recepción</Link>}
+            {e.raw_message_id != null && <Link className="link" to={`/evidencia/${e.raw_message_id}`}>Ver recepción #{e.raw_message_id}</Link>}
           </div>
         </li>
       ))}

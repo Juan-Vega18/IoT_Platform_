@@ -9,7 +9,7 @@ import { Icon } from '../components/Icon'
 import { ErrorState, Notice, SkeletonBlock } from '../components/States'
 import { base64ToBytes, hexDump, sha256Hex, strictUtf8 } from '../lib/bytes'
 import { bytes as fmtBytes, utc } from '../lib/format'
-import { classificationHelp, rejectionHelp } from '../lib/labels'
+import { classificationHelp, known, rejectionHelp } from '../lib/labels'
 
 type View = 'text' | 'hex' | 'pretty'
 
@@ -52,7 +52,8 @@ export function RawMessagePage() {
   if (q.isLoading) return <div className="page"><SkeletonBlock height={420} /></div>
   if (q.isError || !d || !payload) return <div className="page"><ErrorState error={q.error} retry={() => void q.refetch()} /></div>
 
-  const badOffset = typeof d.rejection_detail?.byte_offset === 'number' ? (d.rejection_detail.byte_offset as number) : null
+  const detail = d.rejection_detail as Record<string, unknown> | null
+  const badOffset = typeof detail?.byte_offset === 'number' ? detail.byte_offset : null
   const match = verified ? verified.sha === d.payload_sha256 && verified.size === d.payload_size : null
   const download = () => {
     const url = URL.createObjectURL(new Blob([payload as BlobPart], { type: 'application/octet-stream' }))
@@ -89,10 +90,19 @@ export function RawMessagePage() {
               La huella no coincide. Guardado <span className="m">{d.payload_sha256}</span>, calculado <span className="m">{verified?.sha}</span>. No uses este contenido hasta revisarlo.
             </Notice>
           )}
+          {d.integrity.sha256_matches && d.integrity.size_matches ? (
+            <Notice tone="ok">
+              PostgreSQL también recalculó la huella sobre los bytes guardados ({fmtBytes(d.integrity.computed_size)}): coincide con la registrada al recibir.
+            </Notice>
+          ) : (
+            <Notice tone="bad">
+              PostgreSQL recalculó la huella de los bytes guardados y no coincide con la registrada: guardada <span className="m">{d.integrity.stored_sha256}</span> ({d.integrity.stored_size} B), recalculada <span className="m">{d.integrity.computed_sha256}</span> ({d.integrity.computed_size} B).
+            </Notice>
+          )}
           {d.validation_status === 'REJECTED' && d.rejection_code && (
             <Notice tone="bad">
-              <strong style={{ fontWeight: 500 }}>Rechazado: {d.rejection_code}.</strong> {rejectionHelp[d.rejection_code]} Se guardó igual, con este código, y se confirmó al broker.
-              {d.rejection_detail && <pre className="m small" style={{ margin: '8px 0 0', whiteSpace: 'pre-wrap' }}>{JSON.stringify(d.rejection_detail, null, 2)}</pre>}
+              <strong style={{ fontWeight: 500 }}>Rechazado: {d.rejection_code}.</strong> {known(rejectionHelp, d.rejection_code) ? rejectionHelp[d.rejection_code] : null} Se guardó igual, con este código, y se confirmó al broker.
+              {detail && <pre className="m small" style={{ margin: '8px 0 0', whiteSpace: 'pre-wrap' }}>{JSON.stringify(detail, null, 2)}</pre>}
             </Notice>
           )}
 
@@ -148,7 +158,7 @@ export function RawMessagePage() {
               ) : (
                 <p className="muted">No se pudo leer la identidad del mensaje. El nodo del topic es <span className="m ink-2">{d.node_id ?? '—'}</span>.</p>
               )}
-              {d.classification && <p className="muted small" style={{ marginTop: 10 }}>{classificationHelp[d.classification]}</p>}
+              {known(classificationHelp, d.classification) && <p className="muted small" style={{ marginTop: 10 }}>{classificationHelp[d.classification]}</p>}
               <div className="flex flex-wrap gap-3" style={{ marginTop: 12 }}>
                 {d.observation_id && d.node_id && <Link className="link small" to={`/nodos/${d.node_id}?vista=serie&obs=${d.observation_id}`}>Abrir la observación</Link>}
                 {d.canonical_raw_message_id && d.classification !== 'IDENTITY_CONFLICT' && <Link className="link small" to={`/evidencia/${d.canonical_raw_message_id}`}>Ver la recepción canónica</Link>}

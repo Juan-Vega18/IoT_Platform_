@@ -57,7 +57,8 @@ export function IntegrityPage() {
                 <tbody>
                   {withData.map((n, i) => {
                     const r = reports[i]
-                    const cur = r?.data?.boots[0]
+                    // El arranque actual es el de mayor boot_counter; no se depende del orden de la respuesta.
+                    const cur = r?.data?.boots.reduce<(typeof r.data.boots)[number] | undefined>((a, b) => (!a || b.boot_counter > a.boot_counter ? b : a), undefined)
                     return (
                       <tr key={n.node_id}>
                         <td><Link className="row-link m" to={`/nodos/${n.node_id}?vista=integridad`}>{n.node_id}</Link></td>

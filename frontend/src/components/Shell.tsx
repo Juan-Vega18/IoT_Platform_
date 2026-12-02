@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
-import { API_MOCK } from '../api/config'
+import { DEMO_NOTICE } from '../api/config'
 import { useAuth } from '../auth/AuthProvider'
 import { Icon, Mark } from './Icon'
 
@@ -113,11 +113,11 @@ export function Shell({ children }: { children: ReactNode }) {
           Salir
         </button>
       </div>
-      {API_MOCK && (
+      {DEMO_NOTICE && (
         <div className="mockbar" role="note">
           <div>
-            <strong>API simulada.</strong>
-            <span>Los nodos, valores y eventos de esta pantalla son datos generados para desarrollo, no mediciones.</span>
+            <strong>Demostración.</strong>
+            <span>{DEMO_NOTICE}</span>
           </div>
         </div>
       )}

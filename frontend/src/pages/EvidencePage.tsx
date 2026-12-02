@@ -6,7 +6,7 @@ import type { Classification } from '../api/types'
 import { useAuth } from '../auth/AuthProvider'
 import { ReceptionsTable } from '../components/Evidence'
 import { Empty, ErrorState, SkeletonRows } from '../components/States'
-import { classificationLabel } from '../lib/labels'
+import { classificationLabel, known } from '../lib/labels'
 
 /** Paginación por cursor: guarda la pila de cursores para poder volver atrás. */
 export function usePager() {
@@ -78,7 +78,7 @@ export function EvidencePage() {
   const nodes = useQuery({ queryKey: ['nodes', tenant?.tenant_id], queryFn: () => api.nodes(tenant!.tenant_id, 'all'), enabled: !!tenant })
   const q = useQuery({
     queryKey: ['raw', node, status, cls, pager.cursor, tenant?.tenant_id],
-    queryFn: () => api.rawMessages({ node_id: node || undefined, validation_status: (status || undefined) as 'ACCEPTED' | 'REJECTED' | undefined, classification: cls || undefined, limit: 50, cursor: pager.cursor }),
+    queryFn: () => api.rawMessages({ node_id: node || undefined, validation_status: status === 'ACCEPTED' || status === 'REJECTED' ? status : undefined, classification: known(classificationLabel, cls) ? cls : undefined, limit: 50, cursor: pager.cursor }),
     placeholderData: (prev) => prev,
   })
   return (

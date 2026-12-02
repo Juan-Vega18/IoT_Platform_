@@ -1,0 +1,14 @@
+# Contexto (raíz del repo) de infra/demo/servicios.Dockerfile. BuildKit lee este archivo por su nombre.
+**/node_modules
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+frontend
+firmware
+docs/paper
+docs/legacy-enose
+worker/bench/runs
+worker/bench/reports
+.git
