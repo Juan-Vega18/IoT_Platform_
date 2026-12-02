@@ -97,3 +97,19 @@ def test_json_malformado_es_invalido(
 
     assert isinstance(result, Rejected)
     assert result.code is RejectionCode.INVALID_JSON
+
+
+def test_u0000_se_rechaza_y_no_contamina_la_identidad(
+    registry: InMemoryRegistry,
+    topic_for: Callable[..., str],
+) -> None:
+    # JSONB y TEXT de PostgreSQL no admiten U+0000: aceptarlo bloquearía la cola.
+    for payload in (
+        b'{"schema_version": "1.0", "data": {"x": "a\\u0000b"}}',
+        b'{"schema_version": "1.0", "data": {"a\\u0000": 1}}',
+        b'{"schema_version": "1.0", "node": {"id": "n\\u0000", "boot_counter": 1}}',
+    ):
+        result = validate(topic_for(), payload, registry)
+        assert isinstance(result, Rejected), payload
+        assert result.code is RejectionCode.INVALID_JSON, payload
+        assert result.node_id is None or "\x00" not in result.node_id
