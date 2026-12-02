@@ -72,8 +72,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             allow_headers=["Authorization", "Content-Type"],
         )
 
-    for router in (auth.router, users.router, tenants.router, device_types.router,
-                   nodes.router):
+    for router in (auth.router, users.router, tenants.router, device_types.router, nodes.router):
         app.include_router(router, prefix=API_PREFIX)
     queries = _optional_router("app.queries.router")
     if queries is not None:

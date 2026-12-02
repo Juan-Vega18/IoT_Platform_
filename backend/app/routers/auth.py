@@ -43,7 +43,7 @@ from app.services.users import load_user
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
-_401 = {401: {"model": Problem}}
+_401: dict[int | str, dict[str, Any]] = {401: {"model": Problem}}
 
 
 async def _issue_session(
@@ -157,8 +157,12 @@ async def login(
             actor_type="system",
             actor_id="api",
             severity="WARNING",
-            details={"email": email, "reason": reason, "user_id": row.user_id if row else None,
-                     **meta},
+            details={
+                "email": email,
+                "reason": reason,
+                "user_id": row.user_id if row else None,
+                **meta,
+            },
         )
         await db.commit()
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Email o contraseña incorrectos")
@@ -222,8 +226,12 @@ async def refresh(
             actor_type="system",
             actor_id="api",
             severity="CRITICAL",
-            details={"user_id": row.user_id, "family_id": str(row.family_id),
-                     "token_id": str(row.token_id), **meta},
+            details={
+                "user_id": row.user_id,
+                "family_id": str(row.family_id),
+                "token_id": str(row.token_id),
+                **meta,
+            },
         )
         await db.commit()
         raise unauthorized

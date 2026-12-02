@@ -57,8 +57,11 @@ async def list_device_types(
     return [_to_model(r) for r in rows]
 
 
-@router.get("/{device_type_id}/versions/{version}", response_model=DeviceType,
-            responses={404: {"model": Problem}})
+@router.get(
+    "/{device_type_id}/versions/{version}",
+    response_model=DeviceType,
+    responses={404: {"model": Problem}},
+)
 async def get_device_type(
     device_type_id: Slug,
     version: int,
@@ -86,8 +89,10 @@ async def publish_version(
     """Publica una versión nueva. La usan la API y el CLI de arranque."""
     errors = check_data_schema(body.data_schema)
     if errors:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT,
-                            detail={"title": "Esquema no válido", "errors": errors})
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail={"title": "Esquema no válido", "errors": errors},
+        )
     # Serializa publicaciones del mismo tipo para que "última + 1" sea exacta.
     await db.execute(
         text("SELECT pg_advisory_xact_lock(hashtextextended('device_type:' || :id, 0))"),
@@ -140,13 +145,20 @@ async def publish_version(
         event_type="DEVICE_TYPE_VERSION_PUBLISHED",
         actor_type="user" if actor_type == "user" else "system",
         actor_id=actor_id,
-        details={"device_type_id": body.device_type_id, "version": body.version,
-                 "schema_sha256": digest.hex()},
+        details={
+            "device_type_id": body.device_type_id,
+            "version": body.version,
+            "schema_sha256": digest.hex(),
+        },
     )
 
 
-@router.post("", response_model=DeviceType, status_code=status.HTTP_201_CREATED,
-             responses={409: {"model": Problem}, 422: {"model": Problem}})
+@router.post(
+    "",
+    response_model=DeviceType,
+    status_code=status.HTTP_201_CREATED,
+    responses={409: {"model": Problem}, 422: {"model": Problem}},
+)
 async def create_device_type_version(
     body: DeviceTypeCreate,
     admin: CurrentUser = Depends(require_platform_admin),

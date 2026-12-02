@@ -65,7 +65,7 @@ class User(BaseModel):
 
 class Session(BaseModel):
     access_token: str
-    token_type: Literal["bearer"] = "bearer"
+    token_type: Literal["bearer"] = "bearer"  # noqa: S105
     expires_in: int
     expires_at: datetime
     refresh_token: str

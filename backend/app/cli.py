@@ -43,8 +43,10 @@ async def create_admin(email: str, password: str) -> int:
             if uid is None:
                 uid = (
                     await db.execute(
-                        text("INSERT INTO users (email, password_hash) VALUES (:e, :h) "
-                             "RETURNING user_id"),
+                        text(
+                            "INSERT INTO users (email, password_hash) VALUES (:e, :h) "
+                            "RETURNING user_id"
+                        ),
                         {"e": email, "h": hash_password(password)},
                     )
                 ).scalar_one()
@@ -52,9 +54,14 @@ async def create_admin(email: str, password: str) -> int:
                 text("INSERT INTO platform_admins (user_id) VALUES (:u) ON CONFLICT DO NOTHING"),
                 {"u": uid},
             )
-            await record_event(db, event_type="PLATFORM_ADMIN_BOOTSTRAPPED", actor_type="system",
-                               actor_id="cli", severity="WARNING",
-                               details={"user_id": uid, "email": email})
+            await record_event(
+                db,
+                event_type="PLATFORM_ADMIN_BOOTSTRAPPED",
+                actor_type="system",
+                actor_id="cli",
+                severity="WARNING",
+                details={"user_id": uid, "email": email},
+            )
             await db.commit()
             return int(uid)
     finally:
@@ -73,8 +80,9 @@ async def seed_device_types(directory: Path) -> list[str]:
                     continue
                 exists = (
                     await db.execute(
-                        text("SELECT 1 FROM device_types WHERE device_type_id = :i "
-                             "AND version = :v"),
+                        text(
+                            "SELECT 1 FROM device_types WHERE device_type_id = :i AND version = :v"
+                        ),
                         {"i": match["id"], "v": int(match["v"])},
                     )
                 ).scalar_one_or_none()

@@ -230,9 +230,7 @@ def upgrade() -> None:
     op.execute("GRANT SELECT, INSERT, DELETE ON TABLE platform_admins TO iot_api")
     # Quitar a alguien de un tenant es una baja de pertenencia, no de identidad.
     op.execute("GRANT DELETE ON TABLE tenant_members TO iot_api")
-    op.execute(
-        "GRANT USAGE, SELECT ON SEQUENCE node_mqtt_credentials_credential_id_seq TO iot_api"
-    )
+    op.execute("GRANT USAGE, SELECT ON SEQUENCE node_mqtt_credentials_credential_id_seq TO iot_api")
     # El worker podrá validar credenciales en el futuro sin ver nada más de auth.
     op.execute("GRANT SELECT ON TABLE node_mqtt_credentials TO iot_worker")
 

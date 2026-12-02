@@ -18,8 +18,12 @@ from app.services.users import load_user
 router = APIRouter(prefix="/users", tags=["users"])
 
 
-@router.post("", response_model=User, status_code=status.HTTP_201_CREATED,
-             responses={409: {"model": Problem}})
+@router.post(
+    "",
+    response_model=User,
+    status_code=status.HTTP_201_CREATED,
+    responses={409: {"model": Problem}},
+)
 async def create_user(
     body: UserCreate,
     admin: CurrentUser = Depends(require_platform_admin),
@@ -35,7 +39,9 @@ async def create_user(
         ).scalar_one()
     except IntegrityError:
         await db.rollback()
-        raise HTTPException(status.HTTP_409_CONFLICT, "Ya existe un usuario con ese email") from None
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, "Ya existe un usuario con ese email"
+        ) from None
     if body.is_platform_admin:
         await db.execute(
             text("INSERT INTO platform_admins (user_id, granted_by) VALUES (:u, :g)"),
@@ -75,8 +81,9 @@ async def get_user(
     return found
 
 
-@router.patch("/{user_id}", response_model=User,
-              responses={404: {"model": Problem}, 409: {"model": Problem}})
+@router.patch(
+    "/{user_id}", response_model=User, responses={404: {"model": Problem}, 409: {"model": Problem}}
+)
 async def update_user(
     user_id: int,
     body: UserUpdate,

@@ -28,15 +28,21 @@ def check_data_schema(schema: dict[str, Any]) -> list[dict[str, str]]:
         errors.append({"field": "data_schema", "message": "El esquema supera 256 KiB"})
     declared = schema.get("$schema")
     if declared is not None and declared != "https://json-schema.org/draft/2020-12/schema":
-        errors.append({"field": "data_schema.$schema",
-                       "message": "Solo se admite JSON Schema 2020-12"})
+        errors.append(
+            {"field": "data_schema.$schema", "message": "Solo se admite JSON Schema 2020-12"}
+        )
     try:
         Draft202012Validator.check_schema(schema)
     except SchemaError as exc:
         path = ".".join(str(p) for p in exc.path)
-        errors.append({"field": "data_schema" + (f".{path}" if path else ""),
-                       "message": exc.message})
+        errors.append(
+            {"field": "data_schema" + (f".{path}" if path else ""), "message": exc.message}
+        )
     if schema.get("type") != "object":
-        errors.append({"field": "data_schema.type",
-                       "message": "data es un objeto (ADR-003): el esquema debe tener type 'object'"})
+        errors.append(
+            {
+                "field": "data_schema.type",
+                "message": "data es un objeto (ADR-003): el esquema debe tener type 'object'",
+            }
+        )
     return errors

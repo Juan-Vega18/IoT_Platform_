@@ -42,7 +42,7 @@ from app.schemas import (
 )
 
 router = APIRouter(tags=["nodes"])
-_ERR = {404: {"model": Problem}, 403: {"model": Problem}}
+_ERR: dict[int | str, dict[str, Any]] = {404: {"model": Problem}, 403: {"model": Problem}}
 
 # Periodo supuesto para clasificar la salud cuando el nodo no declara sampling.period_ms.
 DEFAULT_PERIOD_MS = 60_000
@@ -242,8 +242,13 @@ async def _issue_credential(
                 RETURNING credential_id
                 """
             ),
-            {"n": node_id, "h": hash_password(password), "pub": publish, "sub": subscribe,
-             "u": user.user_id},
+            {
+                "n": node_id,
+                "h": hash_password(password),
+                "pub": publish,
+                "sub": subscribe,
+                "u": user.user_id,
+            },
         )
     ).scalar_one()
     await record_event(
@@ -253,8 +258,12 @@ async def _issue_credential(
         tenant_id=tenant_id,
         node_id=node_id,
         severity="INFO" if previous is None else "WARNING",
-        details={"credential_id": credential_id, "rotated_credential_id": previous,
-                 "publish_topics": publish, "subscribe_topics": subscribe},
+        details={
+            "credential_id": credential_id,
+            "rotated_credential_id": previous,
+            "publish_topics": publish,
+            "subscribe_topics": subscribe,
+        },
     )
     return MqttSecret(
         credential_id=credential_id,
@@ -273,24 +282,27 @@ async def _issue_credential(
 @router.get("/tenants/{tenant_id}/nodes", response_model=list[Node], responses=_ERR)
 async def list_nodes(
     tenant_id: Slug,
-    node_status: str = Query(default="active", alias="status",
-                             pattern="^(active|retired|all)$"),
+    node_status: str = Query(default="active", alias="status", pattern="^(active|retired|all)$"),
     user: CurrentUser = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> list[Node]:
     await require_tenant_role(db, tenant_id, user, "viewer")
     where = " WHERE n.tenant_id = :t" + ("" if node_status == "all" else " AND n.status = :s")
     rows = (
-        await db.execute(text(_NODE_SQL + where + " ORDER BY n.node_id"),
-                         {"t": tenant_id, "s": node_status})
+        await db.execute(
+            text(_NODE_SQL + where + " ORDER BY n.node_id"), {"t": tenant_id, "s": node_status}
+        )
     ).all()
     creds = await _active_creds(db, [r.node_id for r in rows])
     return [_node(r, creds.get(r.node_id)) for r in rows]
 
 
-@router.post("/tenants/{tenant_id}/nodes", response_model=NodeCreated,
-             status_code=status.HTTP_201_CREATED,
-             responses={**_ERR, 409: {"model": Problem}, 422: {"model": Problem}})
+@router.post(
+    "/tenants/{tenant_id}/nodes",
+    response_model=NodeCreated,
+    status_code=status.HTTP_201_CREATED,
+    responses={**_ERR, 409: {"model": Problem}, 422: {"model": Problem}},
+)
 async def create_node(
     tenant_id: Slug,
     body: NodeCreate,
@@ -320,8 +332,14 @@ async def create_node(
                 VALUES (:n, :t, :d, :v, :a, :b)
                 """
             ),
-            {"n": body.node_id, "t": tenant_id, "d": body.device_type_id,
-             "v": body.device_type_version, "a": body.alias, "b": body.initial_boot_counter},
+            {
+                "n": body.node_id,
+                "t": tenant_id,
+                "d": body.device_type_id,
+                "v": body.device_type_version,
+                "a": body.alias,
+                "b": body.initial_boot_counter,
+            },
         )
     except IntegrityError:
         await db.rollback()
@@ -337,8 +355,9 @@ async def create_node(
         node_id=body.node_id,
         details=body.model_dump(),
     )
-    secret = await _issue_credential(db, settings, tenant_id=tenant_id, node_id=body.node_id,
-                                     user=user)
+    secret = await _issue_credential(
+        db, settings, tenant_id=tenant_id, node_id=body.node_id, user=user
+    )
     await db.commit()
     node = await load_node(db, body.node_id)
     assert node is not None
@@ -357,8 +376,11 @@ async def get_node(
     return node
 
 
-@router.patch("/nodes/{node_id}", response_model=Node,
-              responses={**_ERR, 409: {"model": Problem}, 422: {"model": Problem}})
+@router.patch(
+    "/nodes/{node_id}",
+    response_model=Node,
+    responses={**_ERR, 409: {"model": Problem}, 422: {"model": Problem}},
+)
 async def update_node(
     node_id: Slug,
     body: NodeUpdate,
@@ -371,8 +393,9 @@ async def update_node(
         raise HTTPException(status.HTTP_409_CONFLICT, "Un nodo dado de baja no se modifica")
     fields = body.model_dump(exclude_unset=True)
     if "device_type_version" in fields and fields["device_type_version"] is None:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT,
-                            "device_type_version no puede ser null")
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, "device_type_version no puede ser null"
+        )
     before = {"alias": row.alias, "device_type_version": row.device_type_version}
     after = {**before, **fields}
     changes = diff(before, after)
@@ -411,8 +434,9 @@ async def update_node(
     return node
 
 
-@router.post("/nodes/{node_id}/retire", response_model=Node,
-             responses={**_ERR, 409: {"model": Problem}})
+@router.post(
+    "/nodes/{node_id}/retire", response_model=Node, responses={**_ERR, 409: {"model": Problem}}
+)
 async def retire_node(
     node_id: Slug,
     body: NodeRetire,
@@ -424,18 +448,21 @@ async def retire_node(
     row = await _authorize_node(db, node_id, user, "owner", lock=True)
     if row.status == "retired":
         raise HTTPException(status.HTTP_409_CONFLICT, "El nodo ya está dado de baja")
-    await db.execute(text("UPDATE nodes SET status = 'retired' WHERE node_id = :n"),
-                     {"n": node_id})
+    await db.execute(text("UPDATE nodes SET status = 'retired' WHERE node_id = :n"), {"n": node_id})
     revoked = (
-        await db.execute(
-            text(
-                "UPDATE node_mqtt_credentials SET revoked_at = clock_timestamp(), "
-                "revoked_by = :u, revoke_reason = 'NODE_RETIRED' "
-                "WHERE node_id = :n AND revoked_at IS NULL RETURNING credential_id"
-            ),
-            {"n": node_id, "u": user.user_id},
+        (
+            await db.execute(
+                text(
+                    "UPDATE node_mqtt_credentials SET revoked_at = clock_timestamp(), "
+                    "revoked_by = :u, revoke_reason = 'NODE_RETIRED' "
+                    "WHERE node_id = :n AND revoked_at IS NULL RETURNING credential_id"
+                ),
+                {"n": node_id, "u": user.user_id},
+            )
         )
-    ).scalars().all()
+        .scalars()
+        .all()
+    )
     await record_event(
         db,
         event_type="NODE_RETIRED",
@@ -451,8 +478,9 @@ async def retire_node(
     return node
 
 
-@router.get("/nodes/{node_id}/mqtt-credentials", response_model=list[MqttCredentialInfo],
-            responses=_ERR)
+@router.get(
+    "/nodes/{node_id}/mqtt-credentials", response_model=list[MqttCredentialInfo], responses=_ERR
+)
 async def list_credentials(
     node_id: Slug,
     user: CurrentUser = Depends(get_current_user),
@@ -461,15 +489,19 @@ async def list_credentials(
     """Historial de credenciales del nodo (sin secretos)."""
     await _authorize_node(db, node_id, user, "operator")
     rows = (
-        await db.execute(text(_CRED_SQL + " WHERE node_id = :n ORDER BY credential_id DESC"),
-                         {"n": node_id})
+        await db.execute(
+            text(_CRED_SQL + " WHERE node_id = :n ORDER BY credential_id DESC"), {"n": node_id}
+        )
     ).all()
     return [_cred(r) for r in rows]
 
 
-@router.post("/nodes/{node_id}/mqtt-credentials", response_model=MqttSecret,
-             status_code=status.HTTP_201_CREATED,
-             responses={**_ERR, 409: {"model": Problem}})
+@router.post(
+    "/nodes/{node_id}/mqtt-credentials",
+    response_model=MqttSecret,
+    status_code=status.HTTP_201_CREATED,
+    responses={**_ERR, 409: {"model": Problem}},
+)
 async def rotate_credential(
     node_id: Slug,
     user: CurrentUser = Depends(get_current_user),
@@ -480,14 +512,18 @@ async def rotate_credential(
     row = await _authorize_node(db, node_id, user, "operator", lock=True)
     if row.status == "retired":
         raise HTTPException(status.HTTP_409_CONFLICT, "Un nodo dado de baja no recibe credenciales")
-    secret = await _issue_credential(db, settings, tenant_id=row.tenant_id, node_id=node_id,
-                                     user=user)
+    secret = await _issue_credential(
+        db, settings, tenant_id=row.tenant_id, node_id=node_id, user=user
+    )
     await db.commit()
     return secret
 
 
-@router.post("/nodes/{node_id}/mqtt-credentials/{credential_id}/revoke",
-             response_model=MqttCredentialInfo, responses={**_ERR, 409: {"model": Problem}})
+@router.post(
+    "/nodes/{node_id}/mqtt-credentials/{credential_id}/revoke",
+    response_model=MqttCredentialInfo,
+    responses={**_ERR, 409: {"model": Problem}},
+)
 async def revoke_credential(
     node_id: Slug,
     credential_id: int,
@@ -508,8 +544,9 @@ async def revoke_credential(
         )
     ).scalar_one_or_none()
     if updated is None:
-        raise HTTPException(status.HTTP_409_CONFLICT,
-                            "La credencial no existe para este nodo o ya está revocada")
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, "La credencial no existe para este nodo o ya está revocada"
+        )
     await record_event(
         db,
         event_type="MQTT_CREDENTIAL_REVOKED",

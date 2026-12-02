@@ -6,7 +6,7 @@ build-backend = "hatchling.build"
 name = "iot-api"
 version = "0.1.0"
 description = "API HTTP de la plataforma IoT: usuarios, tenants, nodos, tipos de dispositivo y consultas"
-readme = "README.md"
+readme = "API.md"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115",
@@ -57,7 +57,9 @@ ignore = ["S101", "B008"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S105", "S106"]
-"migrations/**" = ["S608"]
+"migrations/**" = ["S608", "E501"]
+"scripts/**" = ["S106"]
+"app/cli.py" = ["ASYNC240"]
 
 [tool.mypy]
 python_version = "3.12"

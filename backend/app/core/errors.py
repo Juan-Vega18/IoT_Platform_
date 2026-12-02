@@ -44,8 +44,13 @@ async def _http_exception(request: Request, exc: Exception) -> JSONResponse:
     assert isinstance(exc, StarletteHTTPException)
     headers = getattr(exc, "headers", None)
     if isinstance(exc.detail, dict):
-        return problem(exc.status_code, exc.detail.get("detail"), title=exc.detail.get("title"),
-                       errors=exc.detail.get("errors"), headers=headers)
+        return problem(
+            exc.status_code,
+            exc.detail.get("detail"),
+            title=exc.detail.get("title"),
+            errors=exc.detail.get("errors"),
+            headers=headers,
+        )
     return problem(exc.status_code, str(exc.detail) if exc.detail else None, headers=headers)
 
 

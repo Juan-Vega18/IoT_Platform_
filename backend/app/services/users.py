@@ -42,6 +42,7 @@ async def load_user(db: AsyncSession, user_id: int) -> User | None:
         is_active=row.is_active,
         is_platform_admin=row.is_platform_admin,
         created_at=row.created_at,
-        memberships=[Membership(tenant_id=m.tenant_id, name=m.name, role=m.role)
-                     for m in memberships],
+        memberships=[
+            Membership(tenant_id=m.tenant_id, name=m.name, role=m.role) for m in memberships
+        ],
     )

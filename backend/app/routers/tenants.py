@@ -32,7 +32,7 @@ from app.schemas import (
 )
 
 router = APIRouter(prefix="/tenants", tags=["tenants"])
-_404 = {404: {"model": Problem}, 403: {"model": Problem}}
+_404: dict[int | str, dict[str, Any]] = {404: {"model": Problem}, 403: {"model": Problem}}
 
 
 async def _get_tenant(db: AsyncSession, tenant_id: str, role: str | None) -> Tenant:
@@ -45,8 +45,12 @@ async def _get_tenant(db: AsyncSession, tenant_id: str, role: str | None) -> Ten
     return Tenant(tenant_id=row.tenant_id, name=row.name, created_at=row.created_at, role=role)
 
 
-@router.post("", response_model=Tenant, status_code=status.HTTP_201_CREATED,
-             responses={409: {"model": Problem}, 422: {"model": Problem}})
+@router.post(
+    "",
+    response_model=Tenant,
+    status_code=status.HTTP_201_CREATED,
+    responses={409: {"model": Problem}, 422: {"model": Problem}},
+)
 async def create_tenant(
     body: TenantCreate,
     admin: CurrentUser = Depends(require_platform_admin),
@@ -62,8 +66,9 @@ async def create_tenant(
         raise HTTPException(status.HTTP_409_CONFLICT, "El tenant ya existe") from None
     if body.owner_user_id is not None:
         exists = (
-            await db.execute(text("SELECT 1 FROM users WHERE user_id = :u"),
-                             {"u": body.owner_user_id})
+            await db.execute(
+                text("SELECT 1 FROM users WHERE user_id = :u"), {"u": body.owner_user_id}
+            )
         ).scalar_one_or_none()
         if exists is None:
             await db.rollback()
@@ -102,8 +107,10 @@ async def list_tenants(
             {"u": user.user_id, "admin": user.is_platform_admin},
         )
     ).all()
-    return [Tenant(tenant_id=r.tenant_id, name=r.name, created_at=r.created_at, role=r.role)
-            for r in rows]
+    return [
+        Tenant(tenant_id=r.tenant_id, name=r.name, created_at=r.created_at, role=r.role)
+        for r in rows
+    ]
 
 
 @router.get("/{tenant_id}", response_model=Tenant, responses=_404)
@@ -125,12 +132,15 @@ async def update_tenant(
 ) -> Tenant:
     role = await require_tenant_role(db, tenant_id, user, "owner")
     before = (
-        await db.execute(text("SELECT name FROM tenants WHERE tenant_id = :t FOR UPDATE"),
-                         {"t": tenant_id})
+        await db.execute(
+            text("SELECT name FROM tenants WHERE tenant_id = :t FOR UPDATE"), {"t": tenant_id}
+        )
     ).scalar_one()
     if before != body.name:
-        await db.execute(text("UPDATE tenants SET name = :n WHERE tenant_id = :t"),
-                         {"n": body.name, "t": tenant_id})
+        await db.execute(
+            text("UPDATE tenants SET name = :n WHERE tenant_id = :t"),
+            {"n": body.name, "t": tenant_id},
+        )
         await record_event(
             db,
             event_type="TENANT_UPDATED",
@@ -155,8 +165,9 @@ async def _members(db: AsyncSession, tenant_id: str) -> list[Member]:
             {"t": tenant_id},
         )
     ).all()
-    return [Member(tenant_id=r.tenant_id, user_id=r.user_id, email=r.email, role=r.role)
-            for r in rows]
+    return [
+        Member(tenant_id=r.tenant_id, user_id=r.user_id, email=r.email, role=r.role) for r in rows
+    ]
 
 
 @router.get("/{tenant_id}/members", response_model=list[Member], responses=_404)
@@ -171,8 +182,9 @@ async def list_members(
 
 async def _lock_and_count_owners(db: AsyncSession, tenant_id: str) -> int:
     # Bloquea el tenant para serializar cambios de pertenencia y no dejarlo sin owner.
-    await db.execute(text("SELECT 1 FROM tenants WHERE tenant_id = :t FOR UPDATE"),
-                     {"t": tenant_id})
+    await db.execute(
+        text("SELECT 1 FROM tenants WHERE tenant_id = :t FOR UPDATE"), {"t": tenant_id}
+    )
     count: int = (
         await db.execute(
             text("SELECT count(*) FROM tenant_members WHERE tenant_id = :t AND role = 'owner'"),
@@ -182,8 +194,11 @@ async def _lock_and_count_owners(db: AsyncSession, tenant_id: str) -> int:
     return count
 
 
-@router.put("/{tenant_id}/members/{user_id}", response_model=Member,
-            responses={**_404, 409: {"model": Problem}, 422: {"model": Problem}})
+@router.put(
+    "/{tenant_id}/members/{user_id}",
+    response_model=Member,
+    responses={**_404, 409: {"model": Problem}, 422: {"model": Problem}},
+)
 async def upsert_member(
     tenant_id: Slug,
     user_id: int,
@@ -228,8 +243,11 @@ async def upsert_member(
     return Member(tenant_id=tenant_id, user_id=user_id, email=target, role=body.role)
 
 
-@router.delete("/{tenant_id}/members/{user_id}", status_code=status.HTTP_204_NO_CONTENT,
-               responses={**_404, 409: {"model": Problem}})
+@router.delete(
+    "/{tenant_id}/members/{user_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses={**_404, 409: {"model": Problem}},
+)
 async def remove_member(
     tenant_id: Slug,
     user_id: int,
@@ -310,7 +328,7 @@ async def list_admin_events(
     rows = (
         await db.execute(
             text(
-                "SELECT audit_event_id, occurred_at, actor_type, actor_id, event_type, severity, "
+                "SELECT audit_event_id, occurred_at, actor_type, actor_id, event_type, severity, "  # noqa: S608 (solo fragmentos constantes; valores parametrizados)
                 "tenant_id, node_id, details FROM audit_events WHERE "
                 + " AND ".join(where)
                 + " ORDER BY audit_event_id DESC LIMIT :lim"
