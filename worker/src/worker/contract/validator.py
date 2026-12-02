@@ -119,7 +119,19 @@ def _unwrap(value: Any) -> Any:
 
 
 def _read_str(value: Any) -> str | None:
-    return value if isinstance(value, str) else None
+    # U+0000 no cabe en una columna TEXT de PostgreSQL: no se usa como identidad.
+    return value if isinstance(value, str) and "\x00" not in value else None
+
+
+def _contains_nul(value: Any) -> bool:
+    """``True`` si alguna clave o cadena contiene U+0000 (no representable en JSONB)."""
+    if isinstance(value, str):
+        return "\x00" in value
+    if isinstance(value, dict):
+        return any("\x00" in key or _contains_nul(item) for key, item in value.items())
+    if isinstance(value, list):
+        return any(_contains_nul(item) for item in value)
+    return False
 
 
 def _read_int(value: Any) -> int | None:
@@ -379,6 +391,16 @@ def _validate(
             topic_node_id=topic_info.node_id,
         )
     document = cast(dict[str, Any], _unwrap(raw_document))
+    if _contains_nul(document):
+        # JSON válido, pero PostgreSQL no puede guardarlo en JSONB: si se aceptara,
+        # el INSERT fallaría en cada reentrega (mensaje venenoso). Los bytes
+        # originales se conservan igualmente en raw_messages.payload.
+        return _rejected_from_document(
+            RejectionCode.INVALID_JSON,
+            document,
+            {"path": "", "message": "el JSON contiene U+0000, no representable en JSONB"},
+            topic_node_id=topic_info.node_id,
+        )
 
     # 5. Versión del contrato.
     schema_version = document.get("schema_version")
