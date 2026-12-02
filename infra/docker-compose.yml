@@ -1,0 +1,63 @@
+# Infraestructura local: broker MQTT + PostgreSQL.
+# El broker definitivo (EMQX o Mosquitto) sigue abierto (ADR-001), así que hay
+# un perfil para cada uno. Levanta solo uno:
+#   docker compose --env-file ../.env --profile mosquitto up -d
+#   docker compose --env-file ../.env --profile emqx up -d
+# Las contraseñas vienen de ../.env (ver .env.example); aquí no hay secretos.
+
+name: iot-platform
+
+services:
+  postgres:
+    # Para usar TimescaleDB, cambia la imagen por timescale/timescaledb:latest-pg16
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-iot_platform}
+      POSTGRES_USER: ${POSTGRES_USER:-iot}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mosquitto:
+    profiles: ["mosquitto"]
+    image: eclipse-mosquitto:2
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1883:1883"
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      # Crea infra/mosquitto/passwd localmente (ver infra/README.md); está en .gitignore
+      - ./mosquitto/passwd:/mosquitto/config/passwd:ro
+      - mosquitto-data:/mosquitto/data
+
+  emqx:
+    profiles: ["emqx"]
+    image: emqx/emqx:5.8
+    restart: unless-stopped
+    environment:
+      EMQX_NODE__NAME: emqx@127.0.0.1
+      EMQX_DASHBOARD__DEFAULT_PASSWORD: ${EMQX_DASHBOARD_PASSWORD:?Define EMQX_DASHBOARD_PASSWORD en .env}
+      # Sesiones persistentes en disco (sobreviven a reinicios del broker)
+      EMQX_DURABLE_SESSIONS__ENABLE: "true"
+      # Sin acceso anónimo: los clientes se autentican (configurar en el dashboard o por API)
+      EMQX_AUTHORIZATION__NO_MATCH: deny
+    ports:
+      - "127.0.0.1:1883:1883"
+      - "127.0.0.1:18083:18083"   # dashboard
+    volumes:
+      - emqx-data:/opt/emqx/data
+
+  # backend y worker se añadirán aquí cuando tengan imagen (aún sin implementar).
+
+volumes:
+  postgres-data:
+  mosquitto-data:
+  emqx-data:
