@@ -1,0 +1,33 @@
+# Infraestructura aislada del banco de resiliencia (T2.8).
+# Cada ejecución usa su propio proyecto de Compose y sus propios puertos, así
+# que varios escenarios pueden correr en paralelo sin compartir broker ni BD.
+#   BENCH_PG_PORT=56001 BENCH_MQTT_PORT=19001 \
+#     docker compose -p iotbench-x -f bench/docker-compose.bench.yml up -d --wait
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: iot_bench
+      POSTGRES_USER: iot_bench
+      POSTGRES_PASSWORD: iot_bench_only
+    ports:
+      - "127.0.0.1:${BENCH_PG_PORT:-56001}:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U iot_bench -d iot_bench"]
+      interval: 1s
+      timeout: 3s
+      retries: 30
+
+  mosquitto:
+    image: eclipse-mosquitto:2
+    ports:
+      - "127.0.0.1:${BENCH_MQTT_PORT:-19001}:1883"
+    volumes:
+      - ./mosquitto.bench.conf:/mosquitto/config/mosquitto.conf:ro
+      - mosquitto-data:/mosquitto/data
+
+volumes:
+  mosquitto-data:
