@@ -1,0 +1,40 @@
+name: Worker
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  worker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Levantar servicios de integración
+        run: |
+          docker compose -f infra/docker-compose.test.yml up -d --wait
+          for attempt in $(seq 1 30); do
+            if nc -z 127.0.0.1 18831; then
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "Mosquitto no respondió en 127.0.0.1:18831" >&2
+          exit 1
+
+      - name: Instalar y validar worker
+        working-directory: worker
+        run: |
+          uv venv --python 3.12 .venv
+          uv pip install --python .venv/bin/python -e '.[dev]'
+          .venv/bin/ruff check .
+          .venv/bin/mypy src
+          IOT_TEST_REQUIRE_INFRA=1 .venv/bin/pytest -q
+
+      - name: Limpiar servicios de integración
+        if: always()
+        run: docker compose -f infra/docker-compose.test.yml down -v
