@@ -113,3 +113,23 @@ def test_u0000_se_rechaza_y_no_contamina_la_identidad(
         assert isinstance(result, Rejected), payload
         assert result.code is RejectionCode.INVALID_JSON, payload
         assert result.node_id is None or "\x00" not in result.node_id
+
+
+def test_sustituto_aislado_y_entero_enorme_se_rechazan(
+    make_payload: Callable[[], dict[str, Any]],
+    registry: InMemoryRegistry,
+    topic_for: Callable[..., str],
+) -> None:
+    # Detectados por Codex en T2.6: pasaban validate y luego fallaban JSONB o JCS.
+    base = json.dumps(make_payload())
+    surrogate = base.replace('"data": {', '"data": {"s": "\\ud800", ', 1).encode()
+    result = validate(topic_for(), surrogate, registry)
+    assert isinstance(result, Rejected) and result.code is RejectionCode.INVALID_JSON
+
+    payload = make_payload()
+    payload["data"]["temperature_c"] = 2**53
+    result = validate(topic_for(), json.dumps(payload).encode(), registry)
+    assert isinstance(result, Rejected) and result.code is RejectionCode.ENVELOPE_INVALID
+
+    payload["data"]["temperature_c"] = 2**53 - 1
+    assert isinstance(validate(topic_for(), json.dumps(payload).encode(), registry), Accepted)
