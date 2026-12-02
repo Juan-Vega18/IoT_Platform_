@@ -126,6 +126,14 @@ def test_sustituto_aislado_y_entero_enorme_se_rechazan(
     result = validate(topic_for(), surrogate, registry)
     assert isinstance(result, Rejected) and result.code is RejectionCode.INVALID_JSON
 
+    for data, code in (
+        (br'{"\ud800":1}', RejectionCode.INVALID_JSON),
+        (br'{"\ud800":1,"\ud800":2}', RejectionCode.DUPLICATE_KEYS),
+    ):
+        result = validate(topic_for(), b'{"data":' + data + b"}", registry)
+        assert isinstance(result, Rejected) and result.code is code
+        assert result.detail["path"] == r'$.data["\ud800"]'
+
     payload = make_payload()
     payload["data"]["temperature_c"] = 2**53
     result = validate(topic_for(), json.dumps(payload).encode(), registry)
@@ -133,3 +141,20 @@ def test_sustituto_aislado_y_entero_enorme_se_rechazan(
 
     payload["data"]["temperature_c"] = 2**53 - 1
     assert isinstance(validate(topic_for(), json.dumps(payload).encode(), registry), Accepted)
+
+
+def test_salto_de_linea_final_no_pasa_los_patrones_del_sobre(
+    make_payload: Callable[[], dict[str, Any]],
+    registry: InMemoryRegistry,
+    topic_for: Callable[..., str],
+) -> None:
+    # En Python, "$" casa antes de un "\\n" final; el sobre debe rechazarlo.
+    for path, value in (("schema_version", "1.0\n"), ("device_type.id", "generic-env\n")):
+        payload = make_payload()
+        target = payload
+        *parents, leaf = path.split(".")
+        for key in parents:
+            target = target[key]
+        target[leaf] = value
+        result = validate(topic_for(), json.dumps(payload).encode(), registry)
+        assert isinstance(result, Rejected), path

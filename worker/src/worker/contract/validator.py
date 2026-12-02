@@ -1,7 +1,7 @@
-"""Validador puro del contrato de mensajes v1 (ADR-003 §2, §3, §4 y §8).
+"""Validador del contrato de mensajes v1 (ADR-003 §2, §3, §4 y §8).
 
-``validate`` nunca lanza: devuelve ``Accepted`` o ``Rejected``. El primer fallo
-gana en el orden documentado en la tarea T2.3 y en el ADR.
+El primer rechazo gana en el orden documentado en la tarea T2.3 y en el ADR.
+Las excepciones del registro se propagan para permitir la reentrega (ADR-004 §4).
 """
 
 from __future__ import annotations
@@ -9,13 +9,14 @@ from __future__ import annotations
 import json
 import math
 import re
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Iterator, Mapping
 from datetime import UTC, datetime
 from functools import lru_cache
 from typing import Any, cast
 
-from jsonschema import Draft202012Validator
+from jsonschema import Draft202012Validator, validators
 from jsonschema.exceptions import SchemaError, ValidationError
+from jsonschema.protocols import Validator
 
 from worker.contract.registry import Registry
 from worker.contract.schemas import envelope_schema
@@ -47,6 +48,30 @@ _SOURCE_QUALITY: dict[str, TimeQuality] = {
     "NONE": TimeQuality.NO_DEVICE_TIME,
 }
 _SOURCES_WITH_UTC = frozenset({"NTP", "GPS", "RTC", "ESTIMATED"})
+
+# Los stubs de jsonschema todavía no tipan validators.extend.
+def _anchored_pattern(
+    validator: Any, pattern: str, instance: Any, schema: Any
+) -> Iterator[ValidationError]:
+    """``pattern`` en el que ``$`` no admite un salto de línea final.
+
+    JSON Schema usa ``re.search`` y en Python ``$`` también casa antes de un
+    ``\\n`` final: ``"1.0\\n"`` o ``"lab-a-node-001\\n"`` pasarían el sobre.
+    """
+    if not isinstance(instance, str):
+        return
+    found = re.search(pattern, instance)
+    if found is None or (pattern.endswith("$") and found.end() != len(instance)):
+        yield ValidationError(f"{instance!r} does not match {pattern!r}")
+
+
+_StrictEnvelopeValidator: type[Validator] = validators.extend(  # type: ignore[no-untyped-call]
+    Draft202012Validator,
+    validators={"pattern": _anchored_pattern},
+    type_checker=Draft202012Validator.TYPE_CHECKER.redefine(
+        "integer", lambda _checker, value: isinstance(value, int) and not isinstance(value, bool)
+    ),
+)
 
 
 class _PairsObject:
@@ -87,7 +112,7 @@ def _parse_json(text: str) -> Any:
 def _child_path(path: str, key: str) -> str:
     if key.isidentifier():
         return f"{path}.{key}"
-    return f"{path}[{json.dumps(key, ensure_ascii=False)}]"
+    return f"{path}[{json.dumps(key, ensure_ascii=_bad_string(key))}]"
 
 
 def _find_duplicate(value: Any, path: str) -> tuple[str, str] | None:
@@ -160,7 +185,7 @@ def _find_unstorable(value: Any, path: str) -> tuple[str, str] | None:
 
 
 def _read_int(value: Any) -> int | None:
-    if isinstance(value, int) and not isinstance(value, bool):
+    if isinstance(value, int) and not isinstance(value, bool) and 0 <= value <= _MAX_SAFE_INT:
         return value
     return None
 
@@ -214,7 +239,7 @@ def _error_sort_key(error: ValidationError) -> tuple[tuple[str, ...], str]:
 
 
 def _first_error(
-    validator: Draft202012Validator, instance: Any
+    validator: Validator, instance: Any
 ) -> tuple[tuple[object, ...], str] | None:
     """Devuelve ``(partes de ruta, mensaje)`` del primer error determinista."""
     errors = sorted(validator.iter_errors(instance), key=_error_sort_key)
@@ -225,8 +250,8 @@ def _first_error(
 
 
 @lru_cache(maxsize=1)
-def _envelope_validator() -> Draft202012Validator:
-    return Draft202012Validator(dict(envelope_schema()))
+def _envelope_validator() -> Validator:
+    return _StrictEnvelopeValidator(dict(envelope_schema()))
 
 
 def _parse_utc(value: str) -> datetime:
@@ -325,12 +350,11 @@ def _rejected_from_document(
     )
 
 
-def _validate(
+def _parse_envelope(
     topic: str,
     payload: bytes,
-    registry: Registry,
     max_bytes: int,
-) -> Accepted | Rejected:
+) -> tuple[TopicInfo, dict[str, Any]] | Rejected:
     # 1. Tamaño (ADR-003 §3).
     if len(payload) > max_bytes:
         return _rejected_from_payload(
@@ -492,7 +516,7 @@ def _validate(
             topic_node_id=topic_info.node_id,
         )
 
-    # 8. Coherencia con el registro de nodos.
+    # 8. Coherencia del nodo del sobre con el topic.
     node_object = cast(dict[str, Any], document["node"])
     payload_node_id = cast(str, node_object["id"])
     if topic_info.node_id != payload_node_id:
@@ -508,19 +532,50 @@ def _validate(
             },
             topic_node_id=topic_info.node_id,
         )
-    node_info = registry.get_node(payload_node_id)
+
+    return topic_info, document
+
+
+def validate(
+    topic: str,
+    payload: bytes,
+    registry: Registry,
+    *,
+    max_bytes: int = 16384,
+) -> Accepted | Rejected:
+    """Valida un mensaje v1.
+
+    Nunca lanza por el contenido del mensaje; propaga las excepciones del registro.
+
+    El primer fallo gana en este orden: tamaño, UTF-8, topic, JSON, versión,
+    tiempo, sobre, registro, esquema de ``data`` y calidad temporal.
+    """
+    try:
+        envelope = _parse_envelope(topic, payload, max_bytes)
+    except Exception as error:  # noqa: BLE001 - los fallos de análisis son rechazos
+        return _rejected_from_payload(
+            RejectionCode.ENVELOPE_INVALID,
+            payload,
+            {"message": f"error interno del validador: {type(error).__name__}"},
+            topic_node_id=_topic_node_hint(topic),
+        )
+    if isinstance(envelope, Rejected):
+        return envelope
+    topic_info, document = envelope
+
+    node_info = registry.get_node(topic_info.node_id)
     if node_info is None:
         return _rejected_from_document(
             RejectionCode.UNKNOWN_NODE,
             document,
-            {"path": "$.node.id", "message": f"nodo no registrado: {payload_node_id!r}"},
+            {"path": "$.node.id", "message": f"nodo no registrado: {topic_info.node_id!r}"},
             topic_node_id=topic_info.node_id,
         )
     if node_info.status == "retired":
         return _rejected_from_document(
             RejectionCode.NODE_RETIRED,
             document,
-            {"path": "$.node.id", "message": f"nodo dado de baja: {payload_node_id!r}"},
+            {"path": "$.node.id", "message": f"nodo dado de baja: {topic_info.node_id!r}"},
             topic_node_id=topic_info.node_id,
         )
     if topic_info.tenant_id != node_info.tenant_id:
@@ -559,12 +614,34 @@ def _validate(
             topic_node_id=topic_info.node_id,
         )
 
-    # 9. Esquema de ``data``: solo telemetría; ``status`` deja ``data`` libre.
-    if message_type == "telemetry":
-        data = cast(dict[str, Any], document["data"])
+    data_schema = None
+    if topic_info.kind == "telemetry":
         data_schema = registry.get_data_schema(
             node_info.device_type_id, node_info.device_type_version
         )
+
+    try:
+        return _validate_data_and_build_accepted(topic_info, document, data_schema)
+    except Exception as error:  # noqa: BLE001 - los fallos de análisis son rechazos
+        return _rejected_from_document(
+            RejectionCode.ENVELOPE_INVALID,
+            document,
+            {"message": f"error interno del validador: {type(error).__name__}"},
+            topic_node_id=topic_info.node_id,
+        )
+
+
+def _validate_data_and_build_accepted(
+    topic_info: TopicInfo,
+    document: dict[str, Any],
+    data_schema: Mapping[str, Any] | None,
+) -> Accepted | Rejected:
+    device_type = cast(dict[str, Any], document["device_type"])
+    device_type_id = cast(str, device_type["id"])
+    device_type_version = cast(int, device_type["version"])
+
+    # 9. Esquema de ``data``: solo telemetría; ``status`` deja ``data`` libre.
+    if topic_info.kind == "telemetry":
         if data_schema is None:
             return _rejected_from_document(
                 RejectionCode.DATA_SCHEMA_INVALID,
@@ -573,15 +650,14 @@ def _validate(
                     "path": "$.data",
                     "message": (
                         "no hay esquema registrado para "
-                        f"({node_info.device_type_id!r}, "
-                        f"{node_info.device_type_version})"
+                        f"({device_type_id!r}, {device_type_version})"
                     ),
                 },
                 topic_node_id=topic_info.node_id,
             )
         try:
             data_validator = Draft202012Validator(dict(data_schema))
-            data_problem = _first_error(data_validator, data)
+            data_problem = _first_error(data_validator, document["data"])
         except SchemaError as error:
             return _rejected_from_document(
                 RejectionCode.DATA_SCHEMA_INVALID,
@@ -619,45 +695,25 @@ def _validate(
             device_utc = _parse_utc(value)
 
     identity: Identity | None = None
-    if message_type == "telemetry":
+    if topic_info.kind == "telemetry":
+        node_object = cast(dict[str, Any], document["node"])
         sampling_object = cast(dict[str, Any], document["sampling"])
         identity = Identity(
-            node_id=payload_node_id,
+            node_id=topic_info.node_id,
             boot_counter=cast(int, node_object["boot_counter"]),
             sample_sequence=cast(int, sampling_object["sample_sequence"]),
         )
 
     return Accepted(
         topic=topic_info,
-        message_type=message_type,
+        message_type=topic_info.kind,
         envelope=document,
         identity=identity,
         time_quality=time_quality,
         device_utc_raw=device_utc_raw,
         device_utc=device_utc,
         schema_version=cast(str, document["schema_version"]),
-        device_type_id=payload_device_type_id,
-        device_type_version=payload_device_type_version,
+        device_type_id=device_type_id,
+        device_type_version=device_type_version,
         delivery_type=cast(str, cast(dict[str, Any], document["delivery"])["type"]),
     )
-
-
-def validate(
-    topic: str,
-    payload: bytes,
-    registry: Registry,
-    *,
-    max_bytes: int = 16384,
-) -> Accepted | Rejected:
-    """Valida un mensaje v1 y nunca lanza excepción.
-
-    El primer fallo gana en este orden: tamaño, UTF-8, topic, JSON, versión,
-    tiempo, sobre, registro, esquema de ``data`` y calidad temporal.
-    """
-    try:
-        return _validate(topic, payload, registry, max_bytes)
-    except Exception as error:  # noqa: BLE001 - el contrato exige no propagar
-        return _rejected(
-            RejectionCode.ENVELOPE_INVALID,
-            {"message": f"error interno del validador: {type(error).__name__}"},
-        )
