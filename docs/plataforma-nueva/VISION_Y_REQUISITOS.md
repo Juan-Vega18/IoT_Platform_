@@ -30,7 +30,7 @@ Generalizar el servidor E-NOSE en una plataforma donde **cualquier microcontrola
 Solo la identidad, el tiempo y la entrega son obligatorios. `data` se guarda íntegro en JSONB.
 
 ## 4. Decisiones abiertas a resolver como ADR
-1. Broker: **decidido broker propio** (ADR-001); falta elegir entre EMQX y Mosquitto.
+1. Broker: mantener HiveMQ Cloud (cupo de 10 GB/mes y límites de sesión persistente/cola) o usar uno propio (Mosquitto/EMQX).
 2. ACK de aplicación al nodo (confirmación de persistencia) además del PUBACK.
 3. Convención de topics multiusuario, por ejemplo `{tenant}/{node_id}/telemetry`, y ACL por dispositivo.
 4. Modelo de usuarios, roles y propiedad de los nodos; método de autenticación (sesión, JWT).

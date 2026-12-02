@@ -46,3 +46,4 @@ build/
 # Agentes
 .opencode/sessions/
 .codex/
+.claude/briefs/

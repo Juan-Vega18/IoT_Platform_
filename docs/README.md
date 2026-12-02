@@ -14,10 +14,8 @@ docs/
 │   ├── AGENTS_E-NOSE_original.md              bitácora técnica original de E-NOSE (sin modificar)
 │   ├── ANALISIS_CODIGO_E-NOSE.md              contraste con el código real: BD, topics, JSON, ingesta, qué reutilizar
 │   └── RESUMEN_PROYECTO_PREVIO.md             resumen en español: arquitectura, decisiones, resultados, deudas, reutilización
-├── plataforma-nueva/
-│   └── VISION_Y_REQUISITOS.md                 requisitos de la plataforma genérica, decisiones abiertas y flujo multiagente
-└── architecture/decisions/
-    └── ADR-001-arquitectura-de-ingesta.md     broker propio + worker con suscripción compartida y ACK tras COMMIT
+└── plataforma-nueva/
+    └── VISION_Y_REQUISITOS.md                 requisitos de la plataforma genérica, decisiones abiertas y flujo multiagente
 ```
 
 ## Por dónde empezar
@@ -29,7 +27,7 @@ docs/
 
 ## Notas
 - `AGENTS_E-NOSE_original.md` es un documento histórico y no se edita. El AGENTS.md de la plataforma nueva será otro archivo.
-- El código de E-NOSE no forma parte de este repositorio. El resumen marca con **[verificar en código]** lo que falta contrastar.
+- El código de E-NOSE (`e_nose_server_code`) todavía no está en esta carpeta. El resumen marca con **[verificar en código]** lo que falta contrastar.
 - Las decisiones nuevas se registran como ADR en `docs/architecture/decisions/ADR-NNN-titulo.md`, la misma convención de E-NOSE.
 
 *Última actualización: 2026-12-02.*
