@@ -42,3 +42,7 @@ docker compose -f ../infra/docker-compose.test.yml down -v
 .venv/bin/ruff check .
 .venv/bin/mypy src
 ```
+
+CI ejecuta toda la suite con `IOT_TEST_REQUIRE_INFRA=1`, por lo que las pruebas
+de integración fallan si PostgreSQL o Mosquitto no están disponibles; no se
+omiten silenciosamente.
