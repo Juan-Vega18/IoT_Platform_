@@ -7,6 +7,7 @@
 set -eu
 
 : "${PG_ADMIN_URL:?}" "${WORKER_DB_PASSWORD:?}" "${API_DB_PASSWORD:?}" "${DEMO_ADMIN_EMAIL:?}"
+: "${SIMULATOR_DB_PASSWORD:?}"
 
 python - <<'PY'
 import os, time
@@ -37,6 +38,7 @@ with psycopg.connect(os.environ["PG_ADMIN_URL"], autocommit=True) as c:
     for login, role, password in (
         ("iot_worker_demo", "iot_worker", os.environ["WORKER_DB_PASSWORD"]),
         ("iot_api_demo", "iot_api", os.environ["API_DB_PASSWORD"]),
+        ("iot_simulator_demo", "iot_simulator", os.environ["SIMULATOR_DB_PASSWORD"]),
     ):
         exists = c.execute("SELECT 1 FROM pg_roles WHERE rolname = %s", (login,)).fetchone()
         verb = "ALTER ROLE {} LOGIN PASSWORD {}" if exists else "CREATE ROLE {} LOGIN PASSWORD {}"
