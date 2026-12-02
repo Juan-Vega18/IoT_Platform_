@@ -235,7 +235,7 @@ def test_python_m_worker_con_configuracion_valida_sale_con_codigo_0(
     _apply_env(clean_env)
 
     result = subprocess.run(
-        [sys.executable, "-m", "worker"],
+        [sys.executable, "-m", "worker", "--check-config"],
         cwd=tmp_path,
         env=dict(os.environ),
         capture_output=True,

@@ -23,6 +23,7 @@ from worker.config import Settings
 from worker.mqtt.types import ConnectionEventSink, MessageHandler, ReceivedMessage
 
 logger = logging.getLogger(__name__)
+_SHUTDOWN_TIMEOUT_SECONDS = 5.0
 
 
 class _NetworkClient(mqtt.Client):
@@ -51,6 +52,7 @@ class IngestClient:
         handler: MessageHandler,
         events: ConnectionEventSink | None = None,
         *,
+        on_stopped: Callable[[], None] | None = None,
         backoff_initial: float = 1.0,
         backoff_max: float = 30.0,
     ) -> None:
@@ -59,16 +61,18 @@ class IngestClient:
         self._settings = settings
         self._handler = handler
         self._events = events
+        self._on_stopped = on_stopped
         self._backoff_initial = backoff_initial
         self._backoff_max = backoff_max
-        self._queue: Queue[tuple[object, ReceivedMessage] | Literal["retry"] | None] = Queue()
+        self._queue: Queue[tuple[Event, ReceivedMessage] | Literal["retry"] | None] = Queue()
         self._lock = RLock()
-        self._generation: object | None = None
+        self._generation: Event | None = None
         self._subscription: tuple[int, ReasonCode, bool] | None = None
-        self._pending_messages: list[tuple[object, ReceivedMessage]] = []
+        self._pending_messages: list[tuple[Event, ReceivedMessage]] = []
         self._retrying: Literal["subscription", "persistence"] | None = None
         self._network_error: RuntimeError | None = None
         self._stopping = Event()
+        self._interrupted = False
         self._processor: Thread | None = None
 
         mqtt5 = settings.mqtt_protocol == 5
@@ -144,27 +148,38 @@ class IngestClient:
 
     def run_forever(self) -> None:
         """Ejecuta hasta una señal, stop() o un fallo del bucle MQTT."""
-        interrupted = False
-
         def interrupt(_signum: int, _frame: FrameType | None) -> None:
-            nonlocal interrupted
-            interrupted = True
+            # No toma candados, ni siquiera el que usa Event.set().
+            self._interrupted = True
 
         previous_int = signal.signal(signal.SIGINT, interrupt)
         previous_term = signal.signal(signal.SIGTERM, interrupt)
         try:
             self.start()
-            while not interrupted and not self._stopping.wait(0.25):
+            while not self._interrupted and not self._stopping.wait(0.25):
                 pass
         finally:
-            self.stop()
+            # El procesador se encarga del cierre. El hilo principal solo espera
+            # hasta el plazo, aunque la ingesta o un callback sigan bloqueados.
+            processor = self._processor
+            if processor is not None:
+                generation = self._generation
+                self._queue.put_nowait(None)
+                processor.join(_SHUTDOWN_TIMEOUT_SECONDS)
+                if processor.is_alive() and generation is not None:
+                    # Invalida el ACK pendiente sin esperar al candado de los callbacks.
+                    generation.set()
             signal.signal(signal.SIGINT, previous_int)
             signal.signal(signal.SIGTERM, previous_term)
+            if self._processor is None:
+                self._interrupted = False
         if self._network_error is not None:
             raise self._network_error
 
     def _on_loop_exit(self, result: MQTTErrorCode | Exception) -> None:
         with self._lock:
+            if self._interrupted:
+                return
             if isinstance(result, Exception):
                 self._fail_network(type(result).__name__)
             elif not self._stopping.is_set() and self._retrying is None:
@@ -188,14 +203,14 @@ class IngestClient:
         reason_code: ReasonCode,
         _properties: Properties | None,
     ) -> None:
-        if reason_code.is_failure:
-            logger.error("El broker rechazó la conexión MQTT (%s)", reason_code)
-            return
         with self._lock:
-            if self._stopping.is_set():
+            if self._interrupted or self._stopping.is_set():
                 client.disconnect()
                 return
-            self._generation = object()
+            if reason_code.is_failure:
+                logger.error("El broker rechazó la conexión MQTT (%s)", reason_code)
+                return
+            self._generation = Event()
             result, mid = client.subscribe(
                 [
                     (self._settings.telemetry_subscription, 1),
@@ -279,7 +294,7 @@ class IngestClient:
     ) -> None:
         received_at = datetime.now(UTC)
         with self._lock:
-            if self._generation is not None:
+            if self._generation is not None and not self._interrupted:
                 received = ReceivedMessage(
                     topic=message.topic,
                     payload=bytes(message.payload),
@@ -313,9 +328,9 @@ class IngestClient:
     def _process(self) -> None:
         delay = self._backoff_initial
         try:
-            while True:
+            while not self._interrupted and not self._stopping.is_set():
                 entry = self._queue.get()
-                if entry is None:
+                if entry is None or self._interrupted:
                     break
                 if entry == "retry":
                     self._restart_network(delay)
@@ -323,6 +338,8 @@ class IngestClient:
                     continue
                 generation, message = entry
                 with self._lock:
+                    if self._interrupted or self._stopping.is_set():
+                        break
                     if generation is not self._generation:
                         continue
                 if self._persist_and_ack(generation, message):
@@ -335,14 +352,22 @@ class IngestClient:
             self._fail_network(type(error).__name__)
         finally:
             try:
-                self._stop_network()
+                try:
+                    self.stop(timeout=0)
+                    self._stop_network()
+                finally:
+                    if self._on_stopped is not None:
+                        self._on_stopped()
             except Exception as error:
                 self._fail_network(type(error).__name__)
             with self._lock:
                 self._stopping.set()
+                self._interrupted = False
                 self._processor = None
 
-    def _persist_and_ack(self, generation: object, message: ReceivedMessage) -> bool:
+    def _persist_and_ack(self, generation: Event, message: ReceivedMessage) -> bool:
+        if self._interrupted or self._stopping.is_set():
+            return True
         try:
             self._handler.handle(message)
         except Exception as error:
@@ -353,7 +378,7 @@ class IngestClient:
 
         try:
             with self._lock:
-                if generation is not self._generation or message.qos == 0:
+                if generation is not self._generation or generation.is_set() or message.qos == 0:
                     return True
                 result = self._client.ack(message.mid, message.qos)
         except OSError as error:
@@ -364,9 +389,9 @@ class IngestClient:
             return False
         return True
 
-    def _recover(self, generation: object) -> bool:
+    def _recover(self, generation: Event) -> bool:
         with self._lock:
-            if generation is not self._generation:
+            if self._interrupted or generation is not self._generation:
                 return False
             self._disconnect_for_retry("persistence")
         return True
@@ -378,9 +403,9 @@ class IngestClient:
 
     def _restart_network(self, delay: float) -> None:
         self._stop_network()
-        if not self._stopping.wait(delay):
+        if not self._interrupted and not self._stopping.wait(delay):
             with self._lock:
-                if not self._stopping.is_set():
+                if not self._interrupted and not self._stopping.is_set():
                     self._retrying = None
                     self._start_network()
 

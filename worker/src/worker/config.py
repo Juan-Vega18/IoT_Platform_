@@ -6,6 +6,8 @@ documenta en ``worker/.env.v1.example``.
 
 from __future__ import annotations
 
+import re
+from ipaddress import ip_address
 from pathlib import Path
 from typing import Literal, Self
 from urllib.parse import parse_qs, urlsplit
@@ -14,6 +16,7 @@ from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _LOCAL_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
+_HOST_LABEL = re.compile(r"[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?")
 
 
 class Settings(BaseSettings):
@@ -24,6 +27,7 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
         case_sensitive=False,
         extra="ignore",
+        hide_input_in_errors=True,
     )
 
     # Broker MQTT (ADR-002 §2).
@@ -45,9 +49,27 @@ class Settings(BaseSettings):
 
     # PostgreSQL.
     database_url: SecretStr
+    db_lock_timeout_ms: int = Field(default=15000, ge=1, le=2147483647)
+    db_statement_timeout_ms: int = Field(default=30000, ge=1, le=2147483647)
 
     # Límite del payload del contrato v1 (16 KiB, ADR-003 §3).
     max_payload_bytes: int = Field(default=16384, ge=1)
+
+    @field_validator("mqtt_host")
+    @classmethod
+    def _validate_mqtt_host(cls, value: str) -> str:
+        message = "MQTT_HOST debe ser un nombre de host o una dirección IP."
+        if any(char in "@/\\[]?#" or char.isspace() for char in value):
+            raise ValueError(message)
+        try:
+            ip_address(value)
+        except ValueError:
+            hostname = value.removesuffix(".")
+            if len(hostname) > 253 or not all(
+                _HOST_LABEL.fullmatch(label) for label in hostname.split(".")
+            ):
+                raise ValueError(message) from None
+        return value
 
     @field_validator("mqtt_ca_file", mode="before")
     @classmethod
@@ -98,11 +120,10 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def _enforce_production_guard(self) -> Self:
         """Fuera de localhost el broker debe ir siempre por TLS (ADR-002 §1)."""
-        host = self.mqtt_host.strip().strip("[]").lower()
+        host = self.mqtt_host.lower()
         if host not in _LOCAL_HOSTS and not self.mqtt_tls:
             raise ValueError(
-                "mqtt_tls debe ser True cuando mqtt_host no es local "
-                f"(host configurado: {self.mqtt_host!r}); la conexión sin TLS "
+                "mqtt_tls debe ser True cuando mqtt_host no es local. La conexión sin TLS "
                 "solo se permite en localhost, 127.0.0.1 o ::1."
             )
         has_username = self.mqtt_username is not None
