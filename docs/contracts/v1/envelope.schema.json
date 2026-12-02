@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://iot-platform.local/contracts/v1/envelope.schema.json",
+  "title": "Sobre de mensaje v1 (ADR-003)",
+  "description": "Valida el sobre común. 'data' se valida aparte con el esquema de su device_type. Las reglas que JSON Schema no puede expresar (claves duplicadas, tamaño en bytes, coherencia con el topic y el registro) las aplica el worker.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "message_type", "device_type", "node", "delivery", "data"],
+  "properties": {
+    "schema_version": { "type": "string", "pattern": "^1\\.(0|[1-9][0-9]{0,3})$" },
+    "message_type": { "enum": ["telemetry", "status"] },
+    "device_type": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version"],
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "version": { "type": "integer", "minimum": 1, "maximum": 2147483647 }
+      }
+    },
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "boot_counter"],
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "boot_counter": { "$ref": "#/$defs/safe_uint" },
+        "firmware": { "type": "string", "maxLength": 64 },
+        "reset_reason": { "type": "string", "maxLength": 64 }
+      }
+    },
+    "sampling": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sample_sequence"],
+      "properties": {
+        "sample_sequence": { "$ref": "#/$defs/safe_uint" },
+        "period_ms": { "$ref": "#/$defs/safe_uint" }
+      }
+    },
+    "time": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source"],
+      "properties": {
+        "source": { "enum": ["NTP", "GPS", "RTC", "ESTIMATED", "NONE"] },
+        "device_utc": { "oneOf": [{ "$ref": "#/$defs/utc" }, { "type": "null" }] },
+        "uptime_ms": { "$ref": "#/$defs/safe_uint" },
+        "last_sync_utc": { "oneOf": [{ "$ref": "#/$defs/utc" }, { "type": "null" }] },
+        "uncertainty_ms": { "type": "number", "minimum": 0 }
+      },
+      "if": { "properties": { "source": { "const": "NONE" } } },
+      "then": {
+        "properties": { "device_utc": { "type": "null" } }
+      },
+      "else": {
+        "required": ["device_utc"],
+        "properties": { "device_utc": { "$ref": "#/$defs/utc" } }
+      }
+    },
+    "delivery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": { "enum": ["LIVE", "BACKLOG"] },
+        "attempt": { "type": "integer", "minimum": 1, "maximum": 2147483647 }
+      }
+    },
+    "data": { "type": "object" },
+    "ext": { "type": "object" }
+  },
+  "if": { "properties": { "message_type": { "const": "telemetry" } } },
+  "then": { "required": ["sampling", "time"] },
+  "$defs": {
+    "slug": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{2,63}$" },
+    "safe_uint": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+    "utc": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?Z$"
+    }
+  }
+}

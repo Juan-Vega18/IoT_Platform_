@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "message_type": "telemetry",
+  "device_type": { "id": "generic-env", "version": 1 },
+  "node": { "id": "lab-a-node-001", "boot_counter": 12, "firmware": "1.4.0", "reset_reason": "POWERON" },
+  "sampling": { "sample_sequence": 4813, "period_ms": 1000 },
+  "time": {
+    "source": "ESTIMATED",
+    "device_utc": "2026-12-02T18:00:01.004Z",
+    "uptime_ms": 3601127,
+    "last_sync_utc": "2026-12-02T17:00:00.000Z",
+    "uncertainty_ms": 120
+  },
+  "delivery": { "type": "BACKLOG", "attempt": 3 },
+  "data": { "temperature_c": null, "relative_humidity_pct": 48.2, "sensor_status": "READ_ERROR" }
+}
