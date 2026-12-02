@@ -62,7 +62,11 @@ def database_url() -> Iterator[str]:
 @pytest.fixture
 def db(database_url):
     with psycopg.connect(database_url, autocommit=True) as conn:
+        # TRUNCATE está prohibido por trigger (ADR-006); solo en tests, el
+        # superusuario desactiva los triggers en su sesión para limpiar.
+        conn.execute("SET session_replication_role = replica")
         conn.execute("TRUNCATE raw_messages, observations, node_state, audit_events")
+        conn.execute("SET session_replication_role = DEFAULT")
         yield conn
 
 
