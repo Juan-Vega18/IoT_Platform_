@@ -22,7 +22,7 @@ _HARDENED_REVISION = "0002_endurecer_inmutabilidad"
 @pytest.mark.parametrize("table", ["raw_messages", "observations", "audit_events", "device_types"])
 def test_truncate_falla(temp_db: tuple[str, str, str], as_owner: bool, table: str) -> None:
     _, db_url, _ = temp_db
-    run_upgrade(db_url)
+    run_upgrade(db_url, _HARDENED_REVISION)
 
     table_name = sql.Identifier(table)
     with psycopg.connect(db_url) as conn, conn.transaction():
@@ -51,7 +51,7 @@ def test_roles_de_aplicacion_no_pueden_desactivar_triggers(
     temp_db: tuple[str, str, str], role: str
 ) -> None:
     _, db_url, _ = temp_db
-    run_upgrade(db_url)
+    run_upgrade(db_url, _HARDENED_REVISION)
 
     with psycopg.connect(db_url) as conn, conn.transaction():
         conn.execute(sql.SQL("SET LOCAL ROLE {}").format(sql.Identifier(role)))
@@ -61,7 +61,7 @@ def test_roles_de_aplicacion_no_pueden_desactivar_triggers(
 
 def test_worker_inserta_con_tiempos_de_postgresql(temp_db: tuple[str, str, str]) -> None:
     _, db_url, _ = temp_db
-    run_upgrade(db_url)
+    run_upgrade(db_url, _HARDENED_REVISION)
     client_time = datetime(2000, 1, 1, tzinfo=UTC)
     received_at = datetime(2001, 1, 1, tzinfo=UTC)
 
@@ -170,7 +170,7 @@ def test_propiedad_y_ciclo_de_revisiones(temp_db: tuple[str, str, str]) -> None:
     run_upgrade(db_url, _INITIAL_REVISION)
     initial = _schema_state(db_url)
 
-    run_upgrade(db_url)
+    run_upgrade(db_url, _HARDENED_REVISION)
     hardened = _schema_state(db_url)
     revision, owners, triggers = hardened
     assert revision == _HARDENED_REVISION
@@ -183,5 +183,5 @@ def test_propiedad_y_ciclo_de_revisiones(temp_db: tuple[str, str, str]) -> None:
     run_downgrade(db_url, _INITIAL_REVISION)
     assert _schema_state(db_url) == initial
 
-    run_upgrade(db_url)
+    run_upgrade(db_url, _HARDENED_REVISION)
     assert _schema_state(db_url) == hardened

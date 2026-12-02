@@ -543,7 +543,7 @@
             }
           },
           "422": {
-            "description": "Unprocessable Content",
+            "description": "Unprocessable Entity",
             "content": {
               "application/json": {
                 "schema": {
@@ -868,7 +868,7 @@
                 }
               }
             },
-            "description": "Unprocessable Content"
+            "description": "Unprocessable Entity"
           }
         }
       },
@@ -1076,7 +1076,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AuditEventPage"
+                  "$ref": "#/components/schemas/app__schemas__AuditEventPage"
                 }
               }
             }
@@ -1223,7 +1223,7 @@
                 }
               }
             },
-            "description": "Unprocessable Content"
+            "description": "Unprocessable Entity"
           }
         }
       }
@@ -1460,7 +1460,7 @@
                 }
               }
             },
-            "description": "Unprocessable Content"
+            "description": "Unprocessable Entity"
           }
         }
       }
@@ -1615,7 +1615,7 @@
                 }
               }
             },
-            "description": "Unprocessable Content"
+            "description": "Unprocessable Entity"
           }
         }
       }
@@ -1963,6 +1963,1402 @@
         }
       }
     },
+    "/api/v1/nodes/{node_id}/integrity": {
+      "get": {
+        "tags": [
+          "consultas"
+        ],
+        "summary": "Get Integrity",
+        "description": "Integridad por arranque.\n\n``from``/``to`` (tiempo del servidor) seleccionan los arranques con actividad en\nese rango; las cifras de cada arranque son siempre del arranque completo.",
+        "operationId": "get_integrity_api_v1_nodes__node_id__integrity_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Node Id"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To"
+            }
+          },
+          {
+            "name": "boot_counter",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Boot Counter"
+            }
+          },
+          {
+            "name": "max_gaps_per_boot",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10000,
+              "minimum": 0,
+              "default": 100,
+              "title": "Max Gaps Per Boot"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrityReport"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/nodes/{node_id}/export": {
+      "get": {
+        "tags": [
+          "consultas"
+        ],
+        "summary": "Export Observations",
+        "description": "Exporta observaciones canónicas (orden ascendente del eje) con trazabilidad.",
+        "operationId": "export_observations_api_v1_nodes__node_id__export_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Node Id"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ExportFormat"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To"
+            }
+          },
+          {
+            "name": "time_basis",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/TimeAxis",
+              "default": "server"
+            }
+          },
+          {
+            "name": "boot_counter",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Boot Counter"
+            }
+          },
+          {
+            "name": "fields",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Campos de data a columnas, separados por coma",
+              "title": "Fields"
+            },
+            "description": "Campos de data a columnas, separados por coma"
+          },
+          {
+            "name": "include_data",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": true,
+              "title": "Include Data"
+            }
+          },
+          {
+            "name": "include_raw",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Añade payload_base64 (bytes exactos)",
+              "default": false,
+              "title": "Include Raw"
+            },
+            "description": "Añade payload_base64 (bytes exactos)"
+          },
+          {
+            "name": "include_duplicates",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Añade las recepciones DUPLICATED e IDENTITY_CONFLICT",
+              "default": false,
+              "title": "Include Duplicates"
+            },
+            "description": "Añade las recepciones DUPLICATED e IDENTITY_CONFLICT"
+          },
+          {
+            "name": "embed_metadata",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Metadatos dentro del archivo. Por defecto: CSV sí, NDJSON no",
+              "title": "Embed Metadata"
+            },
+            "description": "Metadatos dentro del archivo. Por defecto: CSV sí, NDJSON no"
+          },
+          {
+            "name": "max_rows",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 5000000,
+              "minimum": 1,
+              "default": 1000000,
+              "title": "Max Rows"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/csv": {},
+              "application/x-ndjson": {},
+              "application/vnd.apache.parquet": {}
+            }
+          },
+          "413": {
+            "description": "El rango supera max_rows; no se entrega un archivo parcial"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/nodes/{node_id}/fields": {
+      "get": {
+        "tags": [
+          "consultas"
+        ],
+        "summary": "List Fields",
+        "description": "Campos numéricos de ``data`` para graficar.\n\nSe toman del JSON Schema del tipo de dispositivo del nodo; si el esquema deja\nobjetos abiertos, se completan con las hojas numéricas de la última observación\n(marcadas en ``description``).",
+        "operationId": "list_fields_api_v1_nodes__node_id__fields_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Node Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Field_"
+                  },
+                  "title": "Response List Fields Api V1 Nodes  Node Id  Fields Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/nodes/{node_id}/observations": {
+      "get": {
+        "tags": [
+          "consultas"
+        ],
+        "summary": "List Observations",
+        "description": "Observaciones canónicas de un nodo, paginadas por cursor (keyset).\n\nEl orden es total: ``(eje, observation_id)`` o ``(boot_counter, sample_sequence)``.",
+        "operationId": "list_observations_api_v1_nodes__node_id__observations_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Node Id"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inicio (incluido), con zona",
+              "title": "From"
+            },
+            "description": "Inicio (incluido), con zona"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Fin (excluido), con zona",
+              "title": "To"
+            },
+            "description": "Fin (excluido), con zona"
+          },
+          {
+            "name": "time_basis",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/TimeAxis",
+              "description": "Reloj que ordena y filtra: server, device (excluye NO_DEVICE_TIME) o sequence",
+              "default": "server"
+            },
+            "description": "Reloj que ordena y filtra: server, device (excluye NO_DEVICE_TIME) o sequence"
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/SortOrder",
+              "default": "desc"
+            }
+          },
+          {
+            "name": "boot_counter",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Boot Counter"
+            }
+          },
+          {
+            "name": "from_sequence",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From Sequence"
+            }
+          },
+          {
+            "name": "to_sequence",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To Sequence"
+            }
+          },
+          {
+            "name": "time_quality",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TimeQuality"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Time Quality"
+            }
+          },
+          {
+            "name": "delivery_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/DeliveryType"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Delivery Type"
+            }
+          },
+          {
+            "name": "include_data",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": true,
+              "title": "Include Data"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObservationPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/observations/{observation_id}": {
+      "get": {
+        "tags": [
+          "consultas"
+        ],
+        "summary": "Get Observation",
+        "description": "Una observación con todas las recepciones enlazadas a su identidad.",
+        "operationId": "get_observation_api_v1_observations__observation_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "observation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Observation Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObservationDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/nodes/{node_id}/series": {
+      "get": {
+        "tags": [
+          "consultas"
+        ],
+        "summary": "Get Series",
+        "description": "Serie temporal de un campo. Cada punto conserva su identidad.\n\nSi hay más observaciones que ``max_points`` se reduce por cubetas de tiempo\nconservando, en cada cubeta, la observación real con el mínimo y la del máximo\n(``downsampled=true``, ``reduction=\"minmax\"``). Nunca se interpola. ``null``\nsignifica que el nodo envió null o un valor no numérico, no un hueco.",
+        "operationId": "get_series_api_v1_nodes__node_id__series_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Node Id"
+            }
+          },
+          {
+            "name": "field",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Ruta con puntos dentro de data",
+              "title": "Field"
+            },
+            "description": "Ruta con puntos dentro de data"
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inicio (incluido), con zona",
+              "title": "From"
+            },
+            "description": "Inicio (incluido), con zona"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Fin (excluido), con zona",
+              "title": "To"
+            },
+            "description": "Fin (excluido), con zona"
+          },
+          {
+            "name": "time_basis",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/TimeAxis",
+              "description": "Reloj que ordena y filtra: server, device (excluye NO_DEVICE_TIME) o sequence",
+              "default": "server"
+            },
+            "description": "Reloj que ordena y filtra: server, device (excluye NO_DEVICE_TIME) o sequence"
+          },
+          {
+            "name": "max_points",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 20000,
+              "minimum": 100,
+              "default": 4000,
+              "title": "Max Points"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Series"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/nodes/{node_id}/aggregates": {
+      "get": {
+        "tags": [
+          "consultas"
+        ],
+        "summary": "Get Aggregates",
+        "description": "min, max, media y desviación típica de un campo por ventana fija.\n\nVentanas ``[origen + k·w, origen + (k+1)·w)`` con origen en ``from``. Las ventanas\nsin observaciones no aparecen. Solo cuentan valores JSON numéricos; ``n_numeric``\nfrente a ``n_observations`` muestra cuántos venían null o no numéricos.",
+        "operationId": "get_aggregates_api_v1_nodes__node_id__aggregates_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Node Id"
+            }
+          },
+          {
+            "name": "field",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Ruta con puntos dentro de data",
+              "title": "Field"
+            },
+            "description": "Ruta con puntos dentro de data"
+          },
+          {
+            "name": "window_seconds",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "number",
+              "maximum": 31622400,
+              "exclusiveMinimum": 0,
+              "title": "Window Seconds"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "title": "From"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "title": "To"
+            }
+          },
+          {
+            "name": "time_basis",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/TimeAxis",
+              "description": "Reloj que ordena y filtra: server, device (excluye NO_DEVICE_TIME) o sequence",
+              "default": "server"
+            },
+            "description": "Reloj que ordena y filtra: server, device (excluye NO_DEVICE_TIME) o sequence"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AggregateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/nodes/{node_id}/gaps": {
+      "get": {
+        "tags": [
+          "consultas"
+        ],
+        "summary": "List Gaps",
+        "description": "Huecos actuales (vista ``missing_sequences``), por ``(boot_counter, first_missing)``.",
+        "operationId": "list_gaps_api_v1_nodes__node_id__gaps_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Node Id"
+            }
+          },
+          {
+            "name": "boot_counter",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Boot Counter"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GapPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/audit-events": {
+      "get": {
+        "tags": [
+          "consultas"
+        ],
+        "summary": "List Audit Events",
+        "description": "Eventos de auditoría visibles para el usuario, más recientes primero.\n\nVisibles: los de nodos o tenants donde el usuario tiene rol. Los eventos de\nplataforma sin tenant ni nodo (p. ej. ``WORKER_CONNECTED``) solo los ve un\nadministrador de plataforma; el informe de integridad expone sus ventanas.",
+        "operationId": "list_audit_events_api_v1_audit_events_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Node Id"
+            }
+          },
+          {
+            "name": "severity",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(INFO|WARNING|CRITICAL)$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Severity"
+            }
+          },
+          {
+            "name": "event_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Event Type"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inicio (incluido), con zona",
+              "title": "From"
+            },
+            "description": "Inicio (incluido), con zona"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Fin (excluido), con zona",
+              "title": "To"
+            },
+            "description": "Fin (excluido), con zona"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__queries__schemas__AuditEventPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/raw-messages": {
+      "get": {
+        "tags": [
+          "consultas"
+        ],
+        "summary": "List Raw Messages",
+        "description": "Recepciones (sin bytes) por ``server_received_at``. Los bytes: ``/raw-messages/{id}``.",
+        "operationId": "list_raw_messages_api_v1_raw_messages_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Node Id"
+            }
+          },
+          {
+            "name": "validation_status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/ValidationStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Validation Status"
+            }
+          },
+          {
+            "name": "classification",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Classification"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Classification"
+            }
+          },
+          {
+            "name": "boot_counter",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Boot Counter"
+            }
+          },
+          {
+            "name": "sample_sequence",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sample Sequence"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inicio (incluido), con zona",
+              "title": "From"
+            },
+            "description": "Inicio (incluido), con zona"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Fin (excluido), con zona",
+              "title": "To"
+            },
+            "description": "Fin (excluido), con zona"
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/SortOrder",
+              "default": "desc"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RawMessagePage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/raw-messages/{raw_message_id}": {
+      "get": {
+        "tags": [
+          "consultas"
+        ],
+        "summary": "Get Raw Message",
+        "description": "Una recepción con sus **bytes exactos** (base64) y la verificación de su SHA-256.\n\n``integrity.computed_sha256`` lo recalcula PostgreSQL sobre los bytes guardados en\nesta misma consulta; ``sha256_matches=false`` indicaría corrupción del almacenamiento.",
+        "operationId": "get_raw_message_api_v1_raw_messages__raw_message_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "raw_message_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Raw Message Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RawMessageDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/raw-messages/{raw_message_id}/payload": {
+      "get": {
+        "tags": [
+          "consultas"
+        ],
+        "summary": "Get Raw Payload",
+        "description": "Los bytes exactos recibidos, sin transformar.\n\nCabeceras: ``Repr-Digest: sha-256=:<base64>:`` (RFC 9530) con el hash **guardado**,\n``X-Payload-SHA256`` (hex, guardado) y ``X-Payload-SHA256-Verified`` (``true`` si el\nhash recalculado ahora coincide con el guardado).",
+        "operationId": "get_raw_payload_api_v1_raw_messages__raw_message_id__payload_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "raw_message_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Raw Message Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/octet-stream": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/health": {
       "get": {
         "tags": [
@@ -1991,90 +3387,224 @@
   },
   "components": {
     "schemas": {
-      "AuditEvent": {
+      "AggregateBucket": {
         "properties": {
-          "audit_event_id": {
+          "bucket_start": {
+            "type": "string",
+            "title": "Bucket Start"
+          },
+          "bucket_end": {
+            "type": "string",
+            "title": "Bucket End"
+          },
+          "n_observations": {
             "type": "integer",
-            "title": "Audit Event Id"
+            "title": "N Observations",
+            "description": "Observaciones en la ventana"
           },
-          "occurred_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Occurred At"
+          "n_numeric": {
+            "type": "integer",
+            "title": "N Numeric",
+            "description": "Observaciones con el campo numérico presente"
           },
-          "actor_type": {
-            "type": "string",
-            "title": "Actor Type"
-          },
-          "actor_id": {
-            "type": "string",
-            "title": "Actor Id"
-          },
-          "event_type": {
-            "type": "string",
-            "title": "Event Type"
-          },
-          "severity": {
-            "type": "string",
-            "enum": [
-              "INFO",
-              "WARNING",
-              "CRITICAL"
-            ],
-            "title": "Severity"
-          },
-          "tenant_id": {
+          "min": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "number"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Tenant Id"
+            "title": "Min"
           },
+          "max": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max"
+          },
+          "mean": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mean"
+          },
+          "stddev": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stddev",
+            "description": "Desviación típica muestral (n−1)"
+          },
+          "first_at": {
+            "type": "string",
+            "title": "First At"
+          },
+          "last_at": {
+            "type": "string",
+            "title": "Last At"
+          },
+          "time_quality": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Time Quality"
+          }
+        },
+        "type": "object",
+        "required": [
+          "bucket_start",
+          "bucket_end",
+          "n_observations",
+          "n_numeric",
+          "min",
+          "max",
+          "mean",
+          "stddev",
+          "first_at",
+          "last_at",
+          "time_quality"
+        ],
+        "title": "AggregateBucket"
+      },
+      "AggregateResponse": {
+        "properties": {
           "node_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "string",
             "title": "Node Id"
           },
-          "details": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Details"
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "time_basis": {
+            "type": "string",
+            "title": "Time Basis"
+          },
+          "window_seconds": {
+            "type": "number",
+            "title": "Window Seconds"
+          },
+          "start": {
+            "type": "string",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "title": "End"
+          },
+          "buckets": {
+            "items": {
+              "$ref": "#/components/schemas/AggregateBucket"
+            },
+            "type": "array",
+            "title": "Buckets"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
           }
         },
         "type": "object",
         "required": [
-          "audit_event_id",
-          "occurred_at",
-          "actor_type",
-          "actor_id",
-          "event_type",
-          "severity",
-          "tenant_id",
           "node_id",
-          "details"
+          "field",
+          "time_basis",
+          "window_seconds",
+          "start",
+          "end",
+          "buckets",
+          "note"
         ],
-        "title": "AuditEvent"
+        "title": "AggregateResponse"
       },
-      "AuditEventPage": {
+      "BootIntegrity": {
         "properties": {
-          "items": {
+          "boot_counter": {
+            "type": "integer",
+            "title": "Boot Counter"
+          },
+          "first_sequence": {
+            "type": "integer",
+            "title": "First Sequence"
+          },
+          "last_sequence": {
+            "type": "integer",
+            "title": "Last Sequence"
+          },
+          "observed": {
+            "type": "integer",
+            "title": "Observed",
+            "description": "Identidades distintas guardadas"
+          },
+          "missing_count": {
+            "type": "integer",
+            "title": "Missing Count",
+            "description": "Secuencias que faltan hoy entre 0 y last_sequence"
+          },
+          "gaps": {
             "items": {
-              "$ref": "#/components/schemas/AuditEvent"
+              "$ref": "#/components/schemas/Gap"
             },
             "type": "array",
-            "title": "Items"
+            "title": "Gaps",
+            "description": "Huecos actuales (vista missing_sequences)"
           },
-          "next_cursor": {
+          "gaps_truncated": {
+            "type": "boolean",
+            "title": "Gaps Truncated"
+          },
+          "filled_gaps": {
+            "items": {
+              "$ref": "#/components/schemas/Gap"
+            },
+            "type": "array",
+            "title": "Filled Gaps",
+            "description": "Huecos detectados (SEQUENCE_GAP_DETECTED) que hoy ya no faltan del todo"
+          },
+          "duplicates": {
+            "type": "integer",
+            "title": "Duplicates"
+          },
+          "out_of_order": {
+            "type": "integer",
+            "title": "Out Of Order"
+          },
+          "conflicts": {
+            "type": "integer",
+            "title": "Conflicts"
+          },
+          "gap_receptions": {
+            "type": "integer",
+            "title": "Gap Receptions",
+            "description": "Recepciones clasificadas GAP al llegar"
+          },
+          "started_at": {
+            "type": "string",
+            "title": "Started At"
+          },
+          "last_received_at": {
+            "type": "string",
+            "title": "Last Received At"
+          },
+          "reset_reason": {
             "anyOf": [
               {
                 "type": "string"
@@ -2083,15 +3613,61 @@
                 "type": "null"
               }
             ],
-            "title": "Next Cursor"
+            "title": "Reset Reason"
+          },
+          "firmware": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Firmware"
+          },
+          "boot_regression": {
+            "type": "boolean",
+            "title": "Boot Regression"
+          },
+          "time_quality": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Time Quality"
+          },
+          "delivery": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Delivery"
           }
         },
         "type": "object",
         "required": [
-          "items",
-          "next_cursor"
+          "boot_counter",
+          "first_sequence",
+          "last_sequence",
+          "observed",
+          "missing_count",
+          "gaps",
+          "gaps_truncated",
+          "filled_gaps",
+          "duplicates",
+          "out_of_order",
+          "conflicts",
+          "gap_receptions",
+          "started_at",
+          "last_received_at",
+          "reset_reason",
+          "firmware",
+          "boot_regression",
+          "time_quality",
+          "delivery"
         ],
-        "title": "AuditEventPage"
+        "title": "BootIntegrity"
       },
       "ChangePasswordRequest": {
         "properties": {
@@ -2116,6 +3692,17 @@
         ],
         "title": "ChangePasswordRequest"
       },
+      "Classification": {
+        "type": "string",
+        "enum": [
+          "NEW",
+          "GAP",
+          "OUT_OF_ORDER",
+          "DUPLICATED",
+          "IDENTITY_CONFLICT"
+        ],
+        "title": "Classification"
+      },
       "CredentialRevoke": {
         "properties": {
           "reason": {
@@ -2135,6 +3722,14 @@
         "additionalProperties": false,
         "type": "object",
         "title": "CredentialRevoke"
+      },
+      "DeliveryType": {
+        "type": "string",
+        "enum": [
+          "LIVE",
+          "BACKLOG"
+        ],
+        "title": "DeliveryType"
       },
       "DeviceType": {
         "properties": {
@@ -2230,6 +3825,161 @@
         ],
         "title": "DeviceTypeCreate"
       },
+      "ExportFormat": {
+        "type": "string",
+        "enum": [
+          "csv",
+          "ndjson",
+          "parquet"
+        ],
+        "title": "ExportFormat"
+      },
+      "Field_": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          }
+        },
+        "type": "object",
+        "required": [
+          "path",
+          "type"
+        ],
+        "title": "Field_"
+      },
+      "Gap": {
+        "properties": {
+          "first_missing": {
+            "type": "integer",
+            "title": "First Missing"
+          },
+          "last_missing": {
+            "type": "integer",
+            "title": "Last Missing"
+          },
+          "missing_count": {
+            "type": "integer",
+            "title": "Missing Count"
+          },
+          "detected_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detected At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "first_missing",
+          "last_missing",
+          "missing_count"
+        ],
+        "title": "Gap"
+      },
+      "GapPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/GapRow"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "next_cursor",
+          "limit"
+        ],
+        "title": "GapPage"
+      },
+      "GapRow": {
+        "properties": {
+          "first_missing": {
+            "type": "integer",
+            "title": "First Missing"
+          },
+          "last_missing": {
+            "type": "integer",
+            "title": "Last Missing"
+          },
+          "missing_count": {
+            "type": "integer",
+            "title": "Missing Count"
+          },
+          "detected_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detected At"
+          },
+          "boot_counter": {
+            "type": "integer",
+            "title": "Boot Counter"
+          }
+        },
+        "type": "object",
+        "required": [
+          "first_missing",
+          "last_missing",
+          "missing_count",
+          "boot_counter"
+        ],
+        "title": "GapRow"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -2242,6 +3992,117 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "IntegrityReport": {
+        "properties": {
+          "node_id": {
+            "type": "string",
+            "title": "Node Id"
+          },
+          "generated_at": {
+            "type": "string",
+            "title": "Generated At"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "OK / DEGRADED (faltan datos) / CRITICAL (conflictos o regresión)"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/IntegrityTotals"
+          },
+          "boots": {
+            "items": {
+              "$ref": "#/components/schemas/BootIntegrity"
+            },
+            "type": "array",
+            "title": "Boots"
+          },
+          "rejected_by_code": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Rejected By Code"
+          },
+          "critical_events": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Critical Events"
+          },
+          "receiver_outages": {
+            "items": {
+              "$ref": "#/components/schemas/ReceiverOutage"
+            },
+            "type": "array",
+            "title": "Receiver Outages"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limitations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "node_id",
+          "generated_at",
+          "status",
+          "totals",
+          "boots",
+          "rejected_by_code",
+          "critical_events",
+          "receiver_outages",
+          "limitations"
+        ],
+        "title": "IntegrityReport"
+      },
+      "IntegrityTotals": {
+        "properties": {
+          "observed": {
+            "type": "integer",
+            "title": "Observed"
+          },
+          "missing": {
+            "type": "integer",
+            "title": "Missing"
+          },
+          "duplicates": {
+            "type": "integer",
+            "title": "Duplicates"
+          },
+          "out_of_order": {
+            "type": "integer",
+            "title": "Out Of Order"
+          },
+          "conflicts": {
+            "type": "integer",
+            "title": "Conflicts"
+          },
+          "rejected": {
+            "type": "integer",
+            "title": "Rejected"
+          },
+          "boots": {
+            "type": "integer",
+            "title": "Boots"
+          }
+        },
+        "type": "object",
+        "required": [
+          "observed",
+          "missing",
+          "duplicates",
+          "out_of_order",
+          "conflicts",
+          "rejected",
+          "boots"
+        ],
+        "title": "IntegrityTotals"
       },
       "LoginRequest": {
         "properties": {
@@ -2842,6 +4703,461 @@
         "type": "object",
         "title": "NodeUpdate"
       },
+      "Observation": {
+        "properties": {
+          "observation_id": {
+            "type": "integer",
+            "title": "Observation Id"
+          },
+          "node_id": {
+            "type": "string",
+            "title": "Node Id"
+          },
+          "boot_counter": {
+            "type": "integer",
+            "title": "Boot Counter"
+          },
+          "sample_sequence": {
+            "type": "integer",
+            "title": "Sample Sequence"
+          },
+          "first_raw_message_id": {
+            "type": "integer",
+            "title": "First Raw Message Id"
+          },
+          "device_type_id": {
+            "type": "string",
+            "title": "Device Type Id"
+          },
+          "device_type_version": {
+            "type": "integer",
+            "title": "Device Type Version"
+          },
+          "schema_version": {
+            "type": "string",
+            "title": "Schema Version"
+          },
+          "delivery_type": {
+            "type": "string",
+            "title": "Delivery Type"
+          },
+          "time_source": {
+            "type": "string",
+            "title": "Time Source",
+            "description": "time.source declarado por el nodo (ADR-003 §3)"
+          },
+          "time_quality": {
+            "type": "string",
+            "title": "Time Quality",
+            "description": "SYNCED / UNSYNCED / NO_DEVICE_TIME (ADR-003 §4)"
+          },
+          "device_utc_raw": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device Utc Raw",
+            "description": "Texto de time.device_utc tal como llegó"
+          },
+          "device_utc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device Utc",
+            "description": "Instante de la toma según el nodo (UTC)"
+          },
+          "device_uptime_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device Uptime Ms"
+          },
+          "time_uncertainty_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Uncertainty Ms",
+            "description": "Incertidumbre declarada por el nodo"
+          },
+          "server_received_at": {
+            "type": "string",
+            "title": "Server Received At",
+            "description": "Callback MQTT del worker (primera recepción)"
+          },
+          "persisted_at": {
+            "type": "string",
+            "title": "Persisted At",
+            "description": "clock_timestamp() del INSERT (ADR-006)"
+          },
+          "server_minus_device_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Server Minus Device Ms",
+            "description": "server_received_at − device_utc, calculado en la consulta (nunca guardado)"
+          },
+          "observation_sha256": {
+            "type": "string",
+            "title": "Observation Sha256",
+            "description": "Huella JCS de la observación (ADR-003 §6), hex"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data"
+          },
+          "receptions": {
+            "type": "integer",
+            "title": "Receptions",
+            "description": "Veces que llegó esta identidad (1 = sin duplicados)"
+          },
+          "classification": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Classification",
+            "description": "Clasificación de la recepción canónica"
+          }
+        },
+        "type": "object",
+        "required": [
+          "observation_id",
+          "node_id",
+          "boot_counter",
+          "sample_sequence",
+          "first_raw_message_id",
+          "device_type_id",
+          "device_type_version",
+          "schema_version",
+          "delivery_type",
+          "time_source",
+          "time_quality",
+          "device_utc_raw",
+          "device_utc",
+          "device_uptime_ms",
+          "time_uncertainty_ms",
+          "server_received_at",
+          "persisted_at",
+          "server_minus_device_ms",
+          "observation_sha256",
+          "data",
+          "receptions",
+          "classification"
+        ],
+        "title": "Observation"
+      },
+      "ObservationDetail": {
+        "properties": {
+          "observation_id": {
+            "type": "integer",
+            "title": "Observation Id"
+          },
+          "node_id": {
+            "type": "string",
+            "title": "Node Id"
+          },
+          "boot_counter": {
+            "type": "integer",
+            "title": "Boot Counter"
+          },
+          "sample_sequence": {
+            "type": "integer",
+            "title": "Sample Sequence"
+          },
+          "first_raw_message_id": {
+            "type": "integer",
+            "title": "First Raw Message Id"
+          },
+          "device_type_id": {
+            "type": "string",
+            "title": "Device Type Id"
+          },
+          "device_type_version": {
+            "type": "integer",
+            "title": "Device Type Version"
+          },
+          "schema_version": {
+            "type": "string",
+            "title": "Schema Version"
+          },
+          "delivery_type": {
+            "type": "string",
+            "title": "Delivery Type"
+          },
+          "time_source": {
+            "type": "string",
+            "title": "Time Source",
+            "description": "time.source declarado por el nodo (ADR-003 §3)"
+          },
+          "time_quality": {
+            "type": "string",
+            "title": "Time Quality",
+            "description": "SYNCED / UNSYNCED / NO_DEVICE_TIME (ADR-003 §4)"
+          },
+          "device_utc_raw": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device Utc Raw",
+            "description": "Texto de time.device_utc tal como llegó"
+          },
+          "device_utc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device Utc",
+            "description": "Instante de la toma según el nodo (UTC)"
+          },
+          "device_uptime_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device Uptime Ms"
+          },
+          "time_uncertainty_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Uncertainty Ms",
+            "description": "Incertidumbre declarada por el nodo"
+          },
+          "server_received_at": {
+            "type": "string",
+            "title": "Server Received At",
+            "description": "Callback MQTT del worker (primera recepción)"
+          },
+          "persisted_at": {
+            "type": "string",
+            "title": "Persisted At",
+            "description": "clock_timestamp() del INSERT (ADR-006)"
+          },
+          "server_minus_device_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Server Minus Device Ms",
+            "description": "server_received_at − device_utc, calculado en la consulta (nunca guardado)"
+          },
+          "observation_sha256": {
+            "type": "string",
+            "title": "Observation Sha256",
+            "description": "Huella JCS de la observación (ADR-003 §6), hex"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data"
+          },
+          "receptions": {
+            "type": "integer",
+            "title": "Receptions",
+            "description": "Veces que llegó esta identidad (1 = sin duplicados)"
+          },
+          "classification": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Classification",
+            "description": "Clasificación de la recepción canónica"
+          },
+          "reception_list": {
+            "items": {
+              "$ref": "#/components/schemas/Reception"
+            },
+            "type": "array",
+            "title": "Reception List",
+            "description": "Todas las recepciones enlazadas a esta identidad (canónica, duplicados, conflictos), en orden de llegada"
+          },
+          "reception_list_truncated": {
+            "type": "boolean",
+            "title": "Reception List Truncated"
+          }
+        },
+        "type": "object",
+        "required": [
+          "observation_id",
+          "node_id",
+          "boot_counter",
+          "sample_sequence",
+          "first_raw_message_id",
+          "device_type_id",
+          "device_type_version",
+          "schema_version",
+          "delivery_type",
+          "time_source",
+          "time_quality",
+          "device_utc_raw",
+          "device_utc",
+          "device_uptime_ms",
+          "time_uncertainty_ms",
+          "server_received_at",
+          "persisted_at",
+          "server_minus_device_ms",
+          "observation_sha256",
+          "data",
+          "receptions",
+          "classification",
+          "reception_list",
+          "reception_list_truncated"
+        ],
+        "title": "ObservationDetail"
+      },
+      "ObservationPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Observation"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor",
+            "description": "Pásalo como ?cursor= para la página siguiente"
+          },
+          "time_basis": {
+            "type": "string",
+            "title": "Time Basis"
+          },
+          "order": {
+            "type": "string",
+            "title": "Order"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "next_cursor",
+          "time_basis",
+          "order",
+          "limit"
+        ],
+        "title": "ObservationPage"
+      },
+      "PayloadIntegrity": {
+        "properties": {
+          "stored_sha256": {
+            "type": "string",
+            "title": "Stored Sha256"
+          },
+          "computed_sha256": {
+            "type": "string",
+            "title": "Computed Sha256",
+            "description": "SHA-256 recalculado por PostgreSQL sobre los bytes"
+          },
+          "sha256_matches": {
+            "type": "boolean",
+            "title": "Sha256 Matches"
+          },
+          "stored_size": {
+            "type": "integer",
+            "title": "Stored Size"
+          },
+          "computed_size": {
+            "type": "integer",
+            "title": "Computed Size"
+          },
+          "size_matches": {
+            "type": "boolean",
+            "title": "Size Matches"
+          }
+        },
+        "type": "object",
+        "required": [
+          "stored_sha256",
+          "computed_sha256",
+          "sha256_matches",
+          "stored_size",
+          "computed_size",
+          "size_matches"
+        ],
+        "title": "PayloadIntegrity"
+      },
       "Problem": {
         "properties": {
           "type": {
@@ -2894,6 +5210,489 @@
         "title": "Problem",
         "description": "Error en formato RFC 9457 (``application/problem+json``)."
       },
+      "RawMessage": {
+        "properties": {
+          "raw_message_id": {
+            "type": "integer",
+            "title": "Raw Message Id"
+          },
+          "server_received_at": {
+            "type": "string",
+            "title": "Server Received At"
+          },
+          "persisted_at": {
+            "type": "string",
+            "title": "Persisted At"
+          },
+          "receiver_id": {
+            "type": "string",
+            "title": "Receiver Id"
+          },
+          "broker_id": {
+            "type": "string",
+            "title": "Broker Id"
+          },
+          "topic": {
+            "type": "string",
+            "title": "Topic"
+          },
+          "mqtt_qos": {
+            "type": "integer",
+            "title": "Mqtt Qos"
+          },
+          "mqtt_retain": {
+            "type": "boolean",
+            "title": "Mqtt Retain"
+          },
+          "mqtt_dup": {
+            "type": "boolean",
+            "title": "Mqtt Dup"
+          },
+          "payload_sha256": {
+            "type": "string",
+            "title": "Payload Sha256"
+          },
+          "payload_size": {
+            "type": "integer",
+            "title": "Payload Size"
+          },
+          "validation_status": {
+            "type": "string",
+            "title": "Validation Status"
+          },
+          "rejection_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rejection Code"
+          },
+          "rejection_detail": {
+            "anyOf": [
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rejection Detail"
+          },
+          "node_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Node Id"
+          },
+          "boot_counter": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Boot Counter"
+          },
+          "sample_sequence": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sample Sequence"
+          },
+          "classification": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Classification"
+          },
+          "observation_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observation Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "raw_message_id",
+          "server_received_at",
+          "persisted_at",
+          "receiver_id",
+          "broker_id",
+          "topic",
+          "mqtt_qos",
+          "mqtt_retain",
+          "mqtt_dup",
+          "payload_sha256",
+          "payload_size",
+          "validation_status",
+          "rejection_code",
+          "rejection_detail",
+          "node_id",
+          "boot_counter",
+          "sample_sequence",
+          "classification",
+          "observation_id"
+        ],
+        "title": "RawMessage"
+      },
+      "RawMessageDetail": {
+        "properties": {
+          "raw_message_id": {
+            "type": "integer",
+            "title": "Raw Message Id"
+          },
+          "server_received_at": {
+            "type": "string",
+            "title": "Server Received At"
+          },
+          "persisted_at": {
+            "type": "string",
+            "title": "Persisted At"
+          },
+          "receiver_id": {
+            "type": "string",
+            "title": "Receiver Id"
+          },
+          "broker_id": {
+            "type": "string",
+            "title": "Broker Id"
+          },
+          "topic": {
+            "type": "string",
+            "title": "Topic"
+          },
+          "mqtt_qos": {
+            "type": "integer",
+            "title": "Mqtt Qos"
+          },
+          "mqtt_retain": {
+            "type": "boolean",
+            "title": "Mqtt Retain"
+          },
+          "mqtt_dup": {
+            "type": "boolean",
+            "title": "Mqtt Dup"
+          },
+          "payload_sha256": {
+            "type": "string",
+            "title": "Payload Sha256"
+          },
+          "payload_size": {
+            "type": "integer",
+            "title": "Payload Size"
+          },
+          "validation_status": {
+            "type": "string",
+            "title": "Validation Status"
+          },
+          "rejection_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rejection Code"
+          },
+          "rejection_detail": {
+            "anyOf": [
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rejection Detail"
+          },
+          "node_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Node Id"
+          },
+          "boot_counter": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Boot Counter"
+          },
+          "sample_sequence": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sample Sequence"
+          },
+          "classification": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Classification"
+          },
+          "observation_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observation Id"
+          },
+          "payload_base64": {
+            "type": "string",
+            "title": "Payload Base64",
+            "description": "Bytes exactos guardados, en base64"
+          },
+          "payload_utf8": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payload Utf8",
+            "description": "Los mismos bytes como texto, si son UTF-8 válido"
+          },
+          "observation_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observation Sha256"
+          },
+          "canonical_raw_message_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Canonical Raw Message Id",
+            "description": "Si es DUPLICATED o IDENTITY_CONFLICT, la recepción canónica"
+          },
+          "integrity": {
+            "$ref": "#/components/schemas/PayloadIntegrity"
+          }
+        },
+        "type": "object",
+        "required": [
+          "raw_message_id",
+          "server_received_at",
+          "persisted_at",
+          "receiver_id",
+          "broker_id",
+          "topic",
+          "mqtt_qos",
+          "mqtt_retain",
+          "mqtt_dup",
+          "payload_sha256",
+          "payload_size",
+          "validation_status",
+          "rejection_code",
+          "rejection_detail",
+          "node_id",
+          "boot_counter",
+          "sample_sequence",
+          "classification",
+          "observation_id",
+          "payload_base64",
+          "payload_utf8",
+          "observation_sha256",
+          "canonical_raw_message_id",
+          "integrity"
+        ],
+        "title": "RawMessageDetail"
+      },
+      "RawMessagePage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RawMessage"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "next_cursor",
+          "limit"
+        ],
+        "title": "RawMessagePage"
+      },
+      "ReceiverOutage": {
+        "properties": {
+          "from": {
+            "type": "string",
+            "title": "From"
+          },
+          "to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To"
+          },
+          "receiver_id": {
+            "type": "string",
+            "title": "Receiver Id"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "receiver_id",
+          "reason"
+        ],
+        "title": "ReceiverOutage"
+      },
+      "Reception": {
+        "properties": {
+          "raw_message_id": {
+            "type": "integer",
+            "title": "Raw Message Id"
+          },
+          "server_received_at": {
+            "type": "string",
+            "title": "Server Received At"
+          },
+          "receiver_id": {
+            "type": "string",
+            "title": "Receiver Id"
+          },
+          "broker_id": {
+            "type": "string",
+            "title": "Broker Id"
+          },
+          "mqtt_dup": {
+            "type": "boolean",
+            "title": "Mqtt Dup"
+          },
+          "mqtt_retain": {
+            "type": "boolean",
+            "title": "Mqtt Retain"
+          },
+          "payload_sha256": {
+            "type": "string",
+            "title": "Payload Sha256"
+          },
+          "payload_size": {
+            "type": "integer",
+            "title": "Payload Size"
+          },
+          "classification": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Classification"
+          }
+        },
+        "type": "object",
+        "required": [
+          "raw_message_id",
+          "server_received_at",
+          "receiver_id",
+          "broker_id",
+          "mqtt_dup",
+          "mqtt_retain",
+          "payload_sha256",
+          "payload_size",
+          "classification"
+        ],
+        "title": "Reception"
+      },
       "RefreshRequest": {
         "properties": {
           "refresh_token": {
@@ -2909,6 +5708,184 @@
           "refresh_token"
         ],
         "title": "RefreshRequest"
+      },
+      "Series": {
+        "properties": {
+          "node_id": {
+            "type": "string",
+            "title": "Node Id"
+          },
+          "field": {
+            "$ref": "#/components/schemas/Field_"
+          },
+          "time_basis": {
+            "type": "string",
+            "title": "Time Basis"
+          },
+          "downsampled": {
+            "type": "boolean",
+            "title": "Downsampled",
+            "description": "True si se redujo con min/max por cubeta (sin interpolar)"
+          },
+          "reduction": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reduction",
+            "description": "Método de reducción aplicado, si hubo"
+          },
+          "total_points": {
+            "type": "integer",
+            "title": "Total Points",
+            "description": "Observaciones en el rango antes de reducir"
+          },
+          "points": {
+            "items": {
+              "prefixItems": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "type": "array",
+              "maxItems": 5,
+              "minItems": 5
+            },
+            "type": "array",
+            "title": "Points",
+            "description": "[t_ms, valor|null, boot_counter, sample_sequence, observation_id]"
+          },
+          "boots": {
+            "items": {
+              "$ref": "#/components/schemas/SeriesBoot"
+            },
+            "type": "array",
+            "title": "Boots"
+          },
+          "gaps": {
+            "items": {
+              "$ref": "#/components/schemas/SeriesGap"
+            },
+            "type": "array",
+            "title": "Gaps",
+            "description": "Huecos actuales (missing_sequences) de los arranques del rango"
+          },
+          "gaps_truncated": {
+            "type": "boolean",
+            "title": "Gaps Truncated"
+          }
+        },
+        "type": "object",
+        "required": [
+          "node_id",
+          "field",
+          "time_basis",
+          "downsampled",
+          "reduction",
+          "total_points",
+          "points",
+          "boots",
+          "gaps",
+          "gaps_truncated"
+        ],
+        "title": "Series"
+      },
+      "SeriesBoot": {
+        "properties": {
+          "boot_counter": {
+            "type": "integer",
+            "title": "Boot Counter"
+          },
+          "first_t_ms": {
+            "type": "integer",
+            "title": "First T Ms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "boot_counter",
+          "first_t_ms"
+        ],
+        "title": "SeriesBoot"
+      },
+      "SeriesGap": {
+        "properties": {
+          "boot_counter": {
+            "type": "integer",
+            "title": "Boot Counter"
+          },
+          "from_seq": {
+            "type": "integer",
+            "title": "From Seq",
+            "description": "Primera secuencia que falta"
+          },
+          "to_seq": {
+            "type": "integer",
+            "title": "To Seq",
+            "description": "Última secuencia que falta"
+          },
+          "missing_count": {
+            "type": "integer",
+            "title": "Missing Count"
+          },
+          "from_t_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From T Ms",
+            "description": "Tiempo de la última observación antes del hueco (null si el hueco abre el arranque o esa observación no tiene tiempo en este eje)"
+          },
+          "to_t_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To T Ms",
+            "description": "Tiempo de la primera observación después del hueco"
+          }
+        },
+        "type": "object",
+        "required": [
+          "boot_counter",
+          "from_seq",
+          "to_seq",
+          "missing_count",
+          "from_t_ms",
+          "to_t_ms"
+        ],
+        "title": "SeriesGap"
       },
       "Session": {
         "properties": {
@@ -2954,6 +5931,14 @@
           "user"
         ],
         "title": "Session"
+      },
+      "SortOrder": {
+        "type": "string",
+        "enum": [
+          "asc",
+          "desc"
+        ],
+        "title": "SortOrder"
       },
       "Tenant": {
         "properties": {
@@ -3045,6 +6030,25 @@
           "name"
         ],
         "title": "TenantUpdate"
+      },
+      "TimeAxis": {
+        "type": "string",
+        "enum": [
+          "device",
+          "server",
+          "sequence"
+        ],
+        "title": "TimeAxis",
+        "description": "Eje de orden y de filtro de una serie.\n\n- ``device``: ``observations.device_utc`` (instante de la toma según el nodo).\n  Excluye las observaciones sin tiempo del dispositivo (``NO_DEVICE_TIME``).\n- ``server``: ``observations.server_received_at`` (primera recepción en el worker).\n- ``sequence``: ``(boot_counter, sample_sequence)``, el orden de toma del nodo."
+      },
+      "TimeQuality": {
+        "type": "string",
+        "enum": [
+          "SYNCED",
+          "UNSYNCED",
+          "NO_DEVICE_TIME"
+        ],
+        "title": "TimeQuality"
       },
       "User": {
         "properties": {
@@ -3183,6 +6187,241 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "ValidationStatus": {
+        "type": "string",
+        "enum": [
+          "ACCEPTED",
+          "REJECTED"
+        ],
+        "title": "ValidationStatus"
+      },
+      "app__queries__schemas__AuditEvent": {
+        "properties": {
+          "audit_event_id": {
+            "type": "integer",
+            "title": "Audit Event Id"
+          },
+          "occurred_at": {
+            "type": "string",
+            "title": "Occurred At"
+          },
+          "actor_type": {
+            "type": "string",
+            "title": "Actor Type"
+          },
+          "actor_id": {
+            "type": "string",
+            "title": "Actor Id"
+          },
+          "event_type": {
+            "type": "string",
+            "title": "Event Type"
+          },
+          "severity": {
+            "type": "string",
+            "title": "Severity"
+          },
+          "tenant_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tenant Id"
+          },
+          "node_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Node Id"
+          },
+          "raw_message_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raw Message Id"
+          },
+          "observation_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observation Id"
+          },
+          "details": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Details"
+          }
+        },
+        "type": "object",
+        "required": [
+          "audit_event_id",
+          "occurred_at",
+          "actor_type",
+          "actor_id",
+          "event_type",
+          "severity",
+          "tenant_id",
+          "node_id",
+          "raw_message_id",
+          "observation_id",
+          "details"
+        ],
+        "title": "AuditEvent"
+      },
+      "app__queries__schemas__AuditEventPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/app__queries__schemas__AuditEvent"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "next_cursor",
+          "limit"
+        ],
+        "title": "AuditEventPage"
+      },
+      "app__schemas__AuditEvent": {
+        "properties": {
+          "audit_event_id": {
+            "type": "integer",
+            "title": "Audit Event Id"
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Occurred At"
+          },
+          "actor_type": {
+            "type": "string",
+            "title": "Actor Type"
+          },
+          "actor_id": {
+            "type": "string",
+            "title": "Actor Id"
+          },
+          "event_type": {
+            "type": "string",
+            "title": "Event Type"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "INFO",
+              "WARNING",
+              "CRITICAL"
+            ],
+            "title": "Severity"
+          },
+          "tenant_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tenant Id"
+          },
+          "node_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Node Id"
+          },
+          "details": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Details"
+          }
+        },
+        "type": "object",
+        "required": [
+          "audit_event_id",
+          "occurred_at",
+          "actor_type",
+          "actor_id",
+          "event_type",
+          "severity",
+          "tenant_id",
+          "node_id",
+          "details"
+        ],
+        "title": "AuditEvent"
+      },
+      "app__schemas__AuditEventPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/app__schemas__AuditEvent"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "AuditEventPage"
       }
     },
     "securitySchemes": {
