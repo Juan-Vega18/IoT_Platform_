@@ -28,12 +28,28 @@ Cuando se usen varias variantes de una misma tarea (ciclo de evaluación tipo pr
 
 Claude entrega cada tarea con:
 
+- **Dificultad y modelo** (ver §2.1).
 - **Objetivo** en una frase.
 - **Archivos** que puede tocar (y cuáles no).
 - **Criterio de aceptación**: tests concretos que deben pasar.
 - **ADR o sección** de la documentación que aplica.
 
 Una tarea debe caber en un diff pequeño y revisable (orientativo: menos de ~300 líneas cambiadas).
+
+### 2.1 Modelo según la dificultad
+
+Los modelos de OpenCode y Codex **no son fijos**: Claude elige el modelo **por tarea**, según su dificultad, y lo indica en la definición de la tarea.
+
+| Dificultad | Ejemplos | Modelo |
+|---|---|---|
+| Baja | docs, renombrados, tests sencillos, configuración | modelo gratis o barato (p. ej. `opencode/big-pickle`) |
+| Media | un endpoint, una consulta, un módulo acotado | modelo intermedio |
+| Alta | ingesta con ACK manual, concurrencia, idempotencia, esquema de BD, seguridad | el modelo más potente disponible |
+
+- Se empieza por el modelo más barato que razonablemente pueda resolver la tarea; si falla la validación dos veces por falta de capacidad (no por un error de enunciado), se sube un nivel.
+- La validación de Codex en tareas de dificultad alta usa un modelo al menos igual de potente que el de la implementación.
+- El modelo usado se anota en el PR, para ajustar la tabla con la experiencia.
+- Los nombres concretos de modelos cambian con el tiempo; esta tabla define el criterio, no una lista cerrada.
 
 ## 3. Ramas
 
@@ -102,8 +118,9 @@ Las decisiones se registran en `docs/architecture/decisions/ADR-NNN-titulo.md`.
 
 ## 9. Herramientas locales
 
-- Codex: `codex exec -s workspace-write -C <worktree> "<prompt>"`.
-- OpenCode: `opencode-cli run -m opencode/big-pickle --auto "<prompt>"` dentro del worktree.
+- Codex: `codex exec -m <modelo> -s workspace-write -C <worktree> "<prompt>"` (fuera de un repo git, añadir `--skip-git-repo-check`).
+- OpenCode: `opencode-cli run -m <proveedor/modelo> --auto "<prompt>"` dentro del worktree.
+- `<modelo>` se elige por tarea según §2.1.
 - Las rutas completas de los binarios dependen de la máquina; no se documentan rutas personales aquí.
 
 ## 10. Documentación de referencia
