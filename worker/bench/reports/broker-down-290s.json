@@ -1,0 +1,1149 @@
+{
+  "scenario": "broker-down",
+  "paper_equivalent": null,
+  "params": {
+    "nodes": 5,
+    "rate_hz": 1.0,
+    "outage_seconds": 290.0,
+    "warmup_seconds": 60.0,
+    "tail_seconds": 60.0,
+    "duration_seconds": 60.0,
+    "duplicate_rate": 0.02,
+    "replicas": 1,
+    "seed": 1,
+    "drain_timeout": 900.0
+  },
+  "started_at": "2026-12-02T21:28:04.992799+00:00",
+  "duration_s": 474.1,
+  "nodes_drained": true,
+  "node_reboots": 0,
+  "duplicates_injected": 43,
+  "worker_starts": 1,
+  "offered_msg_s": 5.0,
+  "timeline": [
+    {
+      "at": 1796246888.0878997,
+      "event": "scenario_start",
+      "scenario": "broker-down"
+    },
+    {
+      "at": 1796246948.088255,
+      "event": "broker_stop"
+    },
+    {
+      "at": 1796247238.4734867,
+      "event": "broker_start"
+    },
+    {
+      "at": 1796247298.7042499,
+      "event": "sampling_stopped"
+    },
+    {
+      "at": 1796247298.704489,
+      "event": "nodes_drained",
+      "ok": true
+    },
+    {
+      "at": 1796247359.1106637,
+      "event": "db_settled",
+      "stored": 550
+    }
+  ],
+  "git_commit": "256d8c81aac47e2a029fe16deaad9b728bd55c5d",
+  "tenant": "bench-420df2a2",
+  "nodes": 5,
+  "expected_identities": 2055,
+  "stored_observations": 550,
+  "missing_count": 1505,
+  "missing": [
+    [
+      "bench-420df2a2-n000",
+      0,
+      61
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      62
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      63
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      64
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      65
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      66
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      67
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      68
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      69
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      70
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      71
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      72
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      73
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      74
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      75
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      76
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      77
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      78
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      79
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      80
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      81
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      82
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      83
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      84
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      85
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      86
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      87
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      88
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      89
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      90
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      91
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      92
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      93
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      94
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      95
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      96
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      97
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      98
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      99
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      100
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      101
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      102
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      103
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      104
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      105
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      106
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      107
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      108
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      109
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      110
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      111
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      112
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      113
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      114
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      115
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      116
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      117
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      118
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      119
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      120
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      121
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      122
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      123
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      124
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      125
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      126
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      127
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      128
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      129
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      130
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      131
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      132
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      133
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      134
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      135
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      136
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      137
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      138
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      139
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      140
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      141
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      142
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      143
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      144
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      145
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      146
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      147
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      148
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      149
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      150
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      151
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      152
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      153
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      154
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      155
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      156
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      157
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      158
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      159
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      160
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      161
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      162
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      163
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      164
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      165
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      166
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      167
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      168
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      169
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      170
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      171
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      172
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      173
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      174
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      175
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      176
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      177
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      178
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      179
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      180
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      181
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      182
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      183
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      184
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      185
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      186
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      187
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      188
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      189
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      190
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      191
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      192
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      193
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      194
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      195
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      196
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      197
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      198
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      199
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      200
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      201
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      202
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      203
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      204
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      205
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      206
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      207
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      208
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      209
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      210
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      211
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      212
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      213
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      214
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      215
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      216
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      217
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      218
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      219
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      220
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      221
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      222
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      223
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      224
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      225
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      226
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      227
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      228
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      229
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      230
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      231
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      232
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      233
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      234
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      235
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      236
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      237
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      238
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      239
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      240
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      241
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      242
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      243
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      244
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      245
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      246
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      247
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      248
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      249
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      250
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      251
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      252
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      253
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      254
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      255
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      256
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      257
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      258
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      259
+    ],
+    [
+      "bench-420df2a2-n000",
+      0,
+      260
+    ]
+  ],
+  "missing_detail": {
+    "acked_by_broker": 1505,
+    "first_publish_at": 1796247239.333256,
+    "last_publish_at": 1796247248.9869075,
+    "by_last_delivery": {
+      "BACKLOG": 1459,
+      "LIVE": 46
+    }
+  },
+  "unexpected_count": 0,
+  "raw_classifications": {
+    "GAP": 5,
+    "NEW": 545,
+    "DUPLICATED": 12
+  },
+  "oracle_classifications": {
+    "NEW": 545,
+    "DUPLICATED": 12,
+    "GAP": 5
+  },
+  "classification_mismatches": [],
+  "classification_mismatch_count": 0,
+  "duplicates_raw": 12,
+  "identity_conflicts": 0,
+  "rejected": 0,
+  "gaps_now": 1505,
+  "audit_events": {
+    "DUPLICATE_RECEIVED": 12,
+    "SEQUENCE_GAP_DETECTED": 5,
+    "WORKER_CONNECTED": 2,
+    "WORKER_DISCONNECTED": 1
+  },
+  "delivery_types": {
+    "BACKLOG": 5,
+    "LIVE": 545
+  },
+  "time_quality": {
+    "SYNCED": 220,
+    "NO_DEVICE_TIME": 110,
+    "UNSYNCED": 220
+  },
+  "persisted_during_db_outage": null,
+  "latency_ms": {
+    "live_publish_to_persisted": {
+      "n": 545,
+      "p50": 9.18,
+      "p95": 45.63,
+      "p99": 62.61,
+      "max": 86.34,
+      "mean": 15.03
+    },
+    "live_publish_to_server_received": {
+      "n": 545,
+      "p50": 2.79,
+      "p95": 6.91,
+      "p99": 21.77,
+      "max": 25.35,
+      "mean": 3.44
+    },
+    "received_to_persisted": {
+      "n": 550,
+      "p50": 5.79,
+      "p95": 39.87,
+      "p99": 57.22,
+      "max": 73.21,
+      "mean": 11.94
+    },
+    "backlog_taken_to_persisted": {
+      "n": 5,
+      "p50": 51.99,
+      "p95": 76.17,
+      "p99": 76.17,
+      "max": 76.17,
+      "mean": 54.45
+    }
+  },
+  "throughput_msg_s": 1.34,
+  "drain_throughput_msg_s": null,
+  "checks": {
+    "zero_missing": false,
+    "zero_unexpected": true,
+    "classification_matches_oracle": true,
+    "no_unexpected_identity_conflicts": true,
+    "no_rejected": true,
+    "no_gaps_now": false,
+    "worker_survived_broker_outage": true,
+    "nodes_drained": true
+  },
+  "verdict": "FAIL"
+}
