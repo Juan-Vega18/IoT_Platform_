@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://iot-platform.local/contracts/v1/device-types/enose-v2.v1.schema.json",
+  "title": "enose-v2 v1: perfil del nodo E-NOSE Fase II",
+  "description": "Las secciones de hardware del JSON de E-NOSE (ANALISIS_CODIGO_E-NOSE.md §4) pasan a 'data'. Se valida la estructura de primer nivel y los tipos clave; el detalle interno queda abierto (additionalProperties) para no romper firmware existente. Refinar en la fase 2 con payloads reales.",
+  "type": "object",
+  "required": ["adc", "mq", "environment"],
+  "properties": {
+    "adc": {
+      "type": "object",
+      "required": ["device", "channels"],
+      "properties": {
+        "device": { "type": "string" },
+        "channels": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["channel", "valid", "raw", "voltage_v"],
+            "properties": {
+              "channel": { "type": "integer", "minimum": 0 },
+              "valid": { "type": "boolean" },
+              "raw": { "type": ["integer", "null"] },
+              "voltage_v": { "type": ["number", "null"] }
+            }
+          }
+        }
+      }
+    },
+    "mq": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "channel"],
+        "properties": {
+          "name": { "type": "string" },
+          "channel": { "type": "integer", "minimum": 0 },
+          "vout_v": { "type": ["number", "null"] },
+          "rs_ohms": { "type": ["number", "null"] }
+        }
+      }
+    },
+    "environment": { "type": "object" },
+    "device_health": { "type": "object" },
+    "connectivity": { "type": "object" }
+  }
+}

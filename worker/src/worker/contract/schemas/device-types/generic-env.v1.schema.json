@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://iot-platform.local/contracts/v1/device-types/generic-env.v1.schema.json",
+  "title": "generic-env v1: nodo ambiental mínimo (ejemplo)",
+  "description": "Valida solo el campo 'data'. Unidad en el nombre de cada magnitud; null = sin lectura válida.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["temperature_c"],
+  "properties": {
+    "temperature_c": { "type": ["number", "null"], "minimum": -273.15 },
+    "relative_humidity_pct": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+    "pressure_pa": { "type": ["number", "null"], "minimum": 0 },
+    "sensor_status": { "enum": ["OK", "NOT_PRESENT", "READ_ERROR", "OUT_OF_RANGE"] }
+  }
+}
