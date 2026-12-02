@@ -48,7 +48,9 @@ class ConnectionEventSink(Protocol):
 
     def connection_event(
         self,
-        event_type: Literal["WORKER_CONNECTED", "WORKER_DISCONNECTED"],
+        event_type: Literal[
+            "WORKER_CONNECTED", "WORKER_DISCONNECTED", "WORKER_STANDBY", "WORKER_LEADER"
+        ],
         reason_code: str,
         details: dict[str, Any],
     ) -> None:

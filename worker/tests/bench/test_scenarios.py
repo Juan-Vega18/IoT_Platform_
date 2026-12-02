@@ -46,10 +46,21 @@ def test_escenario_sin_perdidas(scenario, tmp_path):
         assert report["persisted_during_db_outage"] == 0
 
 
+@pytest.mark.parametrize("scenario", ["broker-down", "broker-crash"])
+def test_broker_reiniciado_sin_perdidas(scenario, tmp_path):
+    """R9 de ADR-007, cerrado por ADR-008: la suscripción exclusiva sobrevive al reinicio."""
+    report = run(scenario, SHORT, tmp_path / "report.json", tmp_path)
+    failed = [name for name, ok in report["checks"].items() if not ok]
+    assert report["verdict"] == "PASS", failed
+    assert report["missing_count"] == 0
+    assert report["classification_mismatch_count"] == 0
+
+
 @pytest.mark.xfail(strict=True, reason=(
-    "Hallazgo T2.8: Mosquitto 2 no restaura las suscripciones $share tras reiniciar; "
-    "lo publicado antes de que el worker se vuelva a suscribir se confirma al nodo y se pierde."
+    "Hallazgo T2.8 (ADR-008): Mosquitto 2 no restaura las suscripciones $share tras "
+    "reiniciar; en modo shared lo publicado antes de la resuscripción se pierde."
 ))
-def test_broker_reiniciado_sin_perdidas(tmp_path):
-    report = run("broker-down", SHORT, tmp_path / "report.json", tmp_path)
+def test_broker_reiniciado_modo_shared_pierde(tmp_path):
+    params = Params(**{**SHORT.__dict__, "subscription_mode": "shared"})
+    report = run("broker-down", params, tmp_path / "report.json", tmp_path)
     assert report["missing_count"] == 0

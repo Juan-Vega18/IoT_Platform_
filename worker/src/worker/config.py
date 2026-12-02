@@ -7,6 +7,7 @@ documenta en ``worker/.env.v1.example``.
 from __future__ import annotations
 
 import re
+from hashlib import sha256
 from ipaddress import ip_address
 from pathlib import Path
 from typing import Literal, Self
@@ -17,6 +18,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _LOCAL_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
 _HOST_LABEL = re.compile(r"[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?")
+_CLIENT_ID = re.compile(r"[A-Za-z0-9_-]{1,64}")
 
 
 class Settings(BaseSettings):
@@ -41,6 +43,13 @@ class Settings(BaseSettings):
     mqtt_client_id: str = Field(pattern=r"^[A-Za-z0-9_-]{1,64}$")
     mqtt_session_expiry_seconds: int = Field(default=604800, ge=1, le=4294967295)
     mqtt_shared_group: str = "ingesta"
+    # ADR-008: "exclusive" usa una suscripción normal, que el broker restaura con
+    # la sesión tras reiniciarse, y una sola réplica activa (cerrojo en PostgreSQL).
+    # "shared" es el modo $share de ADR-001; Mosquitto lo pierde al reiniciarse.
+    mqtt_subscription_mode: Literal["exclusive", "shared"] = "exclusive"
+    # Client ID MQTT común a las réplicas en modo exclusivo (la sesión que se
+    # reanuda). Si falta, se deriva del grupo y del filtro de tenant.
+    mqtt_session_client_id: str | None = Field(default=None, pattern=r"^[A-Za-z0-9_-]{1,64}$")
     mqtt_tenant_filter: str = "+"
     mqtt_qos: Literal[1] = 1
 
@@ -51,6 +60,10 @@ class Settings(BaseSettings):
     database_url: SecretStr
     db_lock_timeout_ms: int = Field(default=15000, ge=1, le=2147483647)
     db_statement_timeout_ms: int = Field(default=30000, ge=1, le=2147483647)
+
+    # Mensajes por transacción (ADR-008). Solo agrupa lo que ya espera en la cola
+    # local; el ACK de cada uno sigue después del COMMIT y en orden.
+    ingest_batch_max: int = Field(default=1, ge=1, le=1000)
 
     # Límite del payload del contrato v1 (16 KiB, ADR-003 §3).
     max_payload_bytes: int = Field(default=16384, ge=1)
@@ -157,14 +170,34 @@ class Settings(BaseSettings):
             )
 
     @property
+    def _subscription_prefix(self) -> str:
+        if self.mqtt_subscription_mode == "shared":
+            return f"$share/{self.mqtt_shared_group}/"
+        return ""
+
+    @property
     def telemetry_subscription(self) -> str:
-        """Suscripción compartida a telemetría (ADR-003 §2)."""
-        return f"$share/{self.mqtt_shared_group}/iot/v1/{self.mqtt_tenant_filter}/+/telemetry"
+        """Suscripción a telemetría (ADR-003 §2; compartida solo en modo shared)."""
+        return f"{self._subscription_prefix}iot/v1/{self.mqtt_tenant_filter}/+/telemetry"
 
     @property
     def status_subscription(self) -> str:
-        """Suscripción compartida a estado/LWT (ADR-003 §2)."""
-        return f"$share/{self.mqtt_shared_group}/iot/v1/{self.mqtt_tenant_filter}/+/status"
+        """Suscripción a estado/LWT (ADR-003 §2; compartida solo en modo shared)."""
+        return f"{self._subscription_prefix}iot/v1/{self.mqtt_tenant_filter}/+/status"
+
+    @property
+    def mqtt_connect_client_id(self) -> str:
+        """Client ID del CONNECT: el de la réplica en shared, el de la sesión en exclusive."""
+        if self.mqtt_subscription_mode == "shared":
+            return self.mqtt_client_id
+        if self.mqtt_session_client_id is not None:
+            return self.mqtt_session_client_id
+        tenant = "all" if self.mqtt_tenant_filter == "+" else self.mqtt_tenant_filter
+        derived = f"{self.mqtt_shared_group}-{tenant}"
+        if _CLIENT_ID.fullmatch(derived):
+            return derived
+        key = f"{self.mqtt_shared_group}\0{self.mqtt_tenant_filter}".encode()
+        return f"ingesta-{sha256(key).hexdigest()[:24]}"
 
     def masked_database_url(self) -> str:
         """Devuelve la URL de PostgreSQL con la contraseña sustituida por ``***``."""
@@ -197,6 +230,8 @@ class Settings(BaseSettings):
             "mqtt_client_id": self.mqtt_client_id,
             "mqtt_session_expiry_seconds": self.mqtt_session_expiry_seconds,
             "mqtt_shared_group": self.mqtt_shared_group,
+            "mqtt_subscription_mode": self.mqtt_subscription_mode,
+            "mqtt_connect_client_id": self.mqtt_connect_client_id,
             "mqtt_tenant_filter": self.mqtt_tenant_filter,
             "mqtt_qos": self.mqtt_qos,
             "telemetry_subscription": self.telemetry_subscription,
@@ -204,6 +239,7 @@ class Settings(BaseSettings):
             "broker_id": self.broker_id,
             "database_url": self.masked_database_url(),
             "max_payload_bytes": self.max_payload_bytes,
+            "ingest_batch_max": self.ingest_batch_max,
         }
 
     def __repr__(self) -> str:

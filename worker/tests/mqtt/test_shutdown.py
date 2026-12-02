@@ -86,7 +86,9 @@ def test_commit_despues_del_plazo_no_confirma(transport, settings_factory, monke
 def test_run_sale_con_codigo_0_si_sigterm_coincide_con_connack(
     transport, settings_factory, monkeypatch
 ):
-    settings = settings_factory(database_url="postgresql://127.0.0.1/iot_test")
+    settings = settings_factory(
+        database_url="postgresql://127.0.0.1/iot_test", mqtt_subscription_mode="shared"
+    )
     connection = Mock()
     connection.execute.return_value.fetchone.return_value = ("raw_messages",)
     monkeypatch.setattr(app.psycopg, "connect", Mock(return_value=nullcontext(connection)))

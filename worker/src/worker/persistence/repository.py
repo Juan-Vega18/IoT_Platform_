@@ -1,6 +1,6 @@
 """Persistencia por recepción MQTT (ADR-003, ADR-004 y ADR-005)."""
 
-from collections.abc import Callable, Iterator, Mapping
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -184,6 +184,22 @@ def _pg_text(value: str) -> str:
     return value.replace("\0", r"\u0000").encode("utf-8", "backslashreplace").decode("utf-8")
 
 
+@dataclass
+class _Prepared:
+    """Mensaje validado fuera de la transacción, listo para escribir."""
+
+    msg: ReceivedMessage
+    result: Accepted | Rejected
+    payload_hash: bytes
+    digest: bytes | None = None
+    node: str | None = None
+    raw_node: str | None = None
+    tenant: str | None = None
+    boot: int | None = None
+    seq: int | None = None
+    rejection_detail: Jsonb | None = None
+
+
 class IngestRepository:
     def __init__(
         self,
@@ -224,97 +240,119 @@ class IngestRepository:
                     self._conn = None
 
     def handle(self, msg: ReceivedMessage) -> None:
+        self.handle_batch([msg])
+
+    def handle_batch(self, msgs: Sequence[ReceivedMessage]) -> None:
+        """Guarda los mensajes en orden en una sola transacción (un COMMIT).
+
+        Cada mensaje se clasifica después de insertar los anteriores del lote, así
+        que el resultado es el mismo que guardarlos uno a uno. Los cerrojos por
+        nodo se toman al principio y en orden para que dos réplicas no se
+        bloqueen mutuamente. Si algo falla no se guarda ninguno.
+        """
+        prepared = [self._prepare(msg) for msg in msgs]
+        nodes = sorted({item.node for item in prepared if item.node is not None})
+        with self._transaction() as cur:
+            for node in nodes:
+                cur.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", (node,))
+            for item in prepared:
+                self._write(cur, item)
+
+    def _prepare(self, msg: ReceivedMessage) -> "_Prepared":
         registry = _ValidationRegistry(self._registry)
         result = validate(msg.topic, msg.payload, registry, max_bytes=self._max_bytes)
         if registry.error is not None:
             raise registry.error
-        payload_hash = sha256(msg.payload).digest()
-        digest = None
-        rejection_detail = None
-        rejection_code = None
+        item = _Prepared(msg, result, sha256(msg.payload).digest())
         if isinstance(result, Rejected):
             payload_node = _pg_text(result.node_id) if result.node_id is not None else None
-            node = result.topic_node_id or payload_node
-            raw_node = payload_node if payload_node is not None else result.topic_node_id
-            boot, seq = _raw_counter(result.boot_counter), _raw_counter(result.sample_sequence)
-            rejection_code = result.code
-            rejection_detail = Jsonb(
+            item.node = result.topic_node_id or payload_node
+            item.raw_node = payload_node if payload_node is not None else result.topic_node_id
+            item.boot = _raw_counter(result.boot_counter)
+            item.seq = _raw_counter(result.sample_sequence)
+            item.rejection_detail = Jsonb(
                 {
                     key: _pg_text(value) if isinstance(value, str) else value
                     for key, value in result.detail.items()
                 }
             )
-            info = self._registry.get_node(node) if node is not None else None
-            tenant = info.tenant_id if info else None
+            info = self._registry.get_node(item.node) if item.node is not None else None
+            item.tenant = info.tenant_id if info else None
         else:
-            node = raw_node = result.topic.node_id
-            tenant = result.topic.tenant_id  # validado contra el registro
-            boot = result.envelope["node"]["boot_counter"]
-            seq = result.identity.sample_sequence if result.identity else None
+            item.node = item.raw_node = result.topic.node_id
+            item.tenant = result.topic.tenant_id  # validado contra el registro
+            item.boot = result.envelope["node"]["boot_counter"]
+            item.seq = result.identity.sample_sequence if result.identity else None
             if result.identity is not None:
-                digest = observation_sha256(result.envelope)
+                item.digest = observation_sha256(result.envelope)
+        return item
 
-        with self._transaction() as cur:
-            if node is not None:
-                cur.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", (node,))
-            if isinstance(result, Rejected):
-                decision = _Decision(
-                    None, events=[("MESSAGE_REJECTED", "WARNING", {"rejection_code": result.code})]
-                )
-            elif result.identity is None:
-                decision = _Decision(
-                    STATUS_CLASSIFICATION,
-                    events=[("STATUS_RECEIVED", "INFO", result.envelope["data"])],
-                )
-            else:
-                assert digest is not None
-                decision = _classify(cur, result.identity, digest, result.delivery_type)
-            cur.execute(
-                """INSERT INTO raw_messages (
-                       server_received_at, receiver_id, broker_id, topic, mqtt_qos, mqtt_retain,
-                       mqtt_dup, payload, payload_sha256, payload_size, validation_status,
-                       rejection_code, rejection_detail, node_id, boot_counter, sample_sequence,
-                       classification, observation_id)
-                   VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
-                   RETURNING raw_message_id""",
-                (
-                    msg.server_received_at,
-                    msg.receiver_id,
-                    msg.broker_id,
-                    msg.topic,
-                    msg.qos,
-                    msg.retain,
-                    msg.dup,
-                    msg.payload,
-                    payload_hash,
-                    len(msg.payload),
-                    "REJECTED" if rejection_code else "ACCEPTED",
-                    rejection_code,
-                    rejection_detail,
-                    raw_node,
-                    boot,
-                    seq,
-                    decision.classification,
-                    decision.observation_id,
-                ),
+    def _write(self, cur: psycopg.Cursor, item: "_Prepared") -> None:
+        msg, result, digest = item.msg, item.result, item.digest
+        if isinstance(result, Rejected):
+            decision = _Decision(
+                None, events=[("MESSAGE_REJECTED", "WARNING", {"rejection_code": result.code})]
             )
-            raw_id = _integer_result(cur)
-            obs_id = decision.observation_id
-            if isinstance(result, Accepted) and result.identity and obs_id is None:
-                assert digest is not None
-                obs_id = _store_observation(
-                    cur, result, result.identity, digest, raw_id, msg.server_received_at
-                )
-            for event, severity, details in decision.events:
-                _audit(cur, msg.receiver_id, event, severity, details, tenant, node, raw_id, obs_id)
+        elif result.identity is None:
+            decision = _Decision(
+                STATUS_CLASSIFICATION,
+                events=[("STATUS_RECEIVED", "INFO", result.envelope["data"])],
+            )
+        else:
+            assert digest is not None
+            decision = _classify(cur, result.identity, digest, result.delivery_type)
+        rejected = isinstance(result, Rejected)
+        cur.execute(
+            """INSERT INTO raw_messages (
+                   server_received_at, receiver_id, broker_id, topic, mqtt_qos, mqtt_retain,
+                   mqtt_dup, payload, payload_sha256, payload_size, validation_status,
+                   rejection_code, rejection_detail, node_id, boot_counter, sample_sequence,
+                   classification, observation_id)
+               VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+               RETURNING raw_message_id""",
+            (
+                msg.server_received_at,
+                msg.receiver_id,
+                msg.broker_id,
+                msg.topic,
+                msg.qos,
+                msg.retain,
+                msg.dup,
+                msg.payload,
+                item.payload_hash,
+                len(msg.payload),
+                "REJECTED" if rejected else "ACCEPTED",
+                result.code if isinstance(result, Rejected) else None,
+                item.rejection_detail,
+                item.raw_node,
+                item.boot,
+                item.seq,
+                decision.classification,
+                decision.observation_id,
+            ),
+        )
+        raw_id = _integer_result(cur)
+        obs_id = decision.observation_id
+        if isinstance(result, Accepted) and result.identity and obs_id is None:
+            assert digest is not None
+            obs_id = _store_observation(
+                cur, result, result.identity, digest, raw_id, msg.server_received_at
+            )
+        for event, severity, details in decision.events:
+            _audit(
+                cur, msg.receiver_id, event, severity, details, item.tenant, item.node, raw_id,
+                obs_id,
+            )
 
     def connection_event(
         self,
-        event_type: Literal["WORKER_CONNECTED", "WORKER_DISCONNECTED"],
+        event_type: Literal[
+            "WORKER_CONNECTED", "WORKER_DISCONNECTED", "WORKER_STANDBY", "WORKER_LEADER"
+        ],
         reason_code: str,
         details: dict[str, Any],
     ) -> None:
-        severity = "INFO" if event_type == "WORKER_CONNECTED" else "WARNING"
+        severity = "WARNING" if event_type == "WORKER_DISCONNECTED" else "INFO"
         with self._transaction() as cur:
             _audit(
                 cur,

@@ -30,7 +30,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--duplicate-rate", type=float, default=0.0,
                         help="Fracción de muestras que el nodo reenvía tras el PUBACK.")
     parser.add_argument("--replicas", type=int, default=1,
-                        help="Réplicas del worker en el mismo grupo $share.")
+                        help="Réplicas del worker (en $share o en reserva, según el modo).")
+    parser.add_argument("--subscription-mode", choices=["exclusive", "shared"],
+                        default="exclusive",
+                        help="Modo de suscripción del worker (ADR-008).")
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--drain-timeout", type=float, default=900.0)
     parser.add_argument("--out", type=Path, required=True)
@@ -42,6 +45,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         warmup_seconds=args.warmup_seconds, tail_seconds=args.tail_seconds,
         duration_seconds=args.duration_seconds, duplicate_rate=args.duplicate_rate,
         replicas=args.replicas, seed=args.seed, drain_timeout=args.drain_timeout,
+        subscription_mode=args.subscription_mode,
     )
     report = run(args.scenario, params, args.out, args.artifacts_dir)
     summary = {k: report[k] for k in ("scenario", "verdict", "expected_identities",

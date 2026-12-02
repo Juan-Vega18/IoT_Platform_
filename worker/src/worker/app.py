@@ -2,11 +2,14 @@
 
 import logging
 import os
+import signal
+from types import FrameType
 
 import psycopg
 from psycopg.conninfo import conninfo_to_dict, make_conninfo
 
 from worker.config import Settings
+from worker.leadership import LeaderLock
 from worker.mqtt.client import IngestClient
 from worker.persistence.registry_pg import PgRegistry
 from worker.persistence.repository import IngestRepository
@@ -28,7 +31,7 @@ def _database_conninfo(settings: Settings) -> str:
     )
 
 
-def _build_client(settings: Settings, conninfo: str) -> IngestClient:
+def _build(settings: Settings, conninfo: str) -> tuple[IngestClient, IngestRepository]:
     registry = PgRegistry(lambda: psycopg.connect(conninfo))
     repository = IngestRepository(
         conninfo,
@@ -38,9 +41,75 @@ def _build_client(settings: Settings, conninfo: str) -> IngestClient:
         max_payload_bytes=settings.max_payload_bytes,
     )
     # El repositorio serializa las transacciones de ingesta y del hilo de red.
-    return IngestClient(
-        settings, handler=repository, events=repository, on_stopped=repository.close
+    client = IngestClient(
+        settings,
+        handler=repository,
+        events=repository,
+        on_stopped=repository.close,
+        batch_max=settings.ingest_batch_max,
     )
+    return client, repository
+
+
+def _build_client(settings: Settings, conninfo: str) -> IngestClient:
+    return _build(settings, conninfo)[0]
+
+
+def _leadership_event(
+    repository: IngestRepository, event: str, settings: Settings, reason: str
+) -> None:
+    try:
+        repository.connection_event(
+            event,  # type: ignore[arg-type]
+            reason,
+            {"session_client_id": settings.mqtt_connect_client_id},
+        )
+    except Exception as error:
+        _LOGGER.warning("No se pudo registrar %s (%s)", event, type(error).__name__)
+
+
+def _run_exclusive(settings: Settings, conninfo: str) -> None:
+    """Modo exclusivo (ADR-008): solo la réplica con el cerrojo conecta a MQTT."""
+    client, repository = _build(settings, conninfo)
+    # Keepalives TCP: un PostgreSQL caído rompe la conexión del cerrojo en segundos.
+    lock_conninfo = make_conninfo(
+        conninfo, keepalives=1, keepalives_idle=5, keepalives_interval=2, keepalives_count=3
+    )
+    lock = LeaderLock(
+        lambda: psycopg.connect(lock_conninfo, autocommit=True),
+        settings.mqtt_connect_client_id,
+    )
+    try:
+        if not lock.try_acquire():
+            _LOGGER.info(
+                "Réplica en reserva: otra réplica tiene la sesión %s",
+                settings.mqtt_connect_client_id,
+            )
+            _leadership_event(repository, "WORKER_STANDBY", settings, "LEADER_LOCK_HELD")
+            interrupted = False
+
+            def interrupt(_signum: int, _frame: FrameType | None) -> None:
+                nonlocal interrupted
+                interrupted = True
+
+            previous_int = signal.signal(signal.SIGINT, interrupt)
+            previous_term = signal.signal(signal.SIGTERM, interrupt)
+            try:
+                acquired = lock.acquire(lambda: interrupted)
+            finally:
+                signal.signal(signal.SIGINT, previous_int)
+                signal.signal(signal.SIGTERM, previous_term)
+            if not acquired:
+                repository.close()
+                return
+        _LOGGER.info("Réplica activa en la sesión %s", settings.mqtt_connect_client_id)
+        _leadership_event(repository, "WORKER_LEADER", settings, "LEADER_LOCK_ACQUIRED")
+        # Si se pierde el cerrojo, otra réplica puede conectar con la misma sesión:
+        # esta deja de ingerir y sale con error para que el orquestador la reinicie.
+        lock.watch(client.abort)
+        client.run_forever()
+    finally:
+        lock.release()
 
 
 def build_app(settings: Settings) -> IngestClient:
@@ -62,7 +131,10 @@ def run(settings: Settings) -> int:
         return 1
 
     try:
-        _build_client(settings, conninfo).run_forever()
+        if settings.mqtt_subscription_mode == "exclusive":
+            _run_exclusive(settings, conninfo)
+        else:
+            _build_client(settings, conninfo).run_forever()
     except Exception as error:
         _LOGGER.error("El worker terminó con un error (%s)", type(error).__name__)
         return 1

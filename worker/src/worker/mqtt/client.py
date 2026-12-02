@@ -24,6 +24,9 @@ from worker.mqtt.types import ConnectionEventSink, MessageHandler, ReceivedMessa
 
 logger = logging.getLogger(__name__)
 _SHUTDOWN_TIMEOUT_SECONDS = 5.0
+# MQTT 5: otra conexión con el mismo client ID tomó la sesión. Reconectar
+# provocaría una guerra de sesiones entre réplicas (ADR-008).
+_SESSION_TAKEN_OVER = 142
 
 
 class _NetworkClient(mqtt.Client):
@@ -55,11 +58,16 @@ class IngestClient:
         on_stopped: Callable[[], None] | None = None,
         backoff_initial: float = 1.0,
         backoff_max: float = 30.0,
+        batch_max: int = 1,
     ) -> None:
         if not (0 < backoff_initial <= backoff_max and isfinite(backoff_max)):
             raise ValueError("El backoff debe cumplir 0 < inicial <= máximo < infinito")
+        if batch_max < 1:
+            raise ValueError("batch_max debe ser al menos 1")
         self._settings = settings
         self._handler = handler
+        # Lote = mensajes ya en la cola local; nunca se espera a llenarlo.
+        self._batch_max = batch_max if hasattr(handler, "handle_batch") else 1
         self._events = events
         self._on_stopped = on_stopped
         self._backoff_initial = backoff_initial
@@ -78,7 +86,7 @@ class IngestClient:
         mqtt5 = settings.mqtt_protocol == 5
         self._client = _NetworkClient(
             callback_api_version=CallbackAPIVersion.VERSION2,
-            client_id=settings.mqtt_client_id,
+            client_id=settings.mqtt_connect_client_id,
             protocol=mqtt.MQTTv5 if mqtt5 else mqtt.MQTTv311,
             clean_session=None if mqtt5 else False,
             manual_ack=True,
@@ -176,6 +184,10 @@ class IngestClient:
         if self._network_error is not None:
             raise self._network_error
 
+    def abort(self, reason: str) -> None:
+        """Detiene la ingesta desde otro hilo; run_forever() termina con error."""
+        self._fail_network(reason)
+
     def _on_loop_exit(self, result: MQTTErrorCode | Exception) -> None:
         with self._lock:
             if self._interrupted:
@@ -270,6 +282,8 @@ class IngestClient:
             str(reason_code),
             {"from_server": flags.is_disconnect_packet_from_server},
         )
+        if flags.is_disconnect_packet_from_server and reason_code.value == _SESSION_TAKEN_OVER:
+            self._fail_network("SESSION_TAKEN_OVER")
 
     def _on_socket_close(self, _client: mqtt.Client, _userdata: object, _socket: object) -> None:
         # Paho puede cerrar el socket sin on_disconnect antes de una reconexión.
@@ -327,9 +341,14 @@ class IngestClient:
 
     def _process(self) -> None:
         delay = self._backoff_initial
+        pending: tuple[Event, ReceivedMessage] | Literal["retry"] | None = None
+        has_pending = False
         try:
             while not self._interrupted and not self._stopping.is_set():
-                entry = self._queue.get()
+                if has_pending:
+                    entry, has_pending = pending, False
+                else:
+                    entry = self._queue.get()
                 if entry is None or self._interrupted:
                     break
                 if entry == "retry":
@@ -337,12 +356,26 @@ class IngestClient:
                     delay = min(delay * 2, self._backoff_max)
                     continue
                 generation, message = entry
+                batch = [message]
+                while len(batch) < self._batch_max:
+                    try:
+                        following = self._queue.get_nowait()
+                    except Empty:
+                        break
+                    if following is None or following == "retry":
+                        pending, has_pending = following, True
+                        break
+                    if following[0] is not generation:
+                        # De otra conexión: el siguiente lote lo descarta o procesa.
+                        pending, has_pending = following, True
+                        break
+                    batch.append(following[1])
                 with self._lock:
                     if self._interrupted or self._stopping.is_set():
                         break
                     if generation is not self._generation:
                         continue
-                if self._persist_and_ack(generation, message):
+                if self._persist_and_ack(generation, batch):
                     # Un CONNACK por sí solo no demuestra que la BD se recuperó.
                     delay = self._backoff_initial
                 elif self._recover(generation):
@@ -365,28 +398,38 @@ class IngestClient:
                 self._interrupted = False
                 self._processor = None
 
-    def _persist_and_ack(self, generation: Event, message: ReceivedMessage) -> bool:
+    def _persist_and_ack(self, generation: Event, messages: list[ReceivedMessage]) -> bool:
         if self._interrupted or self._stopping.is_set():
             return True
         try:
-            self._handler.handle(message)
+            if len(messages) == 1:
+                self._handler.handle(messages[0])
+            else:
+                self._handler.handle_batch(messages)  # type: ignore[attr-defined]
         except Exception as error:
             logger.error(
-                "No se pudo guardar el mensaje MQTT mid=%d (%s)", message.mid, type(error).__name__
+                "No se pudo guardar el mensaje MQTT mid=%d (lote de %d) (%s)",
+                messages[0].mid, len(messages), type(error).__name__,
             )
             return False
 
-        try:
-            with self._lock:
-                if generation is not self._generation or generation.is_set() or message.qos == 0:
-                    return True
-                result = self._client.ack(message.mid, message.qos)
-        except OSError as error:
-            logger.error("No se pudo confirmar MQTT mid=%d (%s)", message.mid, type(error).__name__)
-            return False
-        if result != mqtt.MQTT_ERR_SUCCESS:
-            logger.error("No se pudo confirmar el mensaje MQTT mid=%d (%s)", message.mid, result)
-            return False
+        # ACK tras el COMMIT y en el orden de llegada.
+        for message in messages:
+            try:
+                with self._lock:
+                    if generation is not self._generation or generation.is_set():
+                        return True
+                    if message.qos == 0:
+                        continue
+                    result = self._client.ack(message.mid, message.qos)
+            except OSError as error:
+                logger.error(
+                    "No se pudo confirmar MQTT mid=%d (%s)", message.mid, type(error).__name__
+                )
+                return False
+            if result != mqtt.MQTT_ERR_SUCCESS:
+                logger.error("No se pudo confirmar MQTT mid=%d (%s)", message.mid, result)
+                return False
         return True
 
     def _recover(self, generation: Event) -> bool:
