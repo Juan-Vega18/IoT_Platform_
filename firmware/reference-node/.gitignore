@@ -1,0 +1,3 @@
+# Credenciales y configuración del nodo: nunca al repositorio.
+include/secrets.h
+.pio/
