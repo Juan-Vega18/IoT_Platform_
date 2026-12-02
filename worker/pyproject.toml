@@ -1,0 +1,52 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "iot-worker"
+version = "0.1.0"
+description = "Worker de ingesta MQTT de la plataforma IoT"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "pydantic>=2.7",
+    "pydantic-settings>=2.3",
+    "paho-mqtt>=2.1,<3",
+    "psycopg[binary]>=3.2",
+    "alembic>=1.13",
+    "sqlalchemy>=2.0",
+    "jsonschema>=4.22",
+    "rfc8785>=0.1.4",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "hypothesis>=6.100",
+    "ruff>=0.5",
+    "mypy>=1.10",
+    "types-jsonschema",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/worker"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/worker", "tests", "README.md", "TESTING.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "integration: necesita Docker (Mosquitto y PostgreSQL de infra/docker-compose.test.yml)",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.mypy]
+strict = true
+plugins = ["pydantic.mypy"]
