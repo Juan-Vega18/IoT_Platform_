@@ -1,0 +1,227 @@
+{
+  "dataset": {
+    "observations": 14485387,
+    "raw_messages": 14644346,
+    "audit_events": 16063,
+    "db_size": "21 GB"
+  },
+  "cases": [
+    {
+      "case": "observaciones: 1.ª página (server, desc, 100)",
+      "url": "/api/v1/nodes/bench-node-000/observations",
+      "status": 500,
+      "bytes": 21,
+      "p50_ms": 30051.8,
+      "p95_ms": 30051.8,
+      "max_ms": 30051.8
+    },
+    {
+      "case": "observaciones: página en mitad del rango (asc, 1000)",
+      "url": "/api/v1/nodes/bench-node-000/observations?order=asc&limit=1000&from=2026-02-01T00:00:00Z",
+      "status": 500,
+      "bytes": 21,
+      "p50_ms": 30006.8,
+      "p95_ms": 30006.8,
+      "max_ms": 30006.8
+    },
+    {
+      "case": "observaciones: eje device, 1 día, 1000",
+      "url": "/api/v1/nodes/bench-node-000/observations?time_basis=device&limit=1000&from=2026-01-15T00:00:00Z&to=2026-01-16T00:00:00Z",
+      "status": 500,
+      "bytes": 21,
+      "p50_ms": 30006.8,
+      "p95_ms": 30006.8,
+      "max_ms": 30006.8
+    },
+    {
+      "case": "observaciones: eje sequence, boot 3, 1000",
+      "url": "/api/v1/nodes/bench-node-000/observations?time_basis=sequence&boot_counter=3&from_sequence=300000&limit=1000",
+      "status": 500,
+      "bytes": 21,
+      "p50_ms": 30006.4,
+      "p95_ms": 30006.4,
+      "max_ms": 30006.4
+    },
+    {
+      "case": "observaciones: sin data, 1000",
+      "url": "/api/v1/nodes/bench-node-000/observations?include_data=false&limit=1000",
+      "status": 500,
+      "bytes": 21,
+      "p50_ms": 30005.9,
+      "p95_ms": 30005.9,
+      "max_ms": 30005.9
+    },
+    {
+      "case": "series: 1 día (86 400 → 4 000 pts)",
+      "url": "/api/v1/nodes/bench-node-000/series?field=temperature_c&from=2026-01-15T00:00:00Z&to=2026-01-16T00:00:00Z",
+      "status": 200,
+      "bytes": 159745,
+      "p50_ms": 325.5,
+      "p95_ms": 325.5,
+      "max_ms": 325.5
+    },
+    {
+      "case": "series: 1 semana (604 800 → 4 000 pts)",
+      "url": "/api/v1/nodes/bench-node-000/series?field=temperature_c&from=2026-01-12T00:00:00Z&to=2026-01-19T00:00:00Z",
+      "status": 200,
+      "bytes": 135670,
+      "p50_ms": 1773.7,
+      "p95_ms": 1773.7,
+      "max_ms": 1773.7
+    },
+    {
+      "case": "agregados: 1 h × 1 semana",
+      "url": "/api/v1/nodes/bench-node-000/aggregates?field=temperature_c&window_seconds=3600&from=2026-01-12T00:00:00Z&to=2026-01-19T00:00:00Z",
+      "status": 200,
+      "bytes": 51251,
+      "p50_ms": 1219.0,
+      "p95_ms": 1219.0,
+      "max_ms": 1219.0
+    },
+    {
+      "case": "agregados: 1 min × 1 día",
+      "url": "/api/v1/nodes/bench-node-000/aggregates?field=temperature_c&window_seconds=60&from=2026-01-15T00:00:00Z&to=2026-01-16T00:00:00Z",
+      "status": 200,
+      "bytes": 498502,
+      "p50_ms": 251.4,
+      "p95_ms": 251.4,
+      "max_ms": 251.4
+    },
+    {
+      "case": "integridad: nodo de 3 M obs (5 arranques)",
+      "url": "/api/v1/nodes/bench-node-000/integrity",
+      "status": 200,
+      "bytes": 49625,
+      "p50_ms": 5923.1,
+      "p95_ms": 5923.1,
+      "max_ms": 5923.1
+    },
+    {
+      "case": "integridad: nodo de 500 k obs",
+      "url": "/api/v1/nodes/bench-node-004/integrity",
+      "status": 404,
+      "bytes": 31,
+      "p50_ms": 2.4,
+      "p95_ms": 2.4,
+      "max_ms": 2.4
+    },
+    {
+      "case": "huecos: 1.ª página",
+      "url": "/api/v1/nodes/bench-node-000/gaps",
+      "status": 200,
+      "bytes": 9967,
+      "p50_ms": 205.4,
+      "p95_ms": 205.4,
+      "max_ms": 205.4
+    },
+    {
+      "case": "recepciones: IDENTITY_CONFLICT del nodo",
+      "url": "/api/v1/raw-messages?node_id=bench-node-000&classification=IDENTITY_CONFLICT",
+      "status": 200,
+      "bytes": 59405,
+      "p50_ms": 486.8,
+      "p95_ms": 486.8,
+      "max_ms": 486.8
+    },
+    {
+      "case": "recepciones: DUPLICATED del nodo, 1000",
+      "url": "/api/v1/raw-messages?node_id=bench-node-000&classification=DUPLICATED&limit=1000",
+      "status": 200,
+      "bytes": 586149,
+      "p50_ms": 63.7,
+      "p95_ms": 63.7,
+      "max_ms": 63.7
+    },
+    {
+      "case": "recepciones: tenant completo, 1.ª página",
+      "url": "/api/v1/raw-messages",
+      "status": 200,
+      "bytes": 57946,
+      "p50_ms": 19136.5,
+      "p95_ms": 19136.5,
+      "max_ms": 19136.5
+    },
+    {
+      "case": "recepciones: rechazos del tenant",
+      "url": "/api/v1/raw-messages?validation_status=REJECTED",
+      "status": 200,
+      "bytes": 60058,
+      "p50_ms": 31.8,
+      "p95_ms": 31.8,
+      "max_ms": 31.8
+    },
+    {
+      "case": "crudo: detalle + SHA-256 recalculado",
+      "url": "/api/v1/raw-messages/1002000142",
+      "status": 200,
+      "bytes": 2244,
+      "p50_ms": 3.7,
+      "p95_ms": 3.7,
+      "max_ms": 3.7
+    },
+    {
+      "case": "crudo: bytes exactos",
+      "url": "/api/v1/raw-messages/1002000142/payload",
+      "status": 200,
+      "bytes": 502,
+      "p50_ms": 2.9,
+      "p95_ms": 2.9,
+      "max_ms": 2.9
+    },
+    {
+      "case": "auditoría: tenant completo",
+      "url": "/api/v1/audit-events",
+      "status": 200,
+      "bytes": 32145,
+      "p50_ms": 6.2,
+      "p95_ms": 6.2,
+      "max_ms": 6.2
+    },
+    {
+      "case": "auditoría: CRITICAL del nodo",
+      "url": "/api/v1/audit-events?node_id=bench-node-000&severity=CRITICAL",
+      "status": 200,
+      "bytes": 29613,
+      "p50_ms": 4.8,
+      "p95_ms": 4.8,
+      "max_ms": 4.8
+    },
+    {
+      "case": "observación: detalle con recepciones",
+      "url": "/api/v1/observations/2000142",
+      "status": 200,
+      "bytes": 1398,
+      "p50_ms": 4489.4,
+      "p95_ms": 4489.4,
+      "max_ms": 4489.4
+    },
+    {
+      "case": "exportar CSV: 1 día (86 400 filas)",
+      "url": "/api/v1/nodes/bench-node-000/export?format=csv&from=2026-01-15T00:00:00Z&to=2026-01-16T00:00:00Z",
+      "status": 200,
+      "bytes": 40452083,
+      "p50_ms": 3633.6,
+      "p95_ms": 3633.6,
+      "max_ms": 3633.6
+    },
+    {
+      "case": "exportar Parquet: 1 día",
+      "url": "/api/v1/nodes/bench-node-000/export?format=parquet&fields=temperature_c&from=2026-01-15T00:00:00Z&to=2026-01-16T00:00:00Z",
+      "status": 200,
+      "bytes": 10174775,
+      "p50_ms": 2310.6,
+      "p95_ms": 2310.6,
+      "max_ms": 2310.6
+    },
+    {
+      "case": "exportar CSV: 1 semana (604 800 filas)",
+      "url": "/api/v1/nodes/bench-node-000/export?format=csv&from=2026-01-12T00:00:00Z&to=2026-01-19T00:00:00Z",
+      "status": 200,
+      "bytes": 240393214,
+      "p50_ms": 21041.2,
+      "p95_ms": 21041.2,
+      "max_ms": 21041.2
+    }
+  ],
+  "concurrency": null
+}
