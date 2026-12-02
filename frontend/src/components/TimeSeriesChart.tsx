@@ -111,8 +111,12 @@ export function TimeSeriesChart({ series, digits = 2, selectedId, onSelect }: Pr
             const ctx = u.ctx
             ctx.save()
             for (const g of gaps) {
-              const x0 = u.valToPos(g.from_t_ms, 'x', true)
-              const x1 = u.valToPos(g.to_t_ms, 'x', true)
+              // una vecina sin instante (hueco al abrir el arranque o sin reloj): se marca solo en el borde conocido
+              const t0 = g.from_t_ms ?? g.to_t_ms
+              const t1 = g.to_t_ms ?? g.from_t_ms
+              if (t0 === null || t1 === null) continue
+              const x0 = u.valToPos(t0, 'x', true)
+              const x1 = u.valToPos(t1, 'x', true)
               if (x1 < u.bbox.left || x0 > u.bbox.left + u.bbox.width) continue
               const a = Math.max(u.bbox.left, x0)
               const w = Math.max(2, Math.min(u.bbox.left + u.bbox.width, x1) - a)

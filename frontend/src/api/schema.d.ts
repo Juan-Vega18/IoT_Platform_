@@ -486,11 +486,23 @@ export interface components {
             /** @description Huecos actuales que caen en el rango, con los instantes de sus observaciones vecinas (en el reloj pedido), para sombrearlos. Nunca se rellenan. */
             gaps?: {
                 boot_counter: number;
-                first_missing: number;
-                last_missing: number;
-                from_t_ms: number;
-                to_t_ms: number;
+                /** @description primera secuencia que falta */
+                from_seq: number;
+                /** @description última secuencia que falta */
+                to_seq: number;
+                missing_count: number;
+                /** @description instante de la observación anterior al hueco; null si el hueco abre el arranque o la vecina no tiene reloj */
+                from_t_ms: number | null;
+                /** @description instante de la observación posterior al hueco; null si no hay o no tiene reloj */
+                to_t_ms: number | null;
             }[];
+            /** @description true si la lista de huecos se recortó */
+            gaps_truncated?: boolean;
+            /**
+             * @description método de reducción aplicado a points
+             * @enum {string|null}
+             */
+            reduction?: "minmax" | null;
             /** @description Cambios de arranque dentro del rango, para marcarlos en la gráfica. */
             boots?: {
                 boot_counter: number;
@@ -526,7 +538,22 @@ export interface components {
             classification?: components["schemas"]["Classification"];
         };
         ObservationDetail: components["schemas"]["Observation"] & {
-            reception_list: components["schemas"]["RawMessage"][];
+            reception_list: components["schemas"]["ObservationReception"][];
+            /** @description true si hay más recepciones de las listadas */
+            reception_list_truncated?: boolean;
+        };
+        /** @description Una recepción cruda de esta identidad. Resumen; los bytes están en /raw-messages/{id}. */
+        ObservationReception: {
+            raw_message_id: number;
+            /** Format: date-time */
+            server_received_at: string;
+            receiver_id: string;
+            broker_id: string;
+            mqtt_dup: boolean;
+            mqtt_retain: boolean;
+            payload_sha256: string;
+            payload_size: number;
+            classification: components["schemas"]["Classification"];
         };
         ObservationPage: {
             items: components["schemas"]["Observation"][];

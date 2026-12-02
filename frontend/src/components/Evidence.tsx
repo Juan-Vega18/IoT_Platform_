@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom'
-import type { AuditEvent, ObservationDetail, RawMessage } from '../api/types'
+import type { AuditEvent, ObservationDetail, ObservationReception, RawMessage } from '../api/types'
 import { eventLabel } from '../lib/labels'
 import { bytes, duration, shortHash, utc } from '../lib/format'
 import { ClassChip, CopyButton, Identity, SeverityChip, TimeQualityChip } from './Bits'
@@ -172,8 +172,32 @@ export function ObservationSummary({ o }: { o: ObservationDetail }) {
       </dl>
       <div>
         <h3 style={{ marginBottom: 8 }}>Recepciones de esta identidad</h3>
-        <ReceptionsTable items={o.reception_list} showNode={false} compact />
+        <ObservationReceptions items={o.reception_list} />
+        {o.reception_list_truncated && <p className="muted small" style={{ marginTop: 8 }}>Hay más recepciones de esta identidad que las listadas; búscalas en Evidencia.</p>}
       </div>
     </div>
+  )
+}
+
+/** Recepciones de una identidad (resumen; los bytes se abren en su página). */
+function ObservationReceptions({ items }: { items: ObservationReception[] }) {
+  return (
+    <ul className="rows">
+      {items.map((r) => (
+        <li key={r.raw_message_id}>
+          <Link to={`/evidencia/${r.raw_message_id}`}>
+            <div className="line">
+              <span className="m">#{r.raw_message_id}</span>
+              <ClassChip c={r.classification} />
+            </div>
+            <div className="meta">
+              <span className="m cool">{utc(r.server_received_at)}</span>
+              <span className="m muted">{r.receiver_id}{r.mqtt_dup ? ', dup' : ''}{r.mqtt_retain ? ', retain' : ''}</span>
+              <span className="m muted" title={r.payload_sha256}>{bytes(r.payload_size)}, {shortHash(r.payload_sha256)}</span>
+            </div>
+          </Link>
+        </li>
+      ))}
+    </ul>
   )
 }

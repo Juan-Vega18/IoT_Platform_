@@ -1,7 +1,7 @@
 // Implementación simulada de contract/openapi.yaml con MSW. Solo para desarrollo y capturas.
 import { http, HttpResponse, delay } from 'msw'
 import type {
-  AuditEvent, BootIntegrity, DeviceType, Field, IntegrityReport, Node, NodeHealth, Observation,
+  AuditEvent, BootIntegrity, DeviceType, Field, IntegrityReport, Node, NodeHealth, Observation, ObservationDetail,
   RawMessage, RawMessageDetail, Series,
 } from '../api/types'
 import { bytesToBase64, sha256Hex } from '../lib/bytes'
@@ -439,20 +439,22 @@ export const handlers = [
       .filter((x) => x.first && x.first.seq === x.b.firstSeq)
       .map((x) => ({ boot_counter: x.b.boot_counter, first_t_ms: tOf(x.first!) }))
     // huecos actuales con los instantes de sus vecinos, para sombrearlos
-    const gaps: { boot_counter: number; first_missing: number; last_missing: number; from_t_ms: number; to_t_ms: number }[] = []
+    const gaps: Series['gaps'] = []
     for (const b of n.boots) {
       const last = lastSeq(b, n)
       for (const g of bootGaps(b, last)) {
         const before = g.first_missing - 1 >= b.firstSeq ? observation(n, b, g.first_missing - 1) : null
         const after = g.last_missing + 1 <= last ? observation(n, b, g.last_missing + 1) : null
-        const a = before ? tOf(before) : after ? tOf(after) - (g.missing_count + 1) * n.period_ms : null
-        const z = after ? tOf(after) : null
-        if (a === null || z === null || z < from || a > to) continue
-        gaps.push({ boot_counter: b.boot_counter, first_missing: g.first_missing, last_missing: g.last_missing, from_t_ms: a, to_t_ms: z })
+        // como la API real: instantes de las vecinas, null si no hay vecina o no tiene reloj
+        const a = before && (basis === 'server' || before.deviceUtc !== null) ? tOf(before) : null
+        const z = after && (basis === 'server' || after.deviceUtc !== null) ? tOf(after) : null
+        if (a === null && z === null) continue
+        if ((z ?? a!) < from || (a ?? z!) > to) continue
+        gaps.push({ boot_counter: b.boot_counter, from_seq: g.first_missing, to_seq: g.last_missing, missing_count: g.missing_count, from_t_ms: a, to_t_ms: z })
       }
     }
     const f = fieldsOf(n)[fi]!
-    const body: Series = { node_id: n.node_id, field: f, time_basis: basis, downsampled: all.length > max, total_points: all.length, points: downsample(all, max), boots, gaps }
+    const body: Series = { node_id: n.node_id, field: f, time_basis: basis, downsampled: all.length > max, reduction: all.length > max ? 'minmax' : null, total_points: all.length, points: downsample(all, max), boots, gaps, gaps_truncated: false }
     return HttpResponse.json(body)
   }),
   http.get(`${BASE}/nodes/:id/observations`, async ({ params, request }) => {
@@ -478,11 +480,15 @@ export const handlers = [
     if (!n || !b || !isStored(b, seq) || seq > lastSeq(b, n)) return problem(404, 'Observación no encontrada')
     const o = observation(n, b, seq)
     const list = receptionsOf(n, Date.now(), { boot: b.boot_counter, seq })
-    const reception_list = await Promise.all(list.map(async ({ _o, _r, _rej, ...r }) => {
+    const reception_list: ObservationDetail['reception_list'] = await Promise.all(list.map(async ({ _o, _r, _rej, ...r }) => {
       const bytes = payloadOf({ ...r, _o, _r, _rej })
-      return { ...r, payload_size: bytes.length, payload_sha256: await sha256Hex(bytes) }
+      return {
+        raw_message_id: r.raw_message_id, server_received_at: r.server_received_at, receiver_id: r.receiver_id, broker_id: r.broker_id,
+        mqtt_dup: r.mqtt_dup, mqtt_retain: r.mqtt_retain, payload_sha256: await sha256Hex(bytes), payload_size: bytes.length,
+        classification: r.classification ?? 'NEW',
+      }
     }))
-    return HttpResponse.json({ ...(await toObservation(o)), reception_list })
+    return HttpResponse.json({ ...(await toObservation(o)), reception_list, reception_list_truncated: false })
   }),
   http.get(`${BASE}/nodes/:id/integrity`, async ({ params }) => {
     await LATENCY()

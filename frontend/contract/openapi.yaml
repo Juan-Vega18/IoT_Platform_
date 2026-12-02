@@ -649,13 +649,16 @@ components:
           description: Huecos actuales que caen en el rango, con los instantes de sus observaciones vecinas (en el reloj pedido), para sombrearlos. Nunca se rellenan.
           items:
             type: object
-            required: [boot_counter, first_missing, last_missing, from_t_ms, to_t_ms]
+            required: [boot_counter, from_seq, to_seq, missing_count, from_t_ms, to_t_ms]
             properties:
               boot_counter: { type: integer }
-              first_missing: { type: integer }
-              last_missing: { type: integer }
-              from_t_ms: { type: integer }
-              to_t_ms: { type: integer }
+              from_seq: { type: integer, description: primera secuencia que falta }
+              to_seq: { type: integer, description: última secuencia que falta }
+              missing_count: { type: integer }
+              from_t_ms: { type: [integer, 'null'], description: instante de la observación anterior al hueco; null si el hueco abre el arranque o la vecina no tiene reloj }
+              to_t_ms: { type: [integer, 'null'], description: instante de la observación posterior al hueco; null si no hay o no tiene reloj }
+        gaps_truncated: { type: boolean, description: true si la lista de huecos se recortó }
+        reduction: { type: [string, 'null'], enum: [minmax, null], description: método de reducción aplicado a points, o null si van completos }
         boots:
           type: array
           description: Cambios de arranque dentro del rango, para marcarlos en la gráfica.
@@ -698,7 +701,22 @@ components:
           properties:
             reception_list:
               type: array
-              items: { $ref: '#/components/schemas/RawMessage' }
+              items: { $ref: '#/components/schemas/ObservationReception' }
+            reception_list_truncated: { type: boolean, description: true si hay más recepciones de las listadas }
+    ObservationReception:
+      type: object
+      description: Una recepción cruda de esta identidad. Resumen; los bytes están en /raw-messages/{id}.
+      required: [raw_message_id, server_received_at, receiver_id, broker_id, mqtt_dup, mqtt_retain, payload_sha256, payload_size, classification]
+      properties:
+        raw_message_id: { type: integer }
+        server_received_at: { type: string, format: date-time }
+        receiver_id: { type: string }
+        broker_id: { type: string }
+        mqtt_dup: { type: boolean }
+        mqtt_retain: { type: boolean }
+        payload_sha256: { type: string }
+        payload_size: { type: integer }
+        classification: { $ref: '#/components/schemas/Classification' }
     ObservationPage:
       type: object
       required: [items]

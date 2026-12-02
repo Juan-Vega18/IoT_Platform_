@@ -36,3 +36,4 @@ export type RejectionCode = S['RejectionCode']
 export type Problem = S['Problem']
 export type TimeBasis = 'server' | 'device'
 export type ObservationDetail = S['ObservationDetail']
+export type ObservationReception = S['ObservationReception']
