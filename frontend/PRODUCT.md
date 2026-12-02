@@ -10,7 +10,7 @@ web
 
 ## Stack
 
-React 19 + TypeScript + Tailwind CSS 4 (Vite), TanStack Query para la capa de datos, uPlot para series temporales largas, MSW para el contrato mock. *(delegado: elegido por el hilo del frontend; uPlot porque dibuja cientos de miles de puntos sin interpolar ni bloquear.)*
+React 19 + TypeScript + Tailwind CSS 4 (Vite), TanStack Query para la capa de datos, uPlot para series temporales largas. Consume la API real (`backend/openapi.json`); la demo de `infra/demo` la alimenta con nodos simulados. *(delegado: elegido por el hilo del frontend; uPlot porque dibuja cientos de miles de puntos sin interpolar ni bloquear.)*
 
 ## Users
 
@@ -59,7 +59,7 @@ Lo que un dashboard IoT genérico no puede decir con verdad: cada punto de la gr
 - Contrato del mensaje v1 y ejemplos: `docs/contracts/v1/`.
 - Esquema de base de datos: `docs/architecture/decisions/ADR-004-esquema-postgresql.md`.
 - Paper INFONOR 2026: `docs/paper/`.
-- **No hay** datos reales de nodos todavía: toda cifra que muestre la interfaz en modo mock es simulada y la interfaz lo dice en pantalla. No se inventan clientes, métricas ni testimonios.
+- En la demo (`infra/demo`) los nodos son simulados por el banco de resiliencia y la interfaz lo dice en pantalla; el resto del camino (broker, worker, PostgreSQL, API) es el real. No se inventan clientes, métricas ni testimonios.
 
 ## Product Principles
 

@@ -12,7 +12,7 @@ export class ApiError extends Error {
   }
   fieldErrors(): Record<string, string> {
     const out: Record<string, string> = {}
-    for (const e of this.problem.errors ?? []) out[e.field] = e.message
+    for (const e of this.problem.errors ?? []) if (e.field !== undefined) out[e.field] = e.message ?? ''
     return out
   }
 }
@@ -33,7 +33,7 @@ export function setUnauthorizedHandler(fn: (() => void) | null) {
 }
 
 async function toProblem(res: Response): Promise<Problem> {
-  const fallback: Problem = { title: res.statusText || 'Error de la API', status: res.status }
+  const fallback: Problem = { type: 'about:blank', title: res.statusText || 'Error de la API', status: res.status }
   let body: unknown
   try {
     body = await res.json()
@@ -56,13 +56,17 @@ async function toProblem(res: Response): Promise<Problem> {
   return fallback
 }
 
-export type Query = Record<string, string | number | boolean | null | undefined>
+type Scalar = string | number | boolean | null | undefined
+export type Query = { [k: string]: Scalar | readonly Scalar[] }
 
 export function buildUrl(path: string, query?: Query): string {
   const qs = new URLSearchParams()
   for (const [k, v] of Object.entries(query ?? {})) {
-    if (v === undefined || v === null || v === '') continue
-    qs.set(k, String(v))
+    // Las listas se repiten (?k=a&k=b), como las espera FastAPI.
+    for (const item of Array.isArray(v) ? v : [v]) {
+      if (item === undefined || item === null || item === '') continue
+      qs.append(k, String(item))
+    }
   }
   const s = qs.toString()
   return `${API_BASE_URL}${path}${s ? `?${s}` : ''}`

@@ -7,7 +7,6 @@ import '@fontsource/host-grotesk/500.css'
 import '@fontsource/atkinson-hyperlegible-mono/400.css'
 import '@fontsource/atkinson-hyperlegible-mono/500.css'
 import './styles/app.css'
-import { API_MOCK } from './api/config'
 import { AuthProvider } from './auth/AuthProvider'
 import { App } from './App'
 
@@ -17,11 +16,7 @@ const queryClient = new QueryClient({
   },
 })
 
-async function start() {
-  if (API_MOCK) {
-    const { worker } = await import('./mocks/browser')
-    await worker.start({ onUnhandledFrame: 'bypass', quiet: true })
-  }
+function start() {
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <QueryClientProvider client={queryClient}>
@@ -34,4 +29,4 @@ async function start() {
     </StrictMode>,
   )
 }
-void start()
+start()

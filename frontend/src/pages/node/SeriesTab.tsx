@@ -27,7 +27,17 @@ export function SeriesTab({ node }: { node: Node }) {
     setSp(next, { replace: true })
   }
   const fields = useQuery({ queryKey: ['fields', node.node_id], queryFn: () => api.fields(node.node_id) })
-  const field = sp.get('campo') ?? fields.data?.[0]?.path ?? ''
+  // Campo por defecto: el primero que trae valor numérico en la última observación. El esquema
+  // puede declarar campos opcionales que este nodo nunca envía; elegir uno vacío por defecto
+  // mostraría una gráfica sin datos sin que nada esté mal.
+  const last = useQuery({
+    queryKey: ['obs-last', node.node_id],
+    queryFn: () => api.observations(node.node_id, { limit: 1, order: 'desc' }),
+    enabled: !sp.get('campo'),
+  })
+  const lastData = last.data?.items[0]?.data
+  const withValue = fields.data?.find((x) => typeof readPath(lastData, x.path) === 'number')
+  const field = sp.get('campo') ?? (last.isPending && !sp.get('campo') ? '' : (withValue ?? fields.data?.[0])?.path ?? '')
   const rangeV = (sp.get('rango') ?? '24h') as (typeof ranges)[number]['v']
   const hours = ranges.find((r) => r.v === rangeV)?.h ?? 24
   const basis = (sp.get('reloj') ?? 'server') as TimeBasis
@@ -109,7 +119,7 @@ export function SeriesTab({ node }: { node: Node }) {
                 {series.data.downsampled && (
                   <Notice>Se dibujan {int(series.data.points.length)} de {int(series.data.total_points)} puntos: el mínimo y el máximo reales de cada tramo. No se interpola ni se promedia. Arrastra sobre la gráfica para ampliar.</Notice>
                 )}
-                {nulls > 0 && <Notice tone="warn">{int(nulls)} observaciones llegaron con el valor en null (el sensor no dio lectura válida). Se dibujan como cortes; no son huecos de secuencia.</Notice>}
+                {nulls > 0 && <Notice tone="warn">{int(nulls)} observaciones no traen un número en <span className="m">{field}</span> (el valor es null o el campo no viene en data). Se dibujan como cortes; no son huecos de secuencia.</Notice>}
                 {basis === 'device' && <Notice>Ordenado por el reloj del nodo. Las observaciones con reloj estimado pueden desplazarse respecto a la recepción; las que no traen hora quedan fuera.</Notice>}
               </div>
             )}
@@ -135,4 +145,14 @@ export function SeriesTab({ node }: { node: Node }) {
       )}
     </div>
   )
+}
+
+/** Lee una ruta con puntos dentro de data (p. ej. "env.temperature_c"). */
+function readPath(data: unknown, path: string): unknown {
+  let cur: unknown = data
+  for (const k of path.split('.')) {
+    if (cur === null || typeof cur !== 'object') return undefined
+    cur = (cur as Record<string, unknown>)[k]
+  }
+  return cur
 }

@@ -4,7 +4,7 @@
  */
 
 export interface paths {
-    "/auth/login": {
+    "/api/v1/auth/login": {
         parameters: {
             query?: never;
             header?: never;
@@ -13,14 +13,15 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["login"];
+        /** Login */
+        post: operations["login_api_v1_auth_login_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/auth/refresh": {
+    "/api/v1/auth/refresh": {
         parameters: {
             query?: never;
             header?: never;
@@ -29,15 +30,15 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Rota el refresh token. Reutilizar uno ya usado revoca toda la familia (401). */
-        post: operations["refresh"];
+        /** Refresh */
+        post: operations["refresh_api_v1_auth_refresh_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/auth/logout": {
+    "/api/v1/auth/logout": {
         parameters: {
             query?: never;
             header?: never;
@@ -46,21 +47,26 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["logout"];
+        /**
+         * Logout
+         * @description Con ``refresh_token`` cierra esa sesión (su familia); sin él, todas las del usuario.
+         */
+        post: operations["logout_api_v1_auth_logout_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/auth/me": {
+    "/api/v1/auth/me": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["me"];
+        /** Me */
+        get: operations["me_api_v1_auth_me_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -69,229 +75,104 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/device-types": {
+    "/api/v1/auth/change-password": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
-            cookie?: never;
-        };
-        get: operations["listDeviceTypes"];
-        put?: never;
-        /**
-         * @description Publica una versión nueva. Una versión publicada no se edita (ADR-004 §1); para cambiar
-         *     el esquema se publica `version + 1`.
-         */
-        post: operations["createDeviceType"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/tenants/{tenant_id}/nodes": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenant_id: components["parameters"]["TenantId"];
-            };
-            cookie?: never;
-        };
-        get: operations["listNodes"];
-        put?: never;
-        /**
-         * @description Registra un nodo. `node_id` es global y nunca se reutiliza. La respuesta incluye las
-         *     credenciales MQTT **una sola vez**; la API no las vuelve a mostrar.
-         */
-        post: operations["createNode"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/nodes/{node_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                node_id: components["parameters"]["NodeId"];
-            };
-            cookie?: never;
-        };
-        get: operations["getNode"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/nodes/{node_id}/retire": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                node_id: components["parameters"]["NodeId"];
-            };
             cookie?: never;
         };
         get?: never;
         put?: never;
-        /** @description Baja lógica. El nodo y su evidencia se conservan; sus mensajes nuevos se rechazan con `NODE_RETIRED`. */
-        post: operations["retireNode"];
+        /** Change Password */
+        post: operations["change_password_api_v1_auth_change_password_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/nodes/{node_id}/series": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                node_id: components["parameters"]["NodeId"];
-            };
-            cookie?: never;
-        };
-        /**
-         * @description Serie temporal de un campo de `data` (ruta JSON con puntos, p. ej. `relative_humidity_pct`
-         *     o `environment.temperature_c`). Cada punto conserva su identidad para poder abrir la
-         *     observación y su payload crudo. Si hay más puntos que `max_points`, la API reduce con
-         *     min/max por cubeta (LTTB u otro) y lo declara en `downsampled`; nunca interpola.
-         */
-        get: operations["getSeries"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/nodes/{node_id}/fields": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                node_id: components["parameters"]["NodeId"];
-            };
-            cookie?: never;
-        };
-        /** @description Campos numéricos de `data` disponibles para graficar, según el esquema del tipo de dispositivo. */
-        get: operations["listFields"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/nodes/{node_id}/observations": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                node_id: components["parameters"]["NodeId"];
-            };
-            cookie?: never;
-        };
-        get: operations["listObservations"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/observations/{observation_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                observation_id: number;
-            };
-            cookie?: never;
-        };
-        /** @description Observación canónica con todas las recepciones de su identidad (canónica, duplicados y conflictos). */
-        get: operations["getObservation"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/nodes/{node_id}/integrity": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                node_id: components["parameters"]["NodeId"];
-            };
-            cookie?: never;
-        };
-        /**
-         * @description Resumen por arranque (`boot_counter`) de lo recibido, lo que falta hoy (huecos actuales
-         *     de `missing_sequences`), duplicados, llegadas fuera de orden y conflictos de identidad.
-         */
-        get: operations["getIntegrity"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/audit-events": {
+    "/api/v1/users": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["listAuditEvents"];
+        /** List Users */
+        get: operations["list_users_api_v1_users_get"];
         put?: never;
-        post?: never;
+        /** Create User */
+        post: operations["create_user_api_v1_users_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/raw-messages": {
+    "/api/v1/users/{user_id}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["listRawMessages"];
+        /** Get User */
+        get: operations["get_user_api_v1_users__user_id__get"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /** Update User */
+        patch: operations["update_user_api_v1_users__user_id__patch"];
         trace?: never;
     };
-    "/raw-messages/{raw_message_id}": {
+    "/api/v1/tenants": {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                raw_message_id: number;
-            };
+            path?: never;
             cookie?: never;
         };
-        get: operations["getRawMessage"];
+        /** List Tenants */
+        get: operations["list_tenants_api_v1_tenants_get"];
+        put?: never;
+        /** Create Tenant */
+        post: operations["create_tenant_api_v1_tenants_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenant_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Tenant */
+        get: operations["get_tenant_api_v1_tenants__tenant_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Tenant */
+        patch: operations["update_tenant_api_v1_tenants__tenant_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenant_id}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Members */
+        get: operations["list_members_api_v1_tenants__tenant_id__members_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -300,21 +181,465 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/nodes/{node_id}/export": {
+    "/api/v1/tenants/{tenant_id}/members/{user_id}": {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                node_id: components["parameters"]["NodeId"];
-            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Upsert Member */
+        put: operations["upsert_member_api_v1_tenants__tenant_id__members__user_id__put"];
+        post?: never;
+        /** Remove Member */
+        delete: operations["remove_member_api_v1_tenants__tenant_id__members__user_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenant_id}/admin-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
             cookie?: never;
         };
         /**
-         * @description Exportación reproducible. Devuelve el archivo con cabeceras de procedencia: `X-Export-Sha256`
-         *     (SHA-256 del cuerpo), `X-Export-Query` (parámetros canónicos) y `X-Export-Generated-At`.
-         *     `ndjson` con `include_raw=true` añade `payload_base64` y `payload_sha256` por línea.
+         * List Admin Events
+         * @description Eventos administrativos del tenant (altas, cambios, bajas, credenciales), más
+         *     recientes primero. Los eventos de ingesta se consultan en la API de consultas.
          */
-        get: operations["exportNode"];
+        get: operations["list_admin_events_api_v1_tenants__tenant_id__admin_events_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/device-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Device Types
+         * @description Todas las versiones publicadas (catálogo global, visible para cualquier usuario).
+         */
+        get: operations["list_device_types_api_v1_device_types_get"];
+        put?: never;
+        /** Create Device Type Version */
+        post: operations["create_device_type_version_api_v1_device_types_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/device-types/{device_type_id}/versions/{version}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Device Type */
+        get: operations["get_device_type_api_v1_device_types__device_type_id__versions__version__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenant_id}/nodes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Nodes */
+        get: operations["list_nodes_api_v1_tenants__tenant_id__nodes_get"];
+        put?: never;
+        /**
+         * Create Node
+         * @description Registra un nodo y le emite su credencial MQTT (la contraseña se muestra una vez).
+         */
+        post: operations["create_node_api_v1_tenants__tenant_id__nodes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/nodes/{node_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Node */
+        get: operations["get_node_api_v1_nodes__node_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Node
+         * @description Solo cambian el alias y la versión del tipo (mismo tipo; ADR-003 §7). Queda auditado.
+         */
+        patch: operations["update_node_api_v1_nodes__node_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/nodes/{node_id}/retire": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Retire Node
+         * @description Baja lógica y definitiva. La evidencia se conserva; el worker rechazará sus mensajes
+         *     nuevos con NODE_RETIRED y su credencial MQTT queda revocada.
+         */
+        post: operations["retire_node_api_v1_nodes__node_id__retire_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/nodes/{node_id}/mqtt-credentials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Credentials
+         * @description Historial de credenciales del nodo (sin secretos).
+         */
+        get: operations["list_credentials_api_v1_nodes__node_id__mqtt_credentials_get"];
+        put?: never;
+        /**
+         * Rotate Credential
+         * @description Emite una credencial nueva y revoca la anterior (rotación).
+         */
+        post: operations["rotate_credential_api_v1_nodes__node_id__mqtt_credentials_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/nodes/{node_id}/mqtt-credentials/{credential_id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Revoke Credential */
+        post: operations["revoke_credential_api_v1_nodes__node_id__mqtt_credentials__credential_id__revoke_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/nodes/{node_id}/integrity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Integrity
+         * @description Integridad por arranque.
+         *
+         *     ``from``/``to`` (tiempo del servidor) seleccionan los arranques con actividad en
+         *     ese rango; las cifras de cada arranque son siempre del arranque completo.
+         */
+        get: operations["get_integrity_api_v1_nodes__node_id__integrity_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/nodes/{node_id}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Observations
+         * @description Exporta observaciones canónicas (orden ascendente del eje) con trazabilidad.
+         */
+        get: operations["export_observations_api_v1_nodes__node_id__export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/nodes/{node_id}/fields": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Fields
+         * @description Campos numéricos de ``data`` para graficar.
+         *
+         *     Se toman del JSON Schema del tipo de dispositivo del nodo; si el esquema deja
+         *     objetos abiertos, se completan con las hojas numéricas de la última observación
+         *     (marcadas en ``description``).
+         */
+        get: operations["list_fields_api_v1_nodes__node_id__fields_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/nodes/{node_id}/observations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Observations
+         * @description Observaciones canónicas de un nodo, paginadas por cursor (keyset).
+         *
+         *     El orden es total: ``(eje, observation_id)`` o ``(boot_counter, sample_sequence)``.
+         */
+        get: operations["list_observations_api_v1_nodes__node_id__observations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/observations/{observation_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Observation
+         * @description Una observación con todas las recepciones enlazadas a su identidad.
+         */
+        get: operations["get_observation_api_v1_observations__observation_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/nodes/{node_id}/series": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Series
+         * @description Serie temporal de un campo. Cada punto conserva su identidad.
+         *
+         *     Si hay más observaciones que ``max_points`` se reduce por cubetas de tiempo
+         *     conservando, en cada cubeta, la observación real con el mínimo y la del máximo
+         *     (``downsampled=true``, ``reduction="minmax"``). Nunca se interpola. ``null``
+         *     significa que el nodo envió null o un valor no numérico, no un hueco.
+         */
+        get: operations["get_series_api_v1_nodes__node_id__series_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/nodes/{node_id}/aggregates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Aggregates
+         * @description min, max, media y desviación típica de un campo por ventana fija.
+         *
+         *     Ventanas ``[origen + k·w, origen + (k+1)·w)`` con origen en ``from``. Las ventanas
+         *     sin observaciones no aparecen. Solo cuentan valores JSON numéricos; ``n_numeric``
+         *     frente a ``n_observations`` muestra cuántos venían null o no numéricos.
+         */
+        get: operations["get_aggregates_api_v1_nodes__node_id__aggregates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/nodes/{node_id}/gaps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Gaps
+         * @description Huecos actuales (vista ``missing_sequences``), por ``(boot_counter, first_missing)``.
+         */
+        get: operations["list_gaps_api_v1_nodes__node_id__gaps_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/audit-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Audit Events
+         * @description Eventos de auditoría visibles para el usuario, más recientes primero.
+         *
+         *     Visibles: los de nodos o tenants donde el usuario tiene rol. Los eventos de
+         *     plataforma sin tenant ni nodo (p. ej. ``WORKER_CONNECTED``) solo los ve un
+         *     administrador de plataforma; el informe de integridad expone sus ventanas.
+         */
+        get: operations["list_audit_events_api_v1_audit_events_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/raw-messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Raw Messages
+         * @description Recepciones (sin bytes) por ``server_received_at``. Los bytes: ``/raw-messages/{id}``.
+         */
+        get: operations["list_raw_messages_api_v1_raw_messages_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/raw-messages/{raw_message_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Raw Message
+         * @description Una recepción con sus **bytes exactos** (base64) y la verificación de su SHA-256.
+         *
+         *     ``integrity.computed_sha256`` lo recalcula PostgreSQL sobre los bytes guardados en
+         *     esta misma consulta; ``sha256_matches=false`` indicaría corrupción del almacenamiento.
+         */
+        get: operations["get_raw_message_api_v1_raw_messages__raw_message_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/raw-messages/{raw_message_id}/payload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Raw Payload
+         * @description Los bytes exactos recibidos, sin transformar.
+         *
+         *     Cabeceras: ``Repr-Digest: sha-256=:<base64>:`` (RFC 9530) con el hash **guardado**,
+         *     ``X-Payload-SHA256`` (hex, guardado) y ``X-Payload-SHA256-Verified`` (``true`` si el
+         *     hash recalculado ahora coincide con el guardado).
+         */
+        get: operations["get_raw_payload_api_v1_raw_messages__raw_message_id__payload_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Health */
+        get: operations["health_api_v1_health_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -327,155 +652,890 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        Problem: {
-            type?: string;
-            title: string;
-            status: number;
-            detail?: string;
-            errors?: {
-                field: string;
-                message: string;
-            }[];
-        };
-        LoginRequest: {
-            /** Format: email */
-            email: string;
-            password: string;
-        };
-        /** @enum {string} */
-        Role: "owner" | "operator" | "viewer";
-        Membership: {
-            tenant_id: string;
-            name: string;
-            role: components["schemas"]["Role"];
-        };
-        User: {
-            user_id: number;
-            email: string;
-            is_platform_admin?: boolean;
-            memberships: components["schemas"]["Membership"][];
-        };
-        Session: {
-            access_token: string;
-            /** @enum {string} */
-            token_type: "bearer";
-            /** Format: date-time */
-            expires_at: string;
-            expires_in?: number;
-            refresh_token?: string;
-            /** Format: date-time */
-            refresh_expires_at?: string;
-            user: components["schemas"]["User"];
-        };
-        DeviceType: {
-            device_type_id: string;
-            version: number;
-            description?: string | null;
-            /** @description hex de 64 caracteres */
-            schema_sha256: string;
-            /** @description JSON Schema de `data` */
-            data_schema: Record<string, unknown>;
-            /** Format: date-time */
-            created_at: string;
-            node_count?: number;
-        };
-        DeviceTypeCreate: {
-            device_type_id: string;
-            version: number;
-            description?: string;
-            data_schema: Record<string, unknown>;
-        };
-        /**
-         * @description `receiving`: última llegada dentro de 3 periodos. `late`: entre 3 y 30 periodos.
-         *     `silent`: más de 30 periodos. `never`: sin observaciones. `retired`: dado de baja.
-         * @enum {string}
-         */
-        HealthStatus: "receiving" | "late" | "silent" | "never" | "retired";
-        NodeHealth: {
-            status: components["schemas"]["HealthStatus"];
-            /** @description periodo declarado en `sampling.period_ms` */
-            expected_period_ms?: number | null;
-            received_24h: number;
-            /** @description suma de `missing_sequences` del nodo */
-            missing_now: number;
-            duplicates_24h: number;
-            out_of_order_24h: number;
-            conflicts_total: number;
-            rejected_24h: number;
-            boot_regressions_total: number;
-            time_quality_last?: components["schemas"]["TimeQuality"];
-        };
-        NodeState: {
-            /** Format: date-time */
-            last_seen_at: string;
-            last_boot_counter: number;
-            last_sample_sequence: number;
-            last_observation_id: number;
-            firmware?: string | null;
-        };
-        Node: {
-            node_id: string;
-            tenant_id: string;
-            alias?: string | null;
-            device_type_id: string;
-            device_type_version: number;
-            initial_boot_counter: number;
-            /** @enum {string} */
-            status: "active" | "retired";
-            /** Format: date-time */
-            created_at: string;
-            /** Format: date-time */
-            retired_at?: string | null;
-            state?: components["schemas"]["NodeState"] | null;
-            health: components["schemas"]["NodeHealth"];
-            /** @description iot/v1/{tenant}/{node}/telemetry */
-            topic?: string;
-        };
-        NodeCreate: {
-            node_id: string;
-            alias?: string;
-            device_type_id: string;
-            device_type_version: number;
-            /** @default 0 */
-            initial_boot_counter: number;
-        };
-        NodeCreated: {
-            node: components["schemas"]["Node"];
-            /** @description Se muestra una sola vez. */
-            mqtt: {
-                client_id: string;
-                username: string;
-                password: string;
-                topic: string;
-                host?: string;
-                port?: number;
-                tls?: boolean;
+        /** AggregateBucket */
+        AggregateBucket: {
+            /** Bucket Start */
+            bucket_start: string;
+            /** Bucket End */
+            bucket_end: string;
+            /**
+             * N Observations
+             * @description Observaciones en la ventana
+             */
+            n_observations: number;
+            /**
+             * N Numeric
+             * @description Observaciones con el campo numérico presente
+             */
+            n_numeric: number;
+            /** Min */
+            min: number | null;
+            /** Max */
+            max: number | null;
+            /** Mean */
+            mean: number | null;
+            /**
+             * Stddev
+             * @description Desviación típica muestral (n−1)
+             */
+            stddev: number | null;
+            /** First At */
+            first_at: string;
+            /** Last At */
+            last_at: string;
+            /** Time Quality */
+            time_quality: {
+                [key: string]: number;
             };
         };
-        Field: {
+        /** AggregateResponse */
+        AggregateResponse: {
+            /** Node Id */
+            node_id: string;
+            /** Field */
+            field: string;
+            /** Time Basis */
+            time_basis: string;
+            /** Window Seconds */
+            window_seconds: number;
+            /** Start */
+            start: string;
+            /** End */
+            end: string;
+            /** Buckets */
+            buckets: components["schemas"]["AggregateBucket"][];
+            /** Note */
+            note: string;
+        };
+        /** BootIntegrity */
+        BootIntegrity: {
+            /** Boot Counter */
+            boot_counter: number;
+            /** First Sequence */
+            first_sequence: number;
+            /** Last Sequence */
+            last_sequence: number;
+            /**
+             * Observed
+             * @description Identidades distintas guardadas
+             */
+            observed: number;
+            /**
+             * Missing Count
+             * @description Secuencias que faltan hoy entre 0 y last_sequence
+             */
+            missing_count: number;
+            /**
+             * Gaps
+             * @description Huecos actuales (vista missing_sequences)
+             */
+            gaps: components["schemas"]["Gap"][];
+            /** Gaps Truncated */
+            gaps_truncated: boolean;
+            /**
+             * Filled Gaps
+             * @description Huecos detectados (SEQUENCE_GAP_DETECTED) que hoy ya no faltan del todo
+             */
+            filled_gaps: components["schemas"]["Gap"][];
+            /** Duplicates */
+            duplicates: number;
+            /** Out Of Order */
+            out_of_order: number;
+            /** Conflicts */
+            conflicts: number;
+            /**
+             * Gap Receptions
+             * @description Recepciones clasificadas GAP al llegar
+             */
+            gap_receptions: number;
+            /** Started At */
+            started_at: string;
+            /** Last Received At */
+            last_received_at: string;
+            /** Reset Reason */
+            reset_reason: string | null;
+            /** Firmware */
+            firmware: string | null;
+            /** Boot Regression */
+            boot_regression: boolean;
+            /** Time Quality */
+            time_quality: {
+                [key: string]: number;
+            };
+            /** Delivery */
+            delivery: {
+                [key: string]: number;
+            };
+        };
+        /** ChangePasswordRequest */
+        ChangePasswordRequest: {
+            /** Current Password */
+            current_password: string;
+            /** New Password */
+            new_password: string;
+        };
+        /**
+         * Classification
+         * @enum {string}
+         */
+        Classification: "NEW" | "GAP" | "OUT_OF_ORDER" | "DUPLICATED" | "IDENTITY_CONFLICT";
+        /** CredentialRevoke */
+        CredentialRevoke: {
+            /** Reason */
+            reason?: string | null;
+        };
+        /**
+         * DeliveryType
+         * @enum {string}
+         */
+        DeliveryType: "LIVE" | "BACKLOG";
+        /** DeviceType */
+        DeviceType: {
+            /** Device Type Id */
+            device_type_id: string;
+            /** Version */
+            version: number;
+            /** Description */
+            description: string | null;
+            /**
+             * Schema Sha256
+             * @description SHA-256 (hex) de la forma canónica JCS del esquema
+             */
+            schema_sha256: string;
+            /** Data Schema */
+            data_schema: {
+                [key: string]: unknown;
+            };
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Node Count */
+            node_count: number;
+        };
+        /** DeviceTypeCreate */
+        DeviceTypeCreate: {
+            /** Device Type Id */
+            device_type_id: string;
+            /**
+             * Version
+             * @description Debe ser la última versión publicada + 1
+             */
+            version: number;
+            /** Description */
+            description?: string | null;
+            /**
+             * Data Schema
+             * @description JSON Schema (2020-12) del objeto `data`
+             */
+            data_schema: {
+                [key: string]: unknown;
+            };
+        };
+        /**
+         * ExportFormat
+         * @enum {string}
+         */
+        ExportFormat: "csv" | "ndjson" | "parquet";
+        /** Field_ */
+        Field_: {
+            /** Path */
             path: string;
-            /** @enum {string} */
-            type: "number" | "integer";
+            /** Type */
+            type: string;
+            /** Unit */
             unit?: string | null;
+            /** Description */
             description?: string | null;
         };
-        /** @enum {string} */
-        TimeSource: "NTP" | "GPS" | "RTC" | "ESTIMATED" | "NONE";
-        /** @enum {string} */
-        TimeQuality: "SYNCED" | "UNSYNCED" | "NO_DEVICE_TIME";
-        /** @enum {string} */
-        Classification: "NEW" | "GAP" | "OUT_OF_ORDER" | "DUPLICATED" | "IDENTITY_CONFLICT";
-        /** @enum {string} */
-        Severity: "INFO" | "WARNING" | "CRITICAL";
-        Series: {
+        /** Gap */
+        Gap: {
+            /** First Missing */
+            first_missing: number;
+            /** Last Missing */
+            last_missing: number;
+            /** Missing Count */
+            missing_count: number;
+            /** Detected At */
+            detected_at?: string | null;
+        };
+        /** GapPage */
+        GapPage: {
+            /** Items */
+            items: components["schemas"]["GapRow"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+            /** Limit */
+            limit: number;
+        };
+        /** GapRow */
+        GapRow: {
+            /** First Missing */
+            first_missing: number;
+            /** Last Missing */
+            last_missing: number;
+            /** Missing Count */
+            missing_count: number;
+            /** Detected At */
+            detected_at?: string | null;
+            /** Boot Counter */
+            boot_counter: number;
+        };
+        /** HTTPValidationError */
+        HTTPValidationError: {
+            /** Detail */
+            detail?: components["schemas"]["ValidationError"][];
+        };
+        /** IntegrityReport */
+        IntegrityReport: {
+            /** Node Id */
             node_id: string;
-            field: components["schemas"]["Field"];
-            /** @enum {string} */
-            time_basis: "server" | "device";
+            /** Generated At */
+            generated_at: string;
+            /**
+             * Status
+             * @description OK / DEGRADED (faltan datos) / CRITICAL (conflictos o regresión)
+             */
+            status: string;
+            totals: components["schemas"]["IntegrityTotals"];
+            /** Boots */
+            boots: components["schemas"]["BootIntegrity"][];
+            /** Rejected By Code */
+            rejected_by_code: {
+                [key: string]: number;
+            };
+            /** Critical Events */
+            critical_events: {
+                [key: string]: number;
+            };
+            /** Receiver Outages */
+            receiver_outages: components["schemas"]["ReceiverOutage"][];
+            /** Limitations */
+            limitations: string[];
+        };
+        /** IntegrityTotals */
+        IntegrityTotals: {
+            /** Observed */
+            observed: number;
+            /** Missing */
+            missing: number;
+            /** Duplicates */
+            duplicates: number;
+            /** Out Of Order */
+            out_of_order: number;
+            /** Conflicts */
+            conflicts: number;
+            /** Rejected */
+            rejected: number;
+            /** Boots */
+            boots: number;
+        };
+        /** LoginRequest */
+        LoginRequest: {
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
+            /** Password */
+            password: string;
+        };
+        /** LogoutRequest */
+        LogoutRequest: {
+            /** Refresh Token */
+            refresh_token?: string | null;
+        };
+        /** Member */
+        Member: {
+            /** Tenant Id */
+            tenant_id: string;
+            /** User Id */
+            user_id: number;
+            /** Email */
+            email: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "owner" | "operator" | "viewer";
+        };
+        /** MemberUpsert */
+        MemberUpsert: {
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "owner" | "operator" | "viewer";
+        };
+        /** Membership */
+        Membership: {
+            /** Tenant Id */
+            tenant_id: string;
+            /** Name */
+            name: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "owner" | "operator" | "viewer";
+        };
+        /** MqttCredentialInfo */
+        MqttCredentialInfo: {
+            /** Credential Id */
+            credential_id: number;
+            /** Mqtt Username */
+            mqtt_username: string;
+            /** Mqtt Client Id */
+            mqtt_client_id: string;
+            /** Publish Topics */
+            publish_topics: string[];
+            /** Subscribe Topics */
+            subscribe_topics: string[];
+            /**
+             * Issued At
+             * Format: date-time
+             */
+            issued_at: string;
+            /** Issued By */
+            issued_by: number;
+            /** Revoked At */
+            revoked_at: string | null;
+            /** Revoke Reason */
+            revoke_reason: string | null;
+        };
+        /**
+         * MqttSecret
+         * @description Se entrega UNA sola vez; la API solo guarda el hash argon2id.
+         */
+        MqttSecret: {
+            /** Credential Id */
+            credential_id: number;
+            /** Client Id */
+            client_id: string;
+            /** Username */
+            username: string;
+            /** Password */
+            password: string;
+            /** Host */
+            host: string;
+            /** Port */
+            port: number;
+            /** Tls */
+            tls: boolean;
+            /** Topic */
+            topic: string;
+            /** Publish Topics */
+            publish_topics: string[];
+            /** Subscribe Topics */
+            subscribe_topics: string[];
+        };
+        /** Node */
+        Node: {
+            /** Node Id */
+            node_id: string;
+            /** Tenant Id */
+            tenant_id: string;
+            /** Alias */
+            alias: string | null;
+            /** Device Type Id */
+            device_type_id: string;
+            /** Device Type Version */
+            device_type_version: number;
+            /** Initial Boot Counter */
+            initial_boot_counter: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "retired";
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Retired At */
+            retired_at: string | null;
+            /** Topic */
+            topic: string;
+            state: components["schemas"]["NodeState"] | null;
+            health: components["schemas"]["NodeHealth"];
+            /** @description Credencial MQTT activa (sin secreto) */
+            mqtt_credential?: components["schemas"]["MqttCredentialInfo"] | null;
+        };
+        /** NodeCreate */
+        NodeCreate: {
+            /** Node Id */
+            node_id: string;
+            /** Alias */
+            alias?: string | null;
+            /** Device Type Id */
+            device_type_id: string;
+            /** Device Type Version */
+            device_type_version: number;
+            /**
+             * Initial Boot Counter
+             * @default 0
+             */
+            initial_boot_counter: number;
+        };
+        /** NodeCreated */
+        NodeCreated: {
+            node: components["schemas"]["Node"];
+            mqtt: components["schemas"]["MqttSecret"];
+        };
+        /** NodeHealth */
+        NodeHealth: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "receiving" | "late" | "silent" | "never" | "retired";
+            /** Expected Period Ms */
+            expected_period_ms: number | null;
+            /** Received 24H */
+            received_24h: number;
+            /** Missing Now */
+            missing_now: number;
+            /** Duplicates 24H */
+            duplicates_24h: number;
+            /** Out Of Order 24H */
+            out_of_order_24h: number;
+            /** Conflicts Total */
+            conflicts_total: number;
+            /** Rejected 24H */
+            rejected_24h: number;
+            /** Boot Regressions Total */
+            boot_regressions_total: number;
+            /** Time Quality Last */
+            time_quality_last: ("SYNCED" | "UNSYNCED" | "NO_DEVICE_TIME") | null;
+        };
+        /** NodeRetire */
+        NodeRetire: {
+            /** Reason */
+            reason: string;
+        };
+        /** NodeState */
+        NodeState: {
+            /**
+             * Last Seen At
+             * Format: date-time
+             */
+            last_seen_at: string;
+            /** Last Boot Counter */
+            last_boot_counter: number;
+            /** Last Sample Sequence */
+            last_sample_sequence: number;
+            /** Last Observation Id */
+            last_observation_id: number;
+            /** Firmware */
+            firmware?: string | null;
+        };
+        /** NodeUpdate */
+        NodeUpdate: {
+            /** Alias */
+            alias?: string | null;
+            /** Device Type Version */
+            device_type_version?: number | null;
+        };
+        /** Observation */
+        Observation: {
+            /** Observation Id */
+            observation_id: number;
+            /** Node Id */
+            node_id: string;
+            /** Boot Counter */
+            boot_counter: number;
+            /** Sample Sequence */
+            sample_sequence: number;
+            /** First Raw Message Id */
+            first_raw_message_id: number;
+            /** Device Type Id */
+            device_type_id: string;
+            /** Device Type Version */
+            device_type_version: number;
+            /** Schema Version */
+            schema_version: string;
+            /** Delivery Type */
+            delivery_type: string;
+            /**
+             * Time Source
+             * @description time.source declarado por el nodo (ADR-003 §3)
+             */
+            time_source: string;
+            /**
+             * Time Quality
+             * @description SYNCED / UNSYNCED / NO_DEVICE_TIME (ADR-003 §4)
+             */
+            time_quality: string;
+            /**
+             * Device Utc Raw
+             * @description Texto de time.device_utc tal como llegó
+             */
+            device_utc_raw: string | null;
+            /**
+             * Device Utc
+             * @description Instante de la toma según el nodo (UTC)
+             */
+            device_utc: string | null;
+            /** Device Uptime Ms */
+            device_uptime_ms: number | null;
+            /**
+             * Time Uncertainty Ms
+             * @description Incertidumbre declarada por el nodo
+             */
+            time_uncertainty_ms: number | null;
+            /**
+             * Server Received At
+             * @description Callback MQTT del worker (primera recepción)
+             */
+            server_received_at: string;
+            /**
+             * Persisted At
+             * @description clock_timestamp() del INSERT (ADR-006)
+             */
+            persisted_at: string;
+            /**
+             * Server Minus Device Ms
+             * @description server_received_at − device_utc, calculado en la consulta (nunca guardado)
+             */
+            server_minus_device_ms: number | null;
+            /**
+             * Observation Sha256
+             * @description Huella JCS de la observación (ADR-003 §6), hex
+             */
+            observation_sha256: string;
+            /** Data */
+            data: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Receptions
+             * @description Veces que llegó esta identidad (1 = sin duplicados)
+             */
+            receptions: number;
+            /**
+             * Classification
+             * @description Clasificación de la recepción canónica
+             */
+            classification: string | null;
+        };
+        /** ObservationDetail */
+        ObservationDetail: {
+            /** Observation Id */
+            observation_id: number;
+            /** Node Id */
+            node_id: string;
+            /** Boot Counter */
+            boot_counter: number;
+            /** Sample Sequence */
+            sample_sequence: number;
+            /** First Raw Message Id */
+            first_raw_message_id: number;
+            /** Device Type Id */
+            device_type_id: string;
+            /** Device Type Version */
+            device_type_version: number;
+            /** Schema Version */
+            schema_version: string;
+            /** Delivery Type */
+            delivery_type: string;
+            /**
+             * Time Source
+             * @description time.source declarado por el nodo (ADR-003 §3)
+             */
+            time_source: string;
+            /**
+             * Time Quality
+             * @description SYNCED / UNSYNCED / NO_DEVICE_TIME (ADR-003 §4)
+             */
+            time_quality: string;
+            /**
+             * Device Utc Raw
+             * @description Texto de time.device_utc tal como llegó
+             */
+            device_utc_raw: string | null;
+            /**
+             * Device Utc
+             * @description Instante de la toma según el nodo (UTC)
+             */
+            device_utc: string | null;
+            /** Device Uptime Ms */
+            device_uptime_ms: number | null;
+            /**
+             * Time Uncertainty Ms
+             * @description Incertidumbre declarada por el nodo
+             */
+            time_uncertainty_ms: number | null;
+            /**
+             * Server Received At
+             * @description Callback MQTT del worker (primera recepción)
+             */
+            server_received_at: string;
+            /**
+             * Persisted At
+             * @description clock_timestamp() del INSERT (ADR-006)
+             */
+            persisted_at: string;
+            /**
+             * Server Minus Device Ms
+             * @description server_received_at − device_utc, calculado en la consulta (nunca guardado)
+             */
+            server_minus_device_ms: number | null;
+            /**
+             * Observation Sha256
+             * @description Huella JCS de la observación (ADR-003 §6), hex
+             */
+            observation_sha256: string;
+            /** Data */
+            data: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Receptions
+             * @description Veces que llegó esta identidad (1 = sin duplicados)
+             */
+            receptions: number;
+            /**
+             * Classification
+             * @description Clasificación de la recepción canónica
+             */
+            classification: string | null;
+            /**
+             * Reception List
+             * @description Todas las recepciones enlazadas a esta identidad (canónica, duplicados, conflictos), en orden de llegada
+             */
+            reception_list: components["schemas"]["Reception"][];
+            /** Reception List Truncated */
+            reception_list_truncated: boolean;
+        };
+        /** ObservationPage */
+        ObservationPage: {
+            /** Items */
+            items: components["schemas"]["Observation"][];
+            /**
+             * Next Cursor
+             * @description Pásalo como ?cursor= para la página siguiente
+             */
+            next_cursor: string | null;
+            /** Time Basis */
+            time_basis: string;
+            /** Order */
+            order: string;
+            /** Limit */
+            limit: number;
+        };
+        /** PayloadIntegrity */
+        PayloadIntegrity: {
+            /** Stored Sha256 */
+            stored_sha256: string;
+            /**
+             * Computed Sha256
+             * @description SHA-256 recalculado por PostgreSQL sobre los bytes
+             */
+            computed_sha256: string;
+            /** Sha256 Matches */
+            sha256_matches: boolean;
+            /** Stored Size */
+            stored_size: number;
+            /** Computed Size */
+            computed_size: number;
+            /** Size Matches */
+            size_matches: boolean;
+        };
+        /**
+         * Problem
+         * @description Error en formato RFC 9457 (``application/problem+json``).
+         */
+        Problem: {
+            /**
+             * Type
+             * @default about:blank
+             */
+            type: string;
+            /** Title */
+            title: string;
+            /** Status */
+            status: number;
+            /** Detail */
+            detail?: string | null;
+            /** Errors */
+            errors?: {
+                [key: string]: string;
+            }[] | null;
+        };
+        /** RawMessage */
+        RawMessage: {
+            /** Raw Message Id */
+            raw_message_id: number;
+            /** Server Received At */
+            server_received_at: string;
+            /** Persisted At */
+            persisted_at: string;
+            /** Receiver Id */
+            receiver_id: string;
+            /** Broker Id */
+            broker_id: string;
+            /** Topic */
+            topic: string;
+            /** Mqtt Qos */
+            mqtt_qos: number;
+            /** Mqtt Retain */
+            mqtt_retain: boolean;
+            /** Mqtt Dup */
+            mqtt_dup: boolean;
+            /** Payload Sha256 */
+            payload_sha256: string;
+            /** Payload Size */
+            payload_size: number;
+            /** Validation Status */
+            validation_status: string;
+            /** Rejection Code */
+            rejection_code: string | null;
+            /** Rejection Detail */
+            rejection_detail: unknown | null;
+            /** Node Id */
+            node_id: string | null;
+            /** Boot Counter */
+            boot_counter: number | null;
+            /** Sample Sequence */
+            sample_sequence: number | null;
+            /** Classification */
+            classification: string | null;
+            /** Observation Id */
+            observation_id: number | null;
+        };
+        /** RawMessageDetail */
+        RawMessageDetail: {
+            /** Raw Message Id */
+            raw_message_id: number;
+            /** Server Received At */
+            server_received_at: string;
+            /** Persisted At */
+            persisted_at: string;
+            /** Receiver Id */
+            receiver_id: string;
+            /** Broker Id */
+            broker_id: string;
+            /** Topic */
+            topic: string;
+            /** Mqtt Qos */
+            mqtt_qos: number;
+            /** Mqtt Retain */
+            mqtt_retain: boolean;
+            /** Mqtt Dup */
+            mqtt_dup: boolean;
+            /** Payload Sha256 */
+            payload_sha256: string;
+            /** Payload Size */
+            payload_size: number;
+            /** Validation Status */
+            validation_status: string;
+            /** Rejection Code */
+            rejection_code: string | null;
+            /** Rejection Detail */
+            rejection_detail: unknown | null;
+            /** Node Id */
+            node_id: string | null;
+            /** Boot Counter */
+            boot_counter: number | null;
+            /** Sample Sequence */
+            sample_sequence: number | null;
+            /** Classification */
+            classification: string | null;
+            /** Observation Id */
+            observation_id: number | null;
+            /**
+             * Payload Base64
+             * @description Bytes exactos guardados, en base64
+             */
+            payload_base64: string;
+            /**
+             * Payload Utf8
+             * @description Los mismos bytes como texto, si son UTF-8 válido
+             */
+            payload_utf8: string | null;
+            /** Observation Sha256 */
+            observation_sha256: string | null;
+            /**
+             * Canonical Raw Message Id
+             * @description Si es DUPLICATED o IDENTITY_CONFLICT, la recepción canónica
+             */
+            canonical_raw_message_id: number | null;
+            integrity: components["schemas"]["PayloadIntegrity"];
+        };
+        /** RawMessagePage */
+        RawMessagePage: {
+            /** Items */
+            items: components["schemas"]["RawMessage"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+            /** Limit */
+            limit: number;
+        };
+        /** ReceiverOutage */
+        ReceiverOutage: {
+            /** From */
+            from: string;
+            /** To */
+            to: string | null;
+            /** Receiver Id */
+            receiver_id: string;
+            /** Reason */
+            reason: string | null;
+        };
+        /** Reception */
+        Reception: {
+            /** Raw Message Id */
+            raw_message_id: number;
+            /** Server Received At */
+            server_received_at: string;
+            /** Receiver Id */
+            receiver_id: string;
+            /** Broker Id */
+            broker_id: string;
+            /** Mqtt Dup */
+            mqtt_dup: boolean;
+            /** Mqtt Retain */
+            mqtt_retain: boolean;
+            /** Payload Sha256 */
+            payload_sha256: string;
+            /** Payload Size */
+            payload_size: number;
+            /** Classification */
+            classification: string | null;
+        };
+        /** RefreshRequest */
+        RefreshRequest: {
+            /** Refresh Token */
+            refresh_token: string;
+        };
+        /** Series */
+        Series: {
+            /** Node Id */
+            node_id: string;
+            field: components["schemas"]["Field_"];
+            /** Time Basis */
+            time_basis: string;
+            /**
+             * Downsampled
+             * @description True si se redujo con min/max por cubeta (sin interpolar)
+             */
             downsampled: boolean;
-            /** @description observaciones en el rango antes de reducir */
+            /**
+             * Reduction
+             * @description Método de reducción aplicado, si hubo
+             */
+            reduction: string | null;
+            /**
+             * Total Points
+             * @description Observaciones en el rango antes de reducir
+             */
             total_points: number;
-            /** @description Tuplas `[t_ms, value|null, boot_counter, sample_sequence, observation_id]`. `null` = el nodo mandó null (p. ej. sensor en error), no un hueco. */
+            /**
+             * Points
+             * @description [t_ms, valor|null, boot_counter, sample_sequence, observation_id]
+             */
             points: [
                 number,
                 number | null,
@@ -483,222 +1543,271 @@ export interface components {
                 number,
                 number
             ][];
-            /** @description Huecos actuales que caen en el rango, con los instantes de sus observaciones vecinas (en el reloj pedido), para sombrearlos. Nunca se rellenan. */
-            gaps?: {
-                boot_counter: number;
-                /** @description primera secuencia que falta */
-                from_seq: number;
-                /** @description última secuencia que falta */
-                to_seq: number;
-                missing_count: number;
-                /** @description instante de la observación anterior al hueco; null si el hueco abre el arranque o la vecina no tiene reloj */
-                from_t_ms: number | null;
-                /** @description instante de la observación posterior al hueco; null si no hay o no tiene reloj */
-                to_t_ms: number | null;
-            }[];
-            /** @description true si la lista de huecos se recortó */
-            gaps_truncated?: boolean;
+            /** Boots */
+            boots: components["schemas"]["SeriesBoot"][];
             /**
-             * @description método de reducción aplicado a points
-             * @enum {string|null}
+             * Gaps
+             * @description Huecos actuales (missing_sequences) de los arranques del rango
              */
-            reduction?: "minmax" | null;
-            /** @description Cambios de arranque dentro del rango, para marcarlos en la gráfica. */
-            boots?: {
-                boot_counter: number;
-                first_t_ms: number;
-            }[];
+            gaps: components["schemas"]["SeriesGap"][];
+            /** Gaps Truncated */
+            gaps_truncated: boolean;
         };
-        Observation: {
-            observation_id: number;
-            node_id: string;
+        /** SeriesBoot */
+        SeriesBoot: {
+            /** Boot Counter */
             boot_counter: number;
-            sample_sequence: number;
-            first_raw_message_id: number;
-            device_type_id: string;
-            device_type_version: number;
-            schema_version: string;
-            /** @enum {string} */
-            delivery_type: "LIVE" | "BACKLOG";
-            time_source: components["schemas"]["TimeSource"];
-            time_quality: components["schemas"]["TimeQuality"];
-            device_utc_raw?: string | null;
-            /** Format: date-time */
-            device_utc?: string | null;
-            device_uptime_ms?: number | null;
-            time_uncertainty_ms?: number | null;
-            /** Format: date-time */
-            server_received_at: string;
-            /** Format: date-time */
-            persisted_at: string;
-            observation_sha256: string;
-            data: Record<string, unknown>;
-            /** @description veces que llegó esta identidad (1 = sin duplicados) */
-            receptions: number;
-            classification?: components["schemas"]["Classification"];
+            /** First T Ms */
+            first_t_ms: number;
         };
-        ObservationDetail: components["schemas"]["Observation"] & {
-            reception_list: components["schemas"]["ObservationReception"][];
-            /** @description true si hay más recepciones de las listadas */
-            reception_list_truncated?: boolean;
-        };
-        /** @description Una recepción cruda de esta identidad. Resumen; los bytes están en /raw-messages/{id}. */
-        ObservationReception: {
-            raw_message_id: number;
-            /** Format: date-time */
-            server_received_at: string;
-            receiver_id: string;
-            broker_id: string;
-            mqtt_dup: boolean;
-            mqtt_retain: boolean;
-            payload_sha256: string;
-            payload_size: number;
-            classification: components["schemas"]["Classification"];
-        };
-        ObservationPage: {
-            items: components["schemas"]["Observation"][];
-            next_cursor?: string | null;
-        };
-        Gap: {
-            first_missing: number;
-            last_missing: number;
-            missing_count: number;
-            /** Format: date-time */
-            detected_at?: string | null;
-        };
-        BootIntegrity: {
+        /** SeriesGap */
+        SeriesGap: {
+            /** Boot Counter */
             boot_counter: number;
-            first_sequence: number;
-            last_sequence: number;
-            /** @description identidades distintas guardadas */
-            observed: number;
+            /**
+             * From Seq
+             * @description Primera secuencia que falta
+             */
+            from_seq: number;
+            /**
+             * To Seq
+             * @description Última secuencia que falta
+             */
+            to_seq: number;
+            /** Missing Count */
             missing_count: number;
-            gaps: components["schemas"]["Gap"][];
-            /** @description Rangos que fueron hueco y se rellenaron con OUT_OF_ORDER (historia, no faltan hoy). */
-            filled_gaps?: components["schemas"]["Gap"][];
-            duplicates: number;
-            out_of_order: number;
-            conflicts: number;
-            /** Format: date-time */
-            started_at: string;
-            /** Format: date-time */
-            last_received_at: string;
-            reset_reason?: string | null;
-            firmware?: string | null;
-            boot_regression?: boolean;
+            /**
+             * From T Ms
+             * @description Tiempo de la última observación antes del hueco (null si el hueco abre el arranque o esa observación no tiene tiempo en este eje)
+             */
+            from_t_ms: number | null;
+            /**
+             * To T Ms
+             * @description Tiempo de la primera observación después del hueco
+             */
+            to_t_ms: number | null;
         };
-        IntegrityReport: {
-            node_id: string;
-            /** Format: date-time */
-            generated_at: string;
-            totals: {
-                observed: number;
-                missing: number;
-                duplicates: number;
-                out_of_order: number;
-                conflicts: number;
-                rejected: number;
-                boots: number;
-            };
-            boots: components["schemas"]["BootIntegrity"][];
-            /** @description Ventanas WORKER_DISCONNECTED → WORKER_CONNECTED, para cruzarlas con los huecos. */
-            receiver_outages?: {
-                /** Format: date-time */
-                from: string;
-                /** Format: date-time */
-                to: string | null;
-                receiver_id: string;
-                reason?: string | null;
-            }[];
+        /** Session */
+        Session: {
+            /** Access Token */
+            access_token: string;
+            /**
+             * Token Type
+             * @default bearer
+             * @constant
+             */
+            token_type: "bearer";
+            /** Expires In */
+            expires_in: number;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /** Refresh Token */
+            refresh_token: string;
+            /**
+             * Refresh Expires At
+             * Format: date-time
+             */
+            refresh_expires_at: string;
+            user: components["schemas"]["User"];
         };
-        AuditEvent: {
+        /**
+         * SortOrder
+         * @enum {string}
+         */
+        SortOrder: "asc" | "desc";
+        /** Tenant */
+        Tenant: {
+            /** Tenant Id */
+            tenant_id: string;
+            /** Name */
+            name: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Role
+             * @description Rol del usuario actual en el tenant
+             */
+            role?: ("owner" | "operator" | "viewer") | null;
+        };
+        /** TenantCreate */
+        TenantCreate: {
+            /** Tenant Id */
+            tenant_id: string;
+            /** Name */
+            name: string;
+            /**
+             * Owner User Id
+             * @description Usuario que queda como owner del tenant (opcional)
+             */
+            owner_user_id?: number | null;
+        };
+        /** TenantUpdate */
+        TenantUpdate: {
+            /** Name */
+            name: string;
+        };
+        /**
+         * TimeAxis
+         * @description Eje de orden y de filtro de una serie.
+         *
+         *     - ``device``: ``observations.device_utc`` (instante de la toma según el nodo).
+         *       Excluye las observaciones sin tiempo del dispositivo (``NO_DEVICE_TIME``).
+         *     - ``server``: ``observations.server_received_at`` (primera recepción en el worker).
+         *     - ``sequence``: ``(boot_counter, sample_sequence)``, el orden de toma del nodo.
+         * @enum {string}
+         */
+        TimeAxis: "device" | "server" | "sequence";
+        /**
+         * TimeQuality
+         * @enum {string}
+         */
+        TimeQuality: "SYNCED" | "UNSYNCED" | "NO_DEVICE_TIME";
+        /** User */
+        User: {
+            /** User Id */
+            user_id: number;
+            /** Email */
+            email: string;
+            /** Is Active */
+            is_active: boolean;
+            /** Is Platform Admin */
+            is_platform_admin: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Memberships */
+            memberships: components["schemas"]["Membership"][];
+        };
+        /** UserCreate */
+        UserCreate: {
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
+            /** Password */
+            password: string;
+            /**
+             * Is Platform Admin
+             * @default false
+             */
+            is_platform_admin: boolean;
+        };
+        /** UserUpdate */
+        UserUpdate: {
+            /** Is Active */
+            is_active?: boolean | null;
+            /** Is Platform Admin */
+            is_platform_admin?: boolean | null;
+        };
+        /** ValidationError */
+        ValidationError: {
+            /** Location */
+            loc: (string | number)[];
+            /** Message */
+            msg: string;
+            /** Error Type */
+            type: string;
+            /** Input */
+            input?: unknown;
+            /** Context */
+            ctx?: Record<string, unknown>;
+        };
+        /**
+         * ValidationStatus
+         * @enum {string}
+         */
+        ValidationStatus: "ACCEPTED" | "REJECTED";
+        /** AuditEvent */
+        app__queries__schemas__AuditEvent: {
+            /** Audit Event Id */
             audit_event_id: number;
-            /** Format: date-time */
+            /** Occurred At */
             occurred_at: string;
-            /** @enum {string} */
-            actor_type: "worker" | "user" | "system" | "migration";
+            /** Actor Type */
+            actor_type: string;
+            /** Actor Id */
             actor_id: string;
+            /** Event Type */
             event_type: string;
-            severity: components["schemas"]["Severity"];
-            tenant_id?: string | null;
-            node_id?: string | null;
-            raw_message_id?: number | null;
-            observation_id?: number | null;
-            details: Record<string, unknown>;
-        };
-        AuditEventPage: {
-            items: components["schemas"]["AuditEvent"][];
-            next_cursor?: string | null;
-        };
-        /** @enum {string} */
-        RejectionCode: "PAYLOAD_TOO_LARGE" | "INVALID_UTF8" | "INVALID_JSON" | "DUPLICATE_KEYS" | "ENVELOPE_INVALID" | "UNSUPPORTED_SCHEMA_VERSION" | "TOPIC_INVALID" | "TOPIC_NODE_MISMATCH" | "TOPIC_TENANT_MISMATCH" | "UNKNOWN_NODE" | "NODE_RETIRED" | "DEVICE_TYPE_MISMATCH" | "DATA_SCHEMA_INVALID" | "TIME_INCONSISTENT";
-        RawMessage: {
-            raw_message_id: number;
-            /** Format: date-time */
-            server_received_at: string;
-            /** Format: date-time */
-            persisted_at: string;
-            receiver_id: string;
-            broker_id: string;
-            topic: string;
-            /** @enum {integer} */
-            mqtt_qos: 0 | 1 | 2;
-            mqtt_retain: boolean;
-            mqtt_dup: boolean;
-            /** @description hex */
-            payload_sha256: string;
-            payload_size: number;
-            /** @enum {string} */
-            validation_status: "ACCEPTED" | "REJECTED";
-            rejection_code?: components["schemas"]["RejectionCode"] | null;
-            rejection_detail?: Record<string, unknown> | null;
-            node_id?: string | null;
-            boot_counter?: number | null;
-            sample_sequence?: number | null;
-            classification?: components["schemas"]["Classification"] | null;
-            observation_id?: number | null;
-        };
-        RawMessageDetail: components["schemas"]["RawMessage"] & {
-            /** @description bytes exactos guardados */
-            payload_base64: string;
-            /** @description huella JCS de la observación (ADR-003 §6) */
-            observation_sha256?: string | null;
-            /** @description si es DUPLICATED o IDENTITY_CONFLICT */
-            canonical_raw_message_id?: number | null;
-        };
-        RawMessagePage: {
-            items: components["schemas"]["RawMessage"][];
-            next_cursor?: string | null;
-        };
-    };
-    responses: {
-        /** @description Error (RFC 9457) */
-        Problem: {
-            headers: {
-                [name: string]: unknown;
-            };
-            content: {
-                "application/problem+json": components["schemas"]["Problem"];
+            /** Severity */
+            severity: string;
+            /** Tenant Id */
+            tenant_id: string | null;
+            /** Node Id */
+            node_id: string | null;
+            /** Raw Message Id */
+            raw_message_id: number | null;
+            /** Observation Id */
+            observation_id: number | null;
+            /** Details */
+            details: {
+                [key: string]: unknown;
             };
         };
+        /** AuditEventPage */
+        app__queries__schemas__AuditEventPage: {
+            /** Items */
+            items: components["schemas"]["app__queries__schemas__AuditEvent"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+            /** Limit */
+            limit: number;
+        };
+        /** AuditEvent */
+        app__schemas__AuditEvent: {
+            /** Audit Event Id */
+            audit_event_id: number;
+            /**
+             * Occurred At
+             * Format: date-time
+             */
+            occurred_at: string;
+            /** Actor Type */
+            actor_type: string;
+            /** Actor Id */
+            actor_id: string;
+            /** Event Type */
+            event_type: string;
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "INFO" | "WARNING" | "CRITICAL";
+            /** Tenant Id */
+            tenant_id: string | null;
+            /** Node Id */
+            node_id: string | null;
+            /** Details */
+            details: {
+                [key: string]: unknown;
+            };
+        };
+        /** AuditEventPage */
+        app__schemas__AuditEventPage: {
+            /** Items */
+            items: components["schemas"]["app__schemas__AuditEvent"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
     };
-    parameters: {
-        TenantId: string;
-        NodeId: string;
-        From: string;
-        To: string;
-        /** @description Qué reloj ordena y filtra. `server` = server_received_at; `device` = device_utc (excluye NO_DEVICE_TIME). */
-        TimeBasis: "server" | "device";
-        Limit: number;
-        Cursor: string;
-    };
+    responses: never;
+    parameters: never;
     requestBodies: never;
     headers: never;
     pathItems: never;
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    login: {
+    login_api_v1_auth_login_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -711,7 +1820,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Sesión abierta */
+            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -720,11 +1829,36 @@ export interface operations {
                     "application/json": components["schemas"]["Session"];
                 };
             };
-            401: components["responses"]["Problem"];
-            429: components["responses"]["Problem"];
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
         };
     };
-    refresh: {
+    refresh_api_v1_auth_refresh_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -733,13 +1867,11 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": {
-                    refresh_token: string;
-                };
+                "application/json": components["schemas"]["RefreshRequest"];
             };
         };
         responses: {
-            /** @description Tokens nuevos */
+            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -748,10 +1880,27 @@ export interface operations {
                     "application/json": components["schemas"]["Session"];
                 };
             };
-            401: components["responses"]["Problem"];
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
     };
-    logout: {
+    logout_api_v1_auth_logout_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -760,23 +1909,38 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": {
-                    /** @description sin él se cierran todas las sesiones del usuario */
-                    refresh_token?: string;
-                };
+                "application/json": components["schemas"]["LogoutRequest"] | null;
             };
         };
         responses: {
-            /** @description Sesión cerrada */
+            /** @description Successful Response */
             204: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
             };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
     };
-    me: {
+    me_api_v1_auth_me_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -785,7 +1949,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Usuario de la sesión */
+            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -794,10 +1958,58 @@ export interface operations {
                     "application/json": components["schemas"]["User"];
                 };
             };
-            401: components["responses"]["Problem"];
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
         };
     };
-    listDeviceTypes: {
+    change_password_api_v1_auth_change_password_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangePasswordRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_users_api_v1_users_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -806,7 +2018,553 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Todas las versiones publicadas (inmutables) */
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["User"][];
+                };
+            };
+        };
+    };
+    create_user_api_v1_users_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UserCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["User"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_user_api_v1_users__user_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["User"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_user_api_v1_users__user_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UserUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["User"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_tenants_api_v1_tenants_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Tenant"][];
+                };
+            };
+        };
+    };
+    create_tenant_api_v1_tenants_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TenantCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Tenant"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_tenant_api_v1_tenants__tenant_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Tenant"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_tenant_api_v1_tenants__tenant_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TenantUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Tenant"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_members_api_v1_tenants__tenant_id__members_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Member"][];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upsert_member_api_v1_tenants__tenant_id__members__user_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenant_id: string;
+                user_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MemberUpsert"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Member"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    remove_member_api_v1_tenants__tenant_id__members__user_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenant_id: string;
+                user_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_admin_events_api_v1_tenants__tenant_id__admin_events_get: {
+        parameters: {
+            query?: {
+                event_type?: string | null;
+                node_id?: string | null;
+                from?: string | null;
+                to?: string | null;
+                limit?: number;
+                cursor?: string | null;
+            };
+            header?: never;
+            path: {
+                tenant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["app__schemas__AuditEventPage"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_device_types_api_v1_device_types_get: {
+        parameters: {
+            query?: {
+                device_type_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -815,9 +2573,18 @@ export interface operations {
                     "application/json": components["schemas"]["DeviceType"][];
                 };
             };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
     };
-    createDeviceType: {
+    create_device_type_version_api_v1_device_types_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -830,7 +2597,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Publicado */
+            /** @description Successful Response */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -839,24 +2606,81 @@ export interface operations {
                     "application/json": components["schemas"]["DeviceType"];
                 };
             };
-            409: components["responses"]["Problem"];
-            422: components["responses"]["Problem"];
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
         };
     };
-    listNodes: {
+    get_device_type_api_v1_device_types__device_type_id__versions__version__get: {
         parameters: {
-            query?: {
-                status?: "active" | "retired" | "all";
-            };
+            query?: never;
             header?: never;
             path: {
-                tenant_id: components["parameters"]["TenantId"];
+                device_type_id: string;
+                version: number;
             };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description Nodos del tenant con su salud calculada */
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceType"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_nodes_api_v1_tenants__tenant_id__nodes_get: {
+        parameters: {
+            query?: {
+                status?: string;
+            };
+            header?: never;
+            path: {
+                tenant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -865,14 +2689,41 @@ export interface operations {
                     "application/json": components["schemas"]["Node"][];
                 };
             };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
     };
-    createNode: {
+    create_node_api_v1_tenants__tenant_id__nodes_post: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                tenant_id: components["parameters"]["TenantId"];
+                tenant_id: string;
             };
             cookie?: never;
         };
@@ -882,7 +2733,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Registrado */
+            /** @description Successful Response */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -891,22 +2742,56 @@ export interface operations {
                     "application/json": components["schemas"]["NodeCreated"];
                 };
             };
-            409: components["responses"]["Problem"];
-            422: components["responses"]["Problem"];
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
         };
     };
-    getNode: {
+    get_node_api_v1_nodes__node_id__get: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                node_id: components["parameters"]["NodeId"];
+                node_id: string;
             };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description Nodo */
+            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -915,27 +2800,51 @@ export interface operations {
                     "application/json": components["schemas"]["Node"];
                 };
             };
-            404: components["responses"]["Problem"];
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
     };
-    retireNode: {
+    update_node_api_v1_nodes__node_id__patch: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                node_id: components["parameters"]["NodeId"];
+                node_id: string;
             };
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": {
-                    reason: string;
-                };
+                "application/json": components["schemas"]["NodeUpdate"];
             };
         };
         responses: {
-            /** @description Dado de baja */
+            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -944,79 +2853,427 @@ export interface operations {
                     "application/json": components["schemas"]["Node"];
                 };
             };
-        };
-    };
-    getSeries: {
-        parameters: {
-            query: {
-                field: string;
-                from?: components["parameters"]["From"];
-                to?: components["parameters"]["To"];
-                /** @description Qué reloj ordena y filtra. `server` = server_received_at; `device` = device_utc (excluye NO_DEVICE_TIME). */
-                time_basis?: components["parameters"]["TimeBasis"];
-                max_points?: number;
-            };
-            header?: never;
-            path: {
-                node_id: components["parameters"]["NodeId"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Serie */
-            200: {
+            /** @description Forbidden */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Series"];
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
                 };
             };
         };
     };
-    listFields: {
+    retire_node_api_v1_nodes__node_id__retire_post: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                node_id: components["parameters"]["NodeId"];
+                node_id: string;
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NodeRetire"];
+            };
+        };
         responses: {
-            /** @description Campos */
+            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Field"][];
+                    "application/json": components["schemas"]["Node"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
     };
-    listObservations: {
+    list_credentials_api_v1_nodes__node_id__mqtt_credentials_get: {
         parameters: {
-            query?: {
-                from?: components["parameters"]["From"];
-                to?: components["parameters"]["To"];
-                /** @description Qué reloj ordena y filtra. `server` = server_received_at; `device` = device_utc (excluye NO_DEVICE_TIME). */
-                time_basis?: components["parameters"]["TimeBasis"];
-                boot_counter?: number;
-                limit?: components["parameters"]["Limit"];
-                cursor?: components["parameters"]["Cursor"];
-            };
+            query?: never;
             header?: never;
             path: {
-                node_id: components["parameters"]["NodeId"];
+                node_id: string;
             };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description Página de observaciones canónicas, ordenadas por identidad descendente */
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MqttCredentialInfo"][];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rotate_credential_api_v1_nodes__node_id__mqtt_credentials_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MqttSecret"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revoke_credential_api_v1_nodes__node_id__mqtt_credentials__credential_id__revoke_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                node_id: string;
+                credential_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CredentialRevoke"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MqttCredentialInfo"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_integrity_api_v1_nodes__node_id__integrity_get: {
+        parameters: {
+            query?: {
+                from?: string | null;
+                to?: string | null;
+                boot_counter?: number | null;
+                max_gaps_per_boot?: number;
+            };
+            header?: never;
+            path: {
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntegrityReport"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_observations_api_v1_nodes__node_id__export_get: {
+        parameters: {
+            query: {
+                format: components["schemas"]["ExportFormat"];
+                from?: string | null;
+                to?: string | null;
+                time_basis?: components["schemas"]["TimeAxis"];
+                boot_counter?: number | null;
+                /** @description Campos de data a columnas, separados por coma */
+                fields?: string | null;
+                include_data?: boolean;
+                /** @description Añade payload_base64 (bytes exactos) */
+                include_raw?: boolean;
+                /** @description Añade las recepciones DUPLICATED e IDENTITY_CONFLICT */
+                include_duplicates?: boolean;
+                /** @description Metadatos dentro del archivo. Por defecto: CSV sí, NDJSON no */
+                embed_metadata?: boolean | null;
+                max_rows?: number;
+            };
+            header?: never;
+            path: {
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": unknown;
+                    "application/x-ndjson": unknown;
+                    "application/vnd.apache.parquet": unknown;
+                };
+            };
+            /** @description El rango supera max_rows; no se entrega un archivo parcial */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_fields_api_v1_nodes__node_id__fields_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Field_"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_observations_api_v1_nodes__node_id__observations_get: {
+        parameters: {
+            query?: {
+                /** @description Inicio (incluido), con zona */
+                from?: string | null;
+                /** @description Fin (excluido), con zona */
+                to?: string | null;
+                /** @description Reloj que ordena y filtra: server, device (excluye NO_DEVICE_TIME) o sequence */
+                time_basis?: components["schemas"]["TimeAxis"];
+                order?: components["schemas"]["SortOrder"];
+                boot_counter?: number | null;
+                from_sequence?: number | null;
+                to_sequence?: number | null;
+                time_quality?: components["schemas"]["TimeQuality"][] | null;
+                delivery_type?: components["schemas"]["DeliveryType"] | null;
+                include_data?: boolean;
+                limit?: number;
+                cursor?: string | null;
+            };
+            header?: never;
+            path: {
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -1025,9 +3282,18 @@ export interface operations {
                     "application/json": components["schemas"]["ObservationPage"];
                 };
             };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
     };
-    getObservation: {
+    get_observation_api_v1_observations__observation_id__get: {
         parameters: {
             query?: never;
             header?: never;
@@ -1038,7 +3304,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Observación */
+            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -1047,44 +3313,144 @@ export interface operations {
                     "application/json": components["schemas"]["ObservationDetail"];
                 };
             };
-            404: components["responses"]["Problem"];
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
     };
-    getIntegrity: {
+    get_series_api_v1_nodes__node_id__series_get: {
         parameters: {
-            query?: {
-                from?: components["parameters"]["From"];
-                to?: components["parameters"]["To"];
+            query: {
+                /** @description Ruta con puntos dentro de data */
+                field: string;
+                /** @description Inicio (incluido), con zona */
+                from?: string | null;
+                /** @description Fin (excluido), con zona */
+                to?: string | null;
+                /** @description Reloj que ordena y filtra: server, device (excluye NO_DEVICE_TIME) o sequence */
+                time_basis?: components["schemas"]["TimeAxis"];
+                max_points?: number;
             };
             header?: never;
             path: {
-                node_id: components["parameters"]["NodeId"];
+                node_id: string;
             };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description Integridad */
+            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["IntegrityReport"];
+                    "application/json": components["schemas"]["Series"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
     };
-    listAuditEvents: {
+    get_aggregates_api_v1_nodes__node_id__aggregates_get: {
+        parameters: {
+            query: {
+                /** @description Ruta con puntos dentro de data */
+                field: string;
+                window_seconds: number;
+                from: string;
+                to: string;
+                /** @description Reloj que ordena y filtra: server, device (excluye NO_DEVICE_TIME) o sequence */
+                time_basis?: components["schemas"]["TimeAxis"];
+            };
+            header?: never;
+            path: {
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AggregateResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_gaps_api_v1_nodes__node_id__gaps_get: {
         parameters: {
             query?: {
-                node_id?: string;
-                severity?: components["schemas"]["Severity"];
-                event_type?: string;
-                from?: components["parameters"]["From"];
-                to?: components["parameters"]["To"];
-                limit?: components["parameters"]["Limit"];
-                cursor?: components["parameters"]["Cursor"];
+                boot_counter?: number | null;
+                limit?: number;
+                cursor?: string | null;
+            };
+            header?: never;
+            path: {
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GapPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_audit_events_api_v1_audit_events_get: {
+        parameters: {
+            query?: {
+                node_id?: string | null;
+                severity?: string | null;
+                event_type?: string | null;
+                /** @description Inicio (incluido), con zona */
+                from?: string | null;
+                /** @description Fin (excluido), con zona */
+                to?: string | null;
+                limit?: number;
+                cursor?: string | null;
             };
             header?: never;
             path?: never;
@@ -1092,29 +3458,41 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Eventos (solo inserción), más recientes primero */
+            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AuditEventPage"];
+                    "application/json": components["schemas"]["app__queries__schemas__AuditEventPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
     };
-    listRawMessages: {
+    list_raw_messages_api_v1_raw_messages_get: {
         parameters: {
             query?: {
-                node_id?: string;
-                validation_status?: "ACCEPTED" | "REJECTED";
-                classification?: components["schemas"]["Classification"];
-                boot_counter?: number;
-                sample_sequence?: number;
-                from?: components["parameters"]["From"];
-                to?: components["parameters"]["To"];
-                limit?: components["parameters"]["Limit"];
-                cursor?: components["parameters"]["Cursor"];
+                node_id?: string | null;
+                validation_status?: components["schemas"]["ValidationStatus"] | null;
+                classification?: components["schemas"]["Classification"] | null;
+                boot_counter?: number | null;
+                sample_sequence?: number | null;
+                /** @description Inicio (incluido), con zona */
+                from?: string | null;
+                /** @description Fin (excluido), con zona */
+                to?: string | null;
+                order?: components["schemas"]["SortOrder"];
+                limit?: number;
+                cursor?: string | null;
             };
             header?: never;
             path?: never;
@@ -1122,7 +3500,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Recepciones (sin bytes), más recientes primero */
+            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -1131,9 +3509,18 @@ export interface operations {
                     "application/json": components["schemas"]["RawMessagePage"];
                 };
             };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
     };
-    getRawMessage: {
+    get_raw_message_api_v1_raw_messages__raw_message_id__get: {
         parameters: {
             query?: never;
             header?: never;
@@ -1144,7 +3531,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Recepción con sus bytes exactos */
+            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -1153,40 +3540,66 @@ export interface operations {
                     "application/json": components["schemas"]["RawMessageDetail"];
                 };
             };
-            404: components["responses"]["Problem"];
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
     };
-    exportNode: {
+    get_raw_payload_api_v1_raw_messages__raw_message_id__payload_get: {
         parameters: {
-            query: {
-                format: "csv" | "ndjson";
-                from?: components["parameters"]["From"];
-                to?: components["parameters"]["To"];
-                /** @description Qué reloj ordena y filtra. `server` = server_received_at; `device` = device_utc (excluye NO_DEVICE_TIME). */
-                time_basis?: components["parameters"]["TimeBasis"];
-                include_raw?: boolean;
-                /** @description Incluir también las recepciones DUPLICATED e IDENTITY_CONFLICT (además de la canónica). */
-                include_duplicates?: boolean;
-            };
+            query?: never;
             header?: never;
             path: {
-                node_id: components["parameters"]["NodeId"];
+                raw_message_id: number;
             };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description Archivo */
+            /** @description Successful Response */
             200: {
                 headers: {
-                    "X-Export-Sha256"?: string;
-                    "X-Export-Query"?: string;
-                    "X-Export-Generated-At"?: string;
                     [name: string]: unknown;
                 };
                 content: {
-                    "text/csv": string;
-                    "application/x-ndjson": string;
+                    "application/octet-stream": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    health_api_v1_health_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    };
                 };
             };
         };

@@ -41,7 +41,7 @@ export function IntegrityTab({ node }: { node: Node }) {
             {r.boots.length === 0 ? (
               <div className="panel-body"><p className="muted">Sin arranques todavía.</p></div>
             ) : (
-              r.boots.map((b) => <BootRow key={b.boot_counter} b={b} nodeId={node.node_id} />)
+              [...r.boots].sort((a, b) => b.boot_counter - a.boot_counter).map((b) => <BootRow key={b.boot_counter} b={b} nodeId={node.node_id} />)
             )}
           </div>
 

@@ -1,5 +1,10 @@
 import type { Classification, HealthStatus, RejectionCode, Severity, TimeQuality } from '../api/types'
 
+/** true si `code` es una clave de `table`. Para campos que la API declara como texto libre. */
+export function known<K extends string>(table: Record<K, unknown>, code: string | null | undefined): code is K {
+  return code != null && Object.prototype.hasOwnProperty.call(table, code)
+}
+
 export const healthLabel: Record<HealthStatus, string> = {
   receiving: 'Recibiendo',
   late: 'Atrasado',
@@ -49,6 +54,23 @@ export const eventLabel: Record<string, string> = {
   NODE_RETIRED: 'Nodo dado de baja',
   DEVICE_TYPE_PUBLISHED: 'Tipo de dispositivo publicado',
   REVALIDATED: 'Revalidado',
+  DEVICE_TYPE_VERSION_PUBLISHED: 'Versión de tipo publicada',
+  MQTT_CREDENTIAL_ISSUED: 'Credencial MQTT emitida',
+  MQTT_CREDENTIAL_REVOKED: 'Credencial MQTT revocada',
+  NODE_UPDATED: 'Nodo modificado',
+  TENANT_CREATED: 'Tenant creado',
+  TENANT_UPDATED: 'Tenant modificado',
+  MEMBER_ADDED: 'Miembro añadido',
+  MEMBER_REMOVED: 'Miembro retirado',
+  USER_CREATED: 'Usuario creado',
+  USER_UPDATED: 'Usuario modificado',
+  LOGIN_SUCCEEDED: 'Inicio de sesión',
+  LOGIN_FAILED: 'Inicio de sesión fallido',
+  LOGIN_THROTTLED: 'Inicio de sesión bloqueado',
+  LOGOUT: 'Cierre de sesión',
+  PASSWORD_CHANGED: 'Contraseña cambiada',
+  REFRESH_TOKEN_REUSE: 'Reutilización de token de renovación',
+  PLATFORM_ADMIN_BOOTSTRAPPED: 'Administrador de plataforma creado',
 }
 
 export const rejectionHelp: Record<RejectionCode, string> = {

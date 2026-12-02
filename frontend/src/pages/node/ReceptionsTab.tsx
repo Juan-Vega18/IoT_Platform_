@@ -4,6 +4,7 @@ import { api } from '../../api/endpoints'
 import { ReceptionsTable } from '../../components/Evidence'
 import { Empty, ErrorState, SkeletonRows } from '../../components/States'
 import { ReceptionFilters, usePager } from '../EvidencePage'
+import { classificationLabel, known } from '../../lib/labels'
 
 export function ReceptionsTab({ nodeId }: { nodeId: string }) {
   const [sp] = useSearchParams()
@@ -12,7 +13,7 @@ export function ReceptionsTab({ nodeId }: { nodeId: string }) {
   const pager = usePager()
   const q = useQuery({
     queryKey: ['raw', nodeId, status, cls, pager.cursor],
-    queryFn: () => api.rawMessages({ node_id: nodeId, validation_status: (status || undefined) as 'ACCEPTED' | 'REJECTED' | undefined, classification: cls || undefined, limit: 50, cursor: pager.cursor }),
+    queryFn: () => api.rawMessages({ node_id: nodeId, validation_status: status === 'ACCEPTED' || status === 'REJECTED' ? status : undefined, classification: known(classificationLabel, cls) ? cls : undefined, limit: 50, cursor: pager.cursor }),
     placeholderData: (prev) => prev,
   })
   return (
