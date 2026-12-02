@@ -60,7 +60,7 @@
 #define IOT_BODY_SLOT_BYTES 896
 #endif
 #ifndef IOT_BACKLOG_SLOTS
-#define IOT_BACKLOG_SLOTS 64  // 64 x 896 B ≈ 56 KB de .bss; 128 desborda la DRAM estática
+#define IOT_BACKLOG_SLOTS 64  // ≈ 56 KB de .bss; 128 desborda la DRAM estática (80 es el máximo medido)
 #endif
 #endif
 #ifndef IOT_DRAIN_PER_LOOP
