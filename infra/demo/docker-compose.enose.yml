@@ -1,0 +1,39 @@
+# Opción de la demo: cargar las observaciones REALES de los nodos E-NOSE Fase II.
+# Se añade a la demo base; no la modifica.
+#
+#   docker compose -f infra/demo/docker-compose.demo.yml -f infra/demo/docker-compose.enose.yml up --build
+#
+# Por defecto carga la muestra del repositorio (importadores/enose/muestra, 3 598 recepciones
+# de los 5 nodos). Para el conjunto completo (18 628), genera el archivo con
+# importadores/enose/restaurar_y_exportar.sh y apunta a su carpeta:
+#
+#   ENOSE_DATOS_DIR=/ruta/a/la/carpeta ENOSE_ARCHIVO=enose-completo.jsonl.gz docker compose ... up
+#
+# El servicio entra por la API (alta del tenant enose-fase2 y sus nodos) y por el
+# IngestRepository del worker (misma validación y clasificación), con el login del worker.
+# Es idempotente: al reiniciarse no duplica nada. Ver importadores/enose/README.md.
+
+services:
+  enose:
+    image: iot-demo-servicios
+    build:
+      context: ../..
+      dockerfile: infra/demo/servicios.Dockerfile
+    network_mode: "service:red"
+    command:
+      - python
+      - /app/enose/cargar.py
+      - --datos
+      - /datos/${ENOSE_ARCHIVO:-enose-muestra.jsonl.gz}
+    environment:
+      DATABASE_URL: postgresql://iot_worker_demo:worker_demo_solo_local@127.0.0.1:5432/iot_demo
+      IOT_API_URL: http://127.0.0.1:8000/api/v1
+      IMPORT_EMAIL: demo@lab.example.org
+      IMPORT_PASSWORD: demo-metrologia
+    volumes:
+      - ../../importadores/enose:/app/enose:ro
+      - ${ENOSE_DATOS_DIR:-../../importadores/enose/muestra}:/datos:ro
+    depends_on:
+      preparar: { condition: service_completed_successfully }
+      api: { condition: service_started }
+    restart: "no"
