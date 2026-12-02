@@ -1,0 +1,49 @@
+# Secretos y configuración local
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+secrets/
+infra/mosquitto/passwd
+infra/mosquitto/acl.local
+
+# Logs y resultados de experimentos (pueden contener tokens)
+*.log
+logs/
+results/
+E_NOSE_EXPERIMENT_HARNESS/
+
+# Volcados y datos locales
+*.dump
+*.sql.gz
+*.tsv
+data/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+
+# Editores y sistema
+.vscode/
+.idea/
+.DS_Store
+*.swp
+
+# Agentes
+.opencode/sessions/
+.codex/
+.claude/briefs/
