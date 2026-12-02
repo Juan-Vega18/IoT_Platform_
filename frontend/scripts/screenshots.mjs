@@ -30,7 +30,7 @@ const badUtf8 = (await api('/raw-messages?limit=50&validation_status=REJECTED', 
 const obs = (await api('/nodes/sim-env-01/observations?limit=1&order=asc&boot_counter=0&from_sequence=49', token)).items[0]?.observation_id
 
 const pages = [
-  ['nodos', '/nodos', 'table'],
+  ['nodos', '/nodos', 'table:visible, .rows li:visible'],
   ['nodo-serie', '/nodos/sim-env-01?vista=serie&rango=1h', '.chart canvas'],
   ['nodo-serie-obs', `/nodos/sim-env-01?vista=serie&rango=1h&obs=${obs}`, '.reading'],
   ['nodo-integridad', '/nodos/sim-env-04?vista=integridad', '.tape'],
