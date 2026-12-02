@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "message_type": "telemetry",
+  "device_type": { "id": "generic-env", "version": 1 },
+  "node": { "id": "lab-a-node-001", "boot_counter": 12 },
+  "sampling": { "sample_sequence": 4812 },
+  "time": { "source": "NONE", "uptime_ms": 3600123 },
+  "delivery": { "type": "LIVE" },
+  "data": { "temperature_c": 21.43 }
+}

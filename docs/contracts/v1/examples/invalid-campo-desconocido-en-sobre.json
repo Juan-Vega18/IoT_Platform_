@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0",
+  "message_type": "telemetry",
+  "device_type": { "id": "generic-env", "version": 1 },
+  "node": { "id": "lab-a-node-001", "boot_counter": 12 },
+  "sampling": { "sample_sequence": 4815 },
+  "time": { "source": "NONE" },
+  "delivery": { "type": "LIVE" },
+  "timestamp": "2026-12-02T18:00:00Z",
+  "data": { "temperature_c": 21.5 }
+}

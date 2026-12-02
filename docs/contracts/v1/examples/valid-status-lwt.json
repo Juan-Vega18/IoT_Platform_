@@ -1,0 +1,8 @@
+{
+  "schema_version": "1.0",
+  "message_type": "status",
+  "device_type": { "id": "generic-env", "version": 1 },
+  "node": { "id": "lab-a-node-001", "boot_counter": 12 },
+  "delivery": { "type": "LIVE" },
+  "data": { "online": false }
+}
