@@ -74,9 +74,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     for router in (auth.router, users.router, tenants.router, device_types.router, nodes.router):
         app.include_router(router, prefix=API_PREFIX)
-    queries = _optional_router("app.queries.router")
-    if queries is not None:
-        app.include_router(queries, prefix=API_PREFIX)
+    for module in ("app.queries.router", "app.analysis.router", "app.charts.router"):
+        optional = _optional_router(module)
+        if optional is not None:
+            app.include_router(optional, prefix=API_PREFIX)
 
     @app.get(f"{API_PREFIX}/health", tags=["meta"])
     async def health() -> dict[str, str]:

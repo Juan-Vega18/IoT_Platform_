@@ -3359,6 +3359,1011 @@
         }
       }
     },
+    "/api/v1/query/observations": {
+      "post": {
+        "tags": [
+          "análisis"
+        ],
+        "summary": "Query Observations",
+        "description": "Observaciones canónicas de varios nodos que cumplen todos los filtros.\n\nEs un POST porque la consulta es estructurada (condiciones por campo), pero no\nescribe nada: corre en una transacción de solo lectura. Orden por el reloj elegido y\n``observation_id``; paginación por cursor atado a la consulta.",
+        "operationId": "query_observations_api_v1_query_observations_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000,
+              "minimum": 1,
+              "default": 200,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "name": "with_total",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Contar las filas que cumplen",
+              "default": false,
+              "title": "With Total"
+            },
+            "description": "Contar las filas que cumplen"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QueryRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QueryPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/query/export": {
+      "post": {
+        "tags": [
+          "análisis"
+        ],
+        "summary": "Export Query",
+        "description": "Exporta todas las filas de la consulta (sin paginar) con su procedencia.\n\nCabeceras ``X-Export-Id``, ``X-Export-Sha256`` (del cuerpo completo),\n``X-Export-Query-Sha256``, ``X-Export-Generated-At`` y ``X-Export-Rows``. En CSV,\ncon ``embed_metadata`` (por defecto) el archivo empieza con líneas ``# clave: valor``\ny termina con ``# fin: filas=N``.",
+        "operationId": "export_query_api_v1_query_export_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/QueryExportFormat",
+              "default": "csv"
+            }
+          },
+          {
+            "name": "max_rows",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000000,
+              "minimum": 1,
+              "default": 200000,
+              "title": "Max Rows"
+            }
+          },
+          {
+            "name": "embed_metadata",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": true,
+              "title": "Embed Metadata"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QueryRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/csv": {},
+              "application/x-ndjson": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/nodes/{node_id}/xy": {
+      "get": {
+        "tags": [
+          "análisis"
+        ],
+        "summary": "Get Xy",
+        "description": "Dispersión Y frente a X con los valores de cada observación del rango.",
+        "operationId": "get_xy_api_v1_nodes__node_id__xy_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Node Id"
+            }
+          },
+          {
+            "name": "x",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Campo del eje X (ruta con puntos dentro de data)",
+              "title": "X"
+            },
+            "description": "Campo del eje X (ruta con puntos dentro de data)"
+          },
+          {
+            "name": "y",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Campo del eje Y (ruta con puntos dentro de data)",
+              "title": "Y"
+            },
+            "description": "Campo del eje Y (ruta con puntos dentro de data)"
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inicio (incluido), con zona",
+              "title": "From"
+            },
+            "description": "Inicio (incluido), con zona"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Fin (excluido), con zona",
+              "title": "To"
+            },
+            "description": "Fin (excluido), con zona"
+          },
+          {
+            "name": "time_basis",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/TimeAxis",
+              "default": "server"
+            }
+          },
+          {
+            "name": "max_points",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 20000,
+              "minimum": 100,
+              "default": 5000,
+              "title": "Max Points"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/XYSeries"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/nodes/{node_id}/marks": {
+      "get": {
+        "tags": [
+          "análisis"
+        ],
+        "summary": "Get Marks",
+        "description": "Identidades del rango que llegaron repetidas, en conflicto o fuera de orden.\n\nEl instante es el de la observación canónica (en el reloj pedido), para que la marca\ncaiga sobre su punto de la serie.",
+        "operationId": "get_marks_api_v1_nodes__node_id__marks_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Node Id"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inicio (incluido), con zona",
+              "title": "From"
+            },
+            "description": "Inicio (incluido), con zona"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Fin (excluido), con zona",
+              "title": "To"
+            },
+            "description": "Fin (excluido), con zona"
+          },
+          {
+            "name": "time_basis",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/TimeAxis",
+              "default": "server"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarkList"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/nodes/{node_id}/live": {
+      "get": {
+        "tags": [
+          "análisis"
+        ],
+        "summary": "Live",
+        "description": "Observaciones y recepciones nuevas del nodo, en cuanto el worker las confirma.",
+        "operationId": "live_api_v1_nodes__node_id__live_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Node Id"
+            }
+          },
+          {
+            "name": "fields",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Campos numéricos de data que se emiten con cada observación",
+              "default": [],
+              "title": "Fields"
+            },
+            "description": "Campos numéricos de data que se emiten con cada observación"
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Emitir desde este server_received_at (por defecto, hace 60 s)",
+              "title": "Since"
+            },
+            "description": "Emitir desde este server_received_at (por defecto, hace 60 s)"
+          },
+          {
+            "name": "max_seconds",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1800,
+              "minimum": 1,
+              "default": 900,
+              "title": "Max Seconds"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/event-stream": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tenants/{tenant_id}/charts": {
+      "get": {
+        "tags": [
+          "gráficas"
+        ],
+        "summary": "List Charts",
+        "description": "Gráficas del tenant visibles para el usuario (compartidas y propias), recientes primero.",
+        "operationId": "list_charts_api_v1_tenants__tenant_id__charts_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "tenant_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Tenant Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Chart"
+                  },
+                  "title": "Response List Charts Api V1 Tenants  Tenant Id  Charts Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "gráficas"
+        ],
+        "summary": "Create Chart",
+        "operationId": "create_chart_api_v1_tenants__tenant_id__charts_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "tenant_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Tenant Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChartIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Chart"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/charts/{chart_id}": {
+      "get": {
+        "tags": [
+          "gráficas"
+        ],
+        "summary": "Get Chart",
+        "operationId": "get_chart_api_v1_charts__chart_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "chart_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Chart Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Chart"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "gráficas"
+        ],
+        "summary": "Update Chart",
+        "operationId": "update_chart_api_v1_charts__chart_id__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "chart_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Chart Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChartUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Chart"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/charts/{chart_id}/archive": {
+      "post": {
+        "tags": [
+          "gráficas"
+        ],
+        "summary": "Archive Chart",
+        "description": "Archiva la gráfica (no se borra). Desaparece de listados y tableros.",
+        "operationId": "archive_chart_api_v1_charts__chart_id__archive_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "chart_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Chart Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArchiveIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tenants/{tenant_id}/dashboards": {
+      "get": {
+        "tags": [
+          "gráficas"
+        ],
+        "summary": "List Dashboards",
+        "operationId": "list_dashboards_api_v1_tenants__tenant_id__dashboards_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "tenant_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Tenant Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Dashboard"
+                  },
+                  "title": "Response List Dashboards Api V1 Tenants  Tenant Id  Dashboards Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "gráficas"
+        ],
+        "summary": "Create Dashboard",
+        "operationId": "create_dashboard_api_v1_tenants__tenant_id__dashboards_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "tenant_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Tenant Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DashboardIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dashboard"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/dashboards/{dashboard_id}": {
+      "get": {
+        "tags": [
+          "gráficas"
+        ],
+        "summary": "Get Dashboard",
+        "description": "El tablero con sus gráficas visibles para quien lo abre.",
+        "operationId": "get_dashboard_api_v1_dashboards__dashboard_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "dashboard_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Dashboard Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dashboard"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "gráficas"
+        ],
+        "summary": "Update Dashboard",
+        "operationId": "update_dashboard_api_v1_dashboards__dashboard_id__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "dashboard_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Dashboard Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DashboardUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dashboard"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/dashboards/{dashboard_id}/archive": {
+      "post": {
+        "tags": [
+          "gráficas"
+        ],
+        "summary": "Archive Dashboard",
+        "operationId": "archive_dashboard_api_v1_dashboards__dashboard_id__archive_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "dashboard_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Dashboard Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArchiveIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/health": {
       "get": {
         "tags": [
@@ -3387,6 +4392,33 @@
   },
   "components": {
     "schemas": {
+      "AbsoluteRange": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "const": "absolute",
+            "title": "Mode",
+            "default": "absolute"
+          },
+          "from": {
+            "type": "string",
+            "format": "date-time",
+            "title": "From"
+          },
+          "to": {
+            "type": "string",
+            "format": "date-time",
+            "title": "To"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "from",
+          "to"
+        ],
+        "title": "AbsoluteRange"
+      },
       "AggregateBucket": {
         "properties": {
           "bucket_start": {
@@ -3534,6 +4566,52 @@
           "note"
         ],
         "title": "AggregateResponse"
+      },
+      "Aggregation": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "none",
+              "mean",
+              "band"
+            ],
+            "title": "Mode",
+            "description": "none: observaciones (reducción min/max si son muchas); mean: media por ventana; band: media con banda mínimo-máximo por ventana",
+            "default": "none"
+          },
+          "window_seconds": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 31622400.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Window Seconds"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Aggregation"
+      },
+      "ArchiveIn": {
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Revision"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "revision"
+        ],
+        "title": "ArchiveIn"
       },
       "BootIntegrity": {
         "properties": {
@@ -3692,6 +4770,279 @@
         ],
         "title": "ChangePasswordRequest"
       },
+      "Chart": {
+        "properties": {
+          "chart_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Chart Id"
+          },
+          "tenant_id": {
+            "type": "string",
+            "title": "Tenant Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "private",
+              "tenant"
+            ],
+            "title": "Visibility"
+          },
+          "spec_version": {
+            "type": "integer",
+            "title": "Spec Version"
+          },
+          "spec": {
+            "$ref": "#/components/schemas/ChartSpec"
+          },
+          "revision": {
+            "type": "integer",
+            "title": "Revision"
+          },
+          "created_by": {
+            "type": "integer",
+            "title": "Created By"
+          },
+          "created_by_email": {
+            "type": "string",
+            "title": "Created By Email"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "can_edit": {
+            "type": "boolean",
+            "title": "Can Edit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "chart_id",
+          "tenant_id",
+          "name",
+          "description",
+          "visibility",
+          "spec_version",
+          "spec",
+          "revision",
+          "created_by",
+          "created_by_email",
+          "created_at",
+          "updated_at",
+          "can_edit"
+        ],
+        "title": "Chart"
+      },
+      "ChartIn": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "private",
+              "tenant"
+            ],
+            "title": "Visibility",
+            "default": "private"
+          },
+          "spec": {
+            "$ref": "#/components/schemas/ChartSpec"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "spec"
+        ],
+        "title": "ChartIn"
+      },
+      "ChartSpec": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "time",
+              "xy",
+              "live"
+            ],
+            "title": "Kind",
+            "default": "time"
+          },
+          "series": {
+            "items": {
+              "$ref": "#/components/schemas/SeriesRef"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Series"
+          },
+          "x_field": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "X Field",
+            "description": "Campo del eje X (solo kind=xy)"
+          },
+          "time_basis": {
+            "type": "string",
+            "enum": [
+              "server",
+              "device"
+            ],
+            "title": "Time Basis",
+            "default": "server"
+          },
+          "range": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RelativeRange"
+              },
+              {
+                "$ref": "#/components/schemas/AbsoluteRange"
+              }
+            ],
+            "title": "Range",
+            "discriminator": {
+              "propertyName": "mode",
+              "mapping": {
+                "absolute": "#/components/schemas/AbsoluteRange",
+                "relative": "#/components/schemas/RelativeRange"
+              }
+            }
+          },
+          "aggregation": {
+            "$ref": "#/components/schemas/Aggregation"
+          },
+          "thresholds": {
+            "items": {
+              "$ref": "#/components/schemas/Threshold"
+            },
+            "type": "array",
+            "maxItems": 6,
+            "title": "Thresholds"
+          },
+          "rolling_points": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000.0,
+                "minimum": 2.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rolling Points"
+          },
+          "show_marks": {
+            "type": "boolean",
+            "title": "Show Marks",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "series"
+        ],
+        "title": "ChartSpec",
+        "description": "Especificación v1. ``kind``: ``time`` (series en el tiempo), ``xy`` (Y frente a X de\nla misma observación) o ``live`` (en vivo, con estadísticas móviles)."
+      },
+      "ChartUpdate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "private",
+              "tenant"
+            ],
+            "title": "Visibility",
+            "default": "private"
+          },
+          "spec": {
+            "$ref": "#/components/schemas/ChartSpec"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Revision",
+            "description": "Revisión que se editó (control de concurrencia)"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "spec",
+          "revision"
+        ],
+        "title": "ChartUpdate"
+      },
       "Classification": {
         "type": "string",
         "enum": [
@@ -3702,6 +5053,62 @@
           "IDENTITY_CONFLICT"
         ],
         "title": "Classification"
+      },
+      "Condition": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "op": {
+            "$ref": "#/components/schemas/ConditionOp"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "value2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value2"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "field",
+          "op"
+        ],
+        "title": "Condition",
+        "description": "Condición sobre el valor numérico de un campo de ``data``.\n\n``is_null`` es verdadera si el campo falta, es null o no es un número;\n``is_number`` es la contraria. ``between`` incluye los dos extremos."
+      },
+      "ConditionOp": {
+        "type": "string",
+        "enum": [
+          "lt",
+          "lte",
+          "gt",
+          "gte",
+          "eq",
+          "ne",
+          "between",
+          "is_null",
+          "is_number"
+        ],
+        "title": "ConditionOp"
       },
       "CredentialRevoke": {
         "properties": {
@@ -3722,6 +5129,225 @@
         "additionalProperties": false,
         "type": "object",
         "title": "CredentialRevoke"
+      },
+      "Dashboard": {
+        "properties": {
+          "dashboard_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Dashboard Id"
+          },
+          "tenant_id": {
+            "type": "string",
+            "title": "Tenant Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "private",
+              "tenant"
+            ],
+            "title": "Visibility"
+          },
+          "layout": {
+            "items": {
+              "$ref": "#/components/schemas/DashboardItem"
+            },
+            "type": "array",
+            "title": "Layout"
+          },
+          "revision": {
+            "type": "integer",
+            "title": "Revision"
+          },
+          "created_by": {
+            "type": "integer",
+            "title": "Created By"
+          },
+          "created_by_email": {
+            "type": "string",
+            "title": "Created By Email"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "can_edit": {
+            "type": "boolean",
+            "title": "Can Edit"
+          },
+          "charts": {
+            "items": {
+              "$ref": "#/components/schemas/Chart"
+            },
+            "type": "array",
+            "title": "Charts",
+            "description": "Gráficas del tablero visibles para quien lo abre (las demás se omiten)"
+          },
+          "hidden_charts": {
+            "type": "integer",
+            "title": "Hidden Charts",
+            "description": "Gráficas del tablero que este usuario no puede ver o archivadas",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "dashboard_id",
+          "tenant_id",
+          "name",
+          "description",
+          "visibility",
+          "layout",
+          "revision",
+          "created_by",
+          "created_by_email",
+          "created_at",
+          "updated_at",
+          "can_edit"
+        ],
+        "title": "Dashboard"
+      },
+      "DashboardIn": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "private",
+              "tenant"
+            ],
+            "title": "Visibility",
+            "default": "private"
+          },
+          "layout": {
+            "items": {
+              "$ref": "#/components/schemas/DashboardItem"
+            },
+            "type": "array",
+            "maxItems": 24,
+            "title": "Layout"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "DashboardIn"
+      },
+      "DashboardItem": {
+        "properties": {
+          "chart_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Chart Id"
+          },
+          "width": {
+            "type": "string",
+            "enum": [
+              "full",
+              "half"
+            ],
+            "title": "Width",
+            "default": "full"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "chart_id"
+        ],
+        "title": "DashboardItem"
+      },
+      "DashboardUpdate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "private",
+              "tenant"
+            ],
+            "title": "Visibility",
+            "default": "private"
+          },
+          "layout": {
+            "items": {
+              "$ref": "#/components/schemas/DashboardItem"
+            },
+            "type": "array",
+            "maxItems": 24,
+            "title": "Layout"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Revision"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "revision"
+        ],
+        "title": "DashboardUpdate"
       },
       "DeliveryType": {
         "type": "string",
@@ -4145,6 +5771,84 @@
         "additionalProperties": false,
         "type": "object",
         "title": "LogoutRequest"
+      },
+      "Mark": {
+        "properties": {
+          "t_ms": {
+            "type": "integer",
+            "title": "T Ms"
+          },
+          "boot_counter": {
+            "type": "integer",
+            "title": "Boot Counter"
+          },
+          "sample_sequence": {
+            "type": "integer",
+            "title": "Sample Sequence"
+          },
+          "observation_id": {
+            "type": "integer",
+            "title": "Observation Id"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/MarkKind"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count",
+            "description": "Recepciones de ese tipo para la identidad"
+          }
+        },
+        "type": "object",
+        "required": [
+          "t_ms",
+          "boot_counter",
+          "sample_sequence",
+          "observation_id",
+          "kind",
+          "count"
+        ],
+        "title": "Mark"
+      },
+      "MarkKind": {
+        "type": "string",
+        "enum": [
+          "DUPLICATED",
+          "IDENTITY_CONFLICT",
+          "OUT_OF_ORDER"
+        ],
+        "title": "MarkKind"
+      },
+      "MarkList": {
+        "properties": {
+          "node_id": {
+            "type": "string",
+            "title": "Node Id"
+          },
+          "time_basis": {
+            "type": "string",
+            "title": "Time Basis"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Mark"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "truncated": {
+            "type": "boolean",
+            "title": "Truncated"
+          }
+        },
+        "type": "object",
+        "required": [
+          "node_id",
+          "time_basis",
+          "items",
+          "truncated"
+        ],
+        "title": "MarkList"
       },
       "Member": {
         "properties": {
@@ -5210,6 +6914,348 @@
         "title": "Problem",
         "description": "Error en formato RFC 9457 (``application/problem+json``)."
       },
+      "QueryExportFormat": {
+        "type": "string",
+        "enum": [
+          "csv",
+          "ndjson"
+        ],
+        "title": "QueryExportFormat"
+      },
+      "QueryPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/QueryRow"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          },
+          "total": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total",
+            "description": "Filas que cumplen la consulta (si se pidió)"
+          },
+          "query_sha256": {
+            "type": "string",
+            "title": "Query Sha256",
+            "description": "SHA-256 de la consulta canónica (reproducibilidad)"
+          },
+          "query": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Query",
+            "description": "Consulta canónica que se ejecutó"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "next_cursor",
+          "total",
+          "query_sha256",
+          "query",
+          "limit"
+        ],
+        "title": "QueryPage"
+      },
+      "QueryRequest": {
+        "properties": {
+          "node_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Node Ids"
+          },
+          "time_basis": {
+            "type": "string",
+            "enum": [
+              "server",
+              "device"
+            ],
+            "title": "Time Basis",
+            "default": "server"
+          },
+          "from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From"
+          },
+          "to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To"
+          },
+          "boot_counter": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Boot Counter"
+          },
+          "from_sequence": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Sequence"
+          },
+          "to_sequence": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To Sequence"
+          },
+          "classifications": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "NEW",
+                "GAP",
+                "OUT_OF_ORDER"
+              ]
+            },
+            "type": "array",
+            "title": "Classifications",
+            "description": "Clasificación de la recepción canónica (la que creó la observación)"
+          },
+          "time_quality": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "SYNCED",
+                "UNSYNCED",
+                "NO_DEVICE_TIME"
+              ]
+            },
+            "type": "array",
+            "title": "Time Quality"
+          },
+          "delivery_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "LIVE",
+                  "BACKLOG"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery Type"
+          },
+          "with_duplicates": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "With Duplicates",
+            "description": "true: solo identidades que llegaron más de una vez"
+          },
+          "with_conflicts": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "With Conflicts",
+            "description": "true: solo identidades con una recepción IDENTITY_CONFLICT"
+          },
+          "conditions": {
+            "items": {
+              "$ref": "#/components/schemas/Condition"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "title": "Conditions"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 16,
+            "title": "Fields"
+          },
+          "order": {
+            "type": "string",
+            "enum": [
+              "asc",
+              "desc"
+            ],
+            "title": "Order",
+            "default": "desc"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "node_ids"
+        ],
+        "title": "QueryRequest",
+        "description": "Consulta del explorador. Todos los filtros se combinan con AND."
+      },
+      "QueryRow": {
+        "properties": {
+          "observation_id": {
+            "type": "integer",
+            "title": "Observation Id"
+          },
+          "node_id": {
+            "type": "string",
+            "title": "Node Id"
+          },
+          "boot_counter": {
+            "type": "integer",
+            "title": "Boot Counter"
+          },
+          "sample_sequence": {
+            "type": "integer",
+            "title": "Sample Sequence"
+          },
+          "server_received_at": {
+            "type": "string",
+            "title": "Server Received At"
+          },
+          "device_utc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device Utc"
+          },
+          "time_quality": {
+            "type": "string",
+            "title": "Time Quality"
+          },
+          "delivery_type": {
+            "type": "string",
+            "title": "Delivery Type"
+          },
+          "classification": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Classification",
+            "description": "Clasificación de la recepción canónica"
+          },
+          "receptions": {
+            "type": "integer",
+            "title": "Receptions",
+            "description": "Veces que llegó la identidad (1 = sin duplicados)"
+          },
+          "conflicts": {
+            "type": "integer",
+            "title": "Conflicts",
+            "description": "Recepciones IDENTITY_CONFLICT de la identidad"
+          },
+          "first_raw_message_id": {
+            "type": "integer",
+            "title": "First Raw Message Id"
+          },
+          "observation_sha256": {
+            "type": "string",
+            "title": "Observation Sha256"
+          },
+          "values": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Values",
+            "description": "Valor JSON de cada campo pedido tal como está en data (null si falta)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "observation_id",
+          "node_id",
+          "boot_counter",
+          "sample_sequence",
+          "server_received_at",
+          "device_utc",
+          "time_quality",
+          "delivery_type",
+          "classification",
+          "receptions",
+          "conflicts",
+          "first_raw_message_id",
+          "observation_sha256",
+          "values"
+        ],
+        "title": "QueryRow"
+      },
       "RawMessage": {
         "properties": {
           "raw_message_id": {
@@ -5709,6 +7755,28 @@
         ],
         "title": "RefreshRequest"
       },
+      "RelativeRange": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "const": "relative",
+            "title": "Mode",
+            "default": "relative"
+          },
+          "last_seconds": {
+            "type": "integer",
+            "maximum": 31622400.0,
+            "minimum": 60.0,
+            "title": "Last Seconds"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "last_seconds"
+        ],
+        "title": "RelativeRange"
+      },
       "Series": {
         "properties": {
           "node_id": {
@@ -5887,6 +7955,46 @@
         ],
         "title": "SeriesGap"
       },
+      "SeriesRef": {
+        "properties": {
+          "node_id": {
+            "type": "string",
+            "title": "Node Id"
+          },
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "axis": {
+            "type": "string",
+            "enum": [
+              "y",
+              "y2"
+            ],
+            "title": "Axis",
+            "default": "y"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "node_id",
+          "field"
+        ],
+        "title": "SeriesRef"
+      },
       "Session": {
         "properties": {
           "access_token": {
@@ -6030,6 +8138,35 @@
           "name"
         ],
         "title": "TenantUpdate"
+      },
+      "Threshold": {
+        "properties": {
+          "value": {
+            "type": "number",
+            "title": "Value"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Label",
+            "default": ""
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "upper",
+              "lower"
+            ],
+            "title": "Kind",
+            "default": "upper"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "value"
+        ],
+        "title": "Threshold"
       },
       "TimeAxis": {
         "type": "string",
@@ -6195,6 +8332,135 @@
           "REJECTED"
         ],
         "title": "ValidationStatus"
+      },
+      "XYField": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "path",
+          "unit"
+        ],
+        "title": "XYField"
+      },
+      "XYSeries": {
+        "properties": {
+          "node_id": {
+            "type": "string",
+            "title": "Node Id"
+          },
+          "x": {
+            "$ref": "#/components/schemas/XYField"
+          },
+          "y": {
+            "$ref": "#/components/schemas/XYField"
+          },
+          "time_basis": {
+            "type": "string",
+            "title": "Time Basis"
+          },
+          "total_pairs": {
+            "type": "integer",
+            "title": "Total Pairs",
+            "description": "Observaciones con X e Y numéricos en el rango"
+          },
+          "incomplete": {
+            "type": "integer",
+            "title": "Incomplete",
+            "description": "Observaciones del rango sin X o sin Y numérico"
+          },
+          "reduced": {
+            "type": "boolean",
+            "title": "Reduced",
+            "description": "True si se aplicó la reducción por rejilla"
+          },
+          "reduction": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reduction",
+            "description": "'grid': una observación real por celda de la rejilla, sin interpolar"
+          },
+          "grid": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grid",
+            "description": "Celdas por eje de la rejilla, si se redujo"
+          },
+          "points": {
+            "items": {
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "type": "array",
+              "maxItems": 7,
+              "minItems": 7
+            },
+            "type": "array",
+            "title": "Points",
+            "description": "[x, y, boot_counter, sample_sequence, observation_id, t_ms, observaciones_en_la_celda]"
+          }
+        },
+        "type": "object",
+        "required": [
+          "node_id",
+          "x",
+          "y",
+          "time_basis",
+          "total_pairs",
+          "incomplete",
+          "reduced",
+          "reduction",
+          "grid",
+          "points"
+        ],
+        "title": "XYSeries"
       },
       "app__queries__schemas__AuditEvent": {
         "properties": {
