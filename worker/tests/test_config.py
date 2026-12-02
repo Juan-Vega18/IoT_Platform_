@@ -102,6 +102,48 @@ def test_localhost_sin_tls_carga(clean_env: pytest.MonkeyPatch) -> None:
     assert settings.mqtt_tls is False
 
 
+def test_postgres_remoto_sin_sslmode_falla_sin_revelar_contrasena(
+    clean_env: pytest.MonkeyPatch,
+) -> None:
+    _apply_env(
+        clean_env,
+        DATABASE_URL=f"postgresql://iot:{DATABASE_PASSWORD}@db.example.org:5432/iot_test",
+    )
+
+    with pytest.raises(ValidationError) as error:
+        Settings(_env_file=None)
+
+    assert "DATABASE_URL" in str(error.value)
+    assert DATABASE_PASSWORD not in str(error.value)
+
+
+def test_postgres_remoto_con_sslmode_verifica_full_carga(
+    clean_env: pytest.MonkeyPatch,
+) -> None:
+    _apply_env(
+        clean_env,
+        DATABASE_URL=(
+            f"postgresql://iot:{DATABASE_PASSWORD}@db.example.org:5432/iot_test"
+            "?sslmode=verify-full"
+        ),
+    )
+
+    settings = Settings(_env_file=None)
+
+    assert settings.database_url.get_secret_value().endswith("?sslmode=verify-full")
+
+
+def test_postgres_local_sin_sslmode_carga(clean_env: pytest.MonkeyPatch) -> None:
+    _apply_env(
+        clean_env,
+        DATABASE_URL=f"postgresql://iot:{DATABASE_PASSWORD}@127.0.0.1:5432/iot_test",
+    )
+
+    settings = Settings(_env_file=None)
+
+    assert "@127.0.0.1:" in settings.database_url.get_secret_value()
+
+
 def test_secretos_no_aparecen_en_representaciones(clean_env: pytest.MonkeyPatch) -> None:
     _apply_env(clean_env)
     settings = Settings(_env_file=None)
@@ -193,7 +235,7 @@ def test_python_m_worker_con_configuracion_valida_sale_con_codigo_0(
     _apply_env(clean_env)
 
     result = subprocess.run(
-        [sys.executable, "-m", "worker"],
+        [sys.executable, "-m", "worker", "--check-config"],
         cwd=tmp_path,
         env=dict(os.environ),
         capture_output=True,

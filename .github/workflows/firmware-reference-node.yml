@@ -1,0 +1,49 @@
+name: firmware nodo de referencia
+
+on:
+  pull_request:
+    paths:
+      - "firmware/reference-node/**"
+      - "docs/contracts/v1/**"
+      - ".github/workflows/firmware-reference-node.yml"
+  push:
+    branches: [main]
+    paths:
+      - "firmware/reference-node/**"
+      - "docs/contracts/v1/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  contrato:
+    name: núcleo en el host + contrato v1
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "jsonschema==4.23.0"
+      - run: firmware/reference-node/tools/host_test.sh
+
+  compilar:
+    name: compilar ${{ matrix.env }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        env: [ci-esp32, ci-esp8266]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ matrix.env }}-${{ hashFiles('firmware/reference-node/platformio.ini') }}
+      - run: pip install "platformio==6.1.18"
+      # IOT_CI_BUILD compila con secrets.example.h: el binario NO es flasheable.
+      - run: pio run -d firmware/reference-node -e ${{ matrix.env }}
