@@ -20,6 +20,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Rota el refresh token. Reutilizar uno ya usado revoca toda la familia (401). */
+        post: operations["refresh"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/logout": {
         parameters: {
             query?: never;
@@ -192,6 +209,25 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/observations/{observation_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                observation_id: number;
+            };
+            cookie?: never;
+        };
+        /** @description Observación canónica con todas las recepciones de su identidad (canónica, duplicados y conflictos). */
+        get: operations["getObservation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/nodes/{node_id}/integrity": {
         parameters: {
             query?: never;
@@ -316,6 +352,7 @@ export interface components {
         User: {
             user_id: number;
             email: string;
+            is_platform_admin?: boolean;
             memberships: components["schemas"]["Membership"][];
         };
         Session: {
@@ -324,6 +361,10 @@ export interface components {
             token_type: "bearer";
             /** Format: date-time */
             expires_at: string;
+            expires_in?: number;
+            refresh_token?: string;
+            /** Format: date-time */
+            refresh_expires_at?: string;
             user: components["schemas"]["User"];
         };
         DeviceType: {
@@ -333,7 +374,7 @@ export interface components {
             /** @description hex de 64 caracteres */
             schema_sha256: string;
             /** @description JSON Schema de `data` */
-            data_schema: Record<string, never>;
+            data_schema: Record<string, unknown>;
             /** Format: date-time */
             created_at: string;
             node_count?: number;
@@ -342,7 +383,7 @@ export interface components {
             device_type_id: string;
             version: number;
             description?: string;
-            data_schema: Record<string, never>;
+            data_schema: Record<string, unknown>;
         };
         /**
          * @description `receiving`: última llegada dentro de 3 periodos. `late`: entre 3 y 30 periodos.
@@ -406,6 +447,9 @@ export interface components {
                 username: string;
                 password: string;
                 topic: string;
+                host?: string;
+                port?: number;
+                tls?: boolean;
             };
         };
         Field: {
@@ -439,6 +483,14 @@ export interface components {
                 number,
                 number
             ][];
+            /** @description Huecos actuales que caen en el rango, con los instantes de sus observaciones vecinas (en el reloj pedido), para sombrearlos. Nunca se rellenan. */
+            gaps?: {
+                boot_counter: number;
+                first_missing: number;
+                last_missing: number;
+                from_t_ms: number;
+                to_t_ms: number;
+            }[];
             /** @description Cambios de arranque dentro del rango, para marcarlos en la gráfica. */
             boots?: {
                 boot_counter: number;
@@ -468,10 +520,13 @@ export interface components {
             /** Format: date-time */
             persisted_at: string;
             observation_sha256: string;
-            data: Record<string, never>;
+            data: Record<string, unknown>;
             /** @description veces que llegó esta identidad (1 = sin duplicados) */
             receptions: number;
             classification?: components["schemas"]["Classification"];
+        };
+        ObservationDetail: components["schemas"]["Observation"] & {
+            reception_list: components["schemas"]["RawMessage"][];
         };
         ObservationPage: {
             items: components["schemas"]["Observation"][];
@@ -542,7 +597,7 @@ export interface components {
             node_id?: string | null;
             raw_message_id?: number | null;
             observation_id?: number | null;
-            details: Record<string, never>;
+            details: Record<string, unknown>;
         };
         AuditEventPage: {
             items: components["schemas"]["AuditEvent"][];
@@ -569,7 +624,7 @@ export interface components {
             /** @enum {string} */
             validation_status: "ACCEPTED" | "REJECTED";
             rejection_code?: components["schemas"]["RejectionCode"] | null;
-            rejection_detail?: Record<string, never> | null;
+            rejection_detail?: Record<string, unknown> | null;
             node_id?: string | null;
             boot_counter?: number | null;
             sample_sequence?: number | null;
@@ -642,6 +697,33 @@ export interface operations {
             429: components["responses"]["Problem"];
         };
     };
+    refresh: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    refresh_token: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Tokens nuevos */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Session"];
+                };
+            };
+            401: components["responses"]["Problem"];
+        };
+    };
     logout: {
         parameters: {
             query?: never;
@@ -649,7 +731,14 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** @description sin él se cierran todas las sesiones del usuario */
+                    refresh_token?: string;
+                };
+            };
+        };
         responses: {
             /** @description Sesión cerrada */
             204: {
@@ -909,6 +998,29 @@ export interface operations {
                     "application/json": components["schemas"]["ObservationPage"];
                 };
             };
+        };
+    };
+    getObservation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                observation_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Observación */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObservationDetail"];
+                };
+            };
+            404: components["responses"]["Problem"];
         };
     };
     getIntegrity: {

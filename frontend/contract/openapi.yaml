@@ -51,10 +51,39 @@ paths:
               schema: { $ref: '#/components/schemas/Session' }
         '401': { $ref: '#/components/responses/Problem' }
         '429': { $ref: '#/components/responses/Problem' }
+  /auth/refresh:
+    post:
+      tags: [auth]
+      operationId: refresh
+      security: []
+      description: Rota el refresh token. Reutilizar uno ya usado revoca toda la familia (401).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refresh_token]
+              properties:
+                refresh_token: { type: string }
+      responses:
+        '200':
+          description: Tokens nuevos
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Session' }
+        '401': { $ref: '#/components/responses/Problem' }
   /auth/logout:
     post:
       tags: [auth]
       operationId: logout
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                refresh_token: { type: string, description: sin él se cierran todas las sesiones del usuario }
       responses:
         '204': { description: Sesión cerrada }
   /auth/me:
@@ -240,6 +269,23 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ObservationPage' }
 
+  /observations/{observation_id}:
+    parameters:
+      - name: observation_id
+        in: path
+        required: true
+        schema: { type: integer, format: int64 }
+    get:
+      tags: [data]
+      operationId: getObservation
+      description: Observación canónica con todas las recepciones de su identidad (canónica, duplicados y conflictos).
+      responses:
+        '200':
+          description: Observación
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ObservationDetail' }
+        '404': { $ref: '#/components/responses/Problem' }
   /nodes/{node_id}/integrity:
     parameters:
       - $ref: '#/components/parameters/NodeId'
@@ -448,6 +494,7 @@ components:
       properties:
         user_id: { type: integer }
         email: { type: string }
+        is_platform_admin: { type: boolean }
         memberships:
           type: array
           items: { $ref: '#/components/schemas/Membership' }
@@ -458,6 +505,9 @@ components:
         access_token: { type: string }
         token_type: { type: string, enum: [bearer] }
         expires_at: { type: string, format: date-time }
+        expires_in: { type: integer }
+        refresh_token: { type: string }
+        refresh_expires_at: { type: string, format: date-time }
         user: { $ref: '#/components/schemas/User' }
 
     DeviceType:
@@ -548,6 +598,9 @@ components:
             username: { type: string }
             password: { type: string }
             topic: { type: string }
+            host: { type: string }
+            port: { type: integer }
+            tls: { type: boolean }
 
     Field:
       type: object
@@ -591,6 +644,18 @@ components:
               - { type: integer }
             minItems: 5
             maxItems: 5
+        gaps:
+          type: array
+          description: Huecos actuales que caen en el rango, con los instantes de sus observaciones vecinas (en el reloj pedido), para sombrearlos. Nunca se rellenan.
+          items:
+            type: object
+            required: [boot_counter, first_missing, last_missing, from_t_ms, to_t_ms]
+            properties:
+              boot_counter: { type: integer }
+              first_missing: { type: integer }
+              last_missing: { type: integer }
+              from_t_ms: { type: integer }
+              to_t_ms: { type: integer }
         boots:
           type: array
           description: Cambios de arranque dentro del rango, para marcarlos en la gráfica.
@@ -625,6 +690,15 @@ components:
         data: { type: object }
         receptions: { type: integer, description: veces que llegó esta identidad (1 = sin duplicados) }
         classification: { $ref: '#/components/schemas/Classification' }
+    ObservationDetail:
+      allOf:
+        - $ref: '#/components/schemas/Observation'
+        - type: object
+          required: [reception_list]
+          properties:
+            reception_list:
+              type: array
+              items: { $ref: '#/components/schemas/RawMessage' }
     ObservationPage:
       type: object
       required: [items]

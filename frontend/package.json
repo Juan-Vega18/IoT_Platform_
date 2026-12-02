@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run",
-    "contract:types": "openapi-typescript contract/openapi.yaml -o src/api/schema.d.ts",
+    "contract:types": "openapi-typescript contract/openapi.yaml --empty-objects-unknown -o src/api/schema.d.ts",
     "contract:lint": "node scripts/check-contract.mjs",
     "shots": "node scripts/screenshots.mjs"
   },
@@ -29,6 +29,8 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
     "jsdom": "^31.0.1",
     "msw": "^3.0.8",
     "openapi-typescript": "^7.13.0",
@@ -37,5 +39,10 @@
     "vite": "^8.4.1",
     "vitest": "^5.1.2",
     "yaml": "^2.9.1"
+  },
+  "msw": {
+    "workerDirectory": [
+      "public"
+    ]
   }
 }
