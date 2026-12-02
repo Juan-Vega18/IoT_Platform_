@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from typing import Literal, Self
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -112,7 +112,28 @@ class Settings(BaseSettings):
                 "mqtt_username y mqtt_password deben configurarse juntos "
                 "o dejarse ambos vacíos."
             )
+        self._enforce_database_tls()
         return self
+
+    def _enforce_database_tls(self) -> None:
+        """Exige TLS para PostgreSQL remoto sin exponer credenciales en el error."""
+        raw_url = self.database_url.get_secret_value()
+        try:
+            parts = urlsplit(raw_url)
+            host = (parts.hostname or "").strip("[]").lower()
+            sslmodes = parse_qs(parts.query).get("sslmode", [])
+        except ValueError:
+            host = ""
+            sslmodes = []
+
+        if host and host not in _LOCAL_HOSTS and not any(
+            mode.lower() in {"require", "verify-ca", "verify-full"}
+            for mode in sslmodes
+        ):
+            raise ValueError(
+                "DATABASE_URL debe incluir sslmode=require, sslmode=verify-ca o "
+                "sslmode=verify-full cuando el host de PostgreSQL no es local."
+            )
 
     @property
     def telemetry_subscription(self) -> str:
