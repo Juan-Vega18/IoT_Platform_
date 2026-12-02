@@ -34,4 +34,4 @@ Devuelve: resumen de ≤10 líneas (qué cambió, resultado de tests).
 ## Fuentes consultadas
 
 - La búsqueda de una skill pública llamada `lean-orchestrator` (2026-12-02) solo encontró skills para el demostrador de teoremas Lean 4 (p. ej. `scottnarmstrong/LeanAutoformalizationSkills`), que no sirven para ahorrar tokens.
-- Las reglas 8 y 9 se inspiran en las ideas de `context-lean-orchestrator` (`valyastriz/BCDefectsAndEnhancements`). Ese repo no declara licencia, así que no se copia su texto; las reglas están redactadas aquí.
+- Las reglas 8 y 9 se inspiran en las ideas de `context-lean-orchestrator` (`valyastriz/BCDefectsAndEnhancements`). No se pudo verificar su licencia, así que no se copia su texto; las reglas están redactadas aquí.
