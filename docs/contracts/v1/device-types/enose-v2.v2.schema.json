@@ -1,0 +1,602 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://iot-platform.local/contracts/v1/device-types/enose-v2.v2.schema.json",
+  "title": "enose-v2 v2: nodo E-NOSE Fase II (afinado con los payloads reales)",
+  "description": "Sucede a enose-v2 v1 sin modificarla (ADR-003 §7). Se afinó con las 18 628 recepciones reales de la copia de seguridad del 2026-10-01 (importadores/enose). data = las secciones de hardware del payload E-NOSE sin cambios (mq, adc, environment, device_health, connectivity) + 'lecturas', una proyección plana de copias de esos mismos valores para que la API las ofrezca como campos graficables (la API no enumera arrays). 'lecturas' no añade información; un firmware nuevo puede enviarla o no.",
+  "type": "object",
+  "required": [
+    "mq",
+    "adc",
+    "environment",
+    "device_health",
+    "connectivity"
+  ],
+  "properties": {
+    "mq": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "type",
+          "channel",
+          "vout_v",
+          "vref_v",
+          "rs_ohms",
+          "rl_ohms"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "type": "string"
+          },
+          "channel": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "vout_v": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "vref_v": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "rs_ohms": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "rl_ohms": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "adc": {
+      "type": "object",
+      "required": [
+        "device",
+        "channels"
+      ],
+      "properties": {
+        "device": {
+          "type": "string"
+        },
+        "channels": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "channel",
+              "valid",
+              "raw",
+              "voltage_v"
+            ],
+            "properties": {
+              "channel": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "valid": {
+                "type": "boolean"
+              },
+              "raw": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "voltage_v": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "lsb_v": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "gain": {
+                "type": "string"
+              },
+              "sensor_name": {
+                "type": "string"
+              },
+              "sensor_type": {
+                "type": "string"
+              },
+              "channel_name": {
+                "type": "string"
+              },
+              "data_rate_sps": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "conversion_mode": {
+                "type": "string"
+              },
+              "full_scale_range_v": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "i2c_address": {
+          "type": "string"
+        },
+        "resolution_bits": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "environment": {
+      "type": "object",
+      "properties": {
+        "bme280": {
+          "type": "object",
+          "required": [
+            "valid"
+          ],
+          "properties": {
+            "valid": {
+              "type": "boolean"
+            },
+            "temperature_c": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "pressure_pa": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "humidity_percent": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "raw": {
+              "type": "object"
+            },
+            "calibration": {
+              "type": "object"
+            }
+          }
+        },
+        "bmp280": {
+          "type": "object",
+          "required": [
+            "valid"
+          ],
+          "properties": {
+            "valid": {
+              "type": "boolean"
+            },
+            "temperature_c": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "pressure_pa": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "humidity_percent": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "raw": {
+              "type": "object"
+            },
+            "calibration": {
+              "type": "object"
+            }
+          }
+        },
+        "ds18b20": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "rom",
+              "valid",
+              "temperature_c"
+            ],
+            "properties": {
+              "rom": {
+                "type": "string"
+              },
+              "gpio": {
+                "type": "integer"
+              },
+              "valid": {
+                "type": "boolean"
+              },
+              "linked_mq": {
+                "type": "string"
+              },
+              "temperature_c": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "device_health": {
+      "type": "object",
+      "properties": {
+        "heap_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "x-unit": "B"
+        },
+        "minimum_heap_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "x-unit": "B"
+        },
+        "cpu_frequency_mhz": {
+          "type": "integer",
+          "minimum": 0,
+          "x-unit": "MHz"
+        },
+        "flash_usage_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "x-unit": "B"
+        },
+        "storage_pending_batches": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "storage_pending_samples": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "storage_flash_free_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "x-unit": "B"
+        },
+        "storage_flash_used_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "x-unit": "B"
+        },
+        "wifi_connected": {
+          "type": "boolean"
+        },
+        "mqtt_connected": {
+          "type": "boolean"
+        },
+        "sdk_version": {
+          "type": "string"
+        },
+        "storage_state": {
+          "type": "string"
+        }
+      }
+    },
+    "connectivity": {
+      "type": "object",
+      "properties": {
+        "wifi": {
+          "type": "object",
+          "description": "ssid, bssid, mac e ip son datos de red; el importador los sustituye por seudónimos estables.",
+          "properties": {
+            "rssi_dbm": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "x-unit": "dBm"
+            },
+            "channel": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "reconnect_counter": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "ssid": {
+              "type": "string"
+            },
+            "bssid": {
+              "type": "string"
+            },
+            "mac": {
+              "type": "string"
+            },
+            "ip": {
+              "type": "string"
+            }
+          }
+        },
+        "mqtt": {
+          "type": "object",
+          "properties": {
+            "last_ack_id": {
+              "type": "integer"
+            },
+            "reconnect_counter": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "lecturas": {
+      "type": "object",
+      "description": "Copias planas de valores de mq, environment, adc, connectivity y device_health. Nunca valores calculados.",
+      "additionalProperties": {
+        "type": [
+          "number",
+          "integer",
+          "null"
+        ]
+      },
+      "properties": {
+        "bme280_humidity_pct": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-unit": "%",
+          "description": "BME280: humedad relativa (copia de humidity_percent; null si valid=false)"
+        },
+        "bme280_pressure_pa": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-unit": "Pa",
+          "description": "BME280: presión (null si valid=false)"
+        },
+        "bme280_temperature_c": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-unit": "°C",
+          "description": "BME280: temperatura (null si valid=false)"
+        },
+        "bmp280_pressure_pa": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-unit": "Pa",
+          "description": "BMP280: presión (null si valid=false)"
+        },
+        "bmp280_temperature_c": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-unit": "°C",
+          "description": "BMP280: temperatura (null si valid=false)"
+        },
+        "heap_bytes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "x-unit": "B",
+          "description": "Memoria heap libre (copia de device_health.heap_bytes)"
+        },
+        "mq135_rs_ohms": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-unit": "Ω",
+          "description": "MQ135: resistencia del sensor Rs (copia de mq[].rs_ohms)"
+        },
+        "mq135_temperature_c": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-unit": "°C",
+          "description": "DS18B20 junto a MQ135 (copia de environment.ds18b20[].temperature_c; null si valid=false)"
+        },
+        "mq135_vout_v": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-unit": "V",
+          "description": "MQ135: tensión de salida (copia de mq[].vout_v)"
+        },
+        "mq135_vref_v": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-unit": "V",
+          "description": "MQ135: tensión de referencia (copia de mq[].vref_v)"
+        },
+        "mq31_rs_ohms": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-unit": "Ω",
+          "description": "MQ31: resistencia del sensor Rs (copia de mq[].rs_ohms)"
+        },
+        "mq31_temperature_c": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-unit": "°C",
+          "description": "DS18B20 junto a MQ31 (copia de environment.ds18b20[].temperature_c; null si valid=false)"
+        },
+        "mq31_vout_v": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-unit": "V",
+          "description": "MQ31: tensión de salida (copia de mq[].vout_v)"
+        },
+        "mq31_vref_v": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-unit": "V",
+          "description": "MQ31: tensión de referencia (copia de mq[].vref_v)"
+        },
+        "mq32_rs_ohms": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-unit": "Ω",
+          "description": "MQ32: resistencia del sensor Rs (copia de mq[].rs_ohms)"
+        },
+        "mq32_temperature_c": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-unit": "°C",
+          "description": "DS18B20 junto a MQ32 (copia de environment.ds18b20[].temperature_c; null si valid=false)"
+        },
+        "mq32_vout_v": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-unit": "V",
+          "description": "MQ32: tensión de salida (copia de mq[].vout_v)"
+        },
+        "mq32_vref_v": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-unit": "V",
+          "description": "MQ32: tensión de referencia (copia de mq[].vref_v)"
+        },
+        "mq3_rs_ohms": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-unit": "Ω",
+          "description": "MQ3: resistencia del sensor Rs (copia de mq[].rs_ohms)"
+        },
+        "mq3_temperature_c": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-unit": "°C",
+          "description": "DS18B20 junto a MQ3 (copia de environment.ds18b20[].temperature_c; null si valid=false)"
+        },
+        "mq3_vout_v": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-unit": "V",
+          "description": "MQ3: tensión de salida (copia de mq[].vout_v)"
+        },
+        "mq3_vref_v": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-unit": "V",
+          "description": "MQ3: tensión de referencia (copia de mq[].vref_v)"
+        },
+        "mq9_rs_ohms": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-unit": "Ω",
+          "description": "MQ9: resistencia del sensor Rs (copia de mq[].rs_ohms)"
+        },
+        "mq9_temperature_c": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-unit": "°C",
+          "description": "DS18B20 junto a MQ9 (copia de environment.ds18b20[].temperature_c; null si valid=false)"
+        },
+        "mq9_vout_v": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-unit": "V",
+          "description": "MQ9: tensión de salida (copia de mq[].vout_v)"
+        },
+        "mq9_vref_v": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-unit": "V",
+          "description": "MQ9: tensión de referencia (copia de mq[].vref_v)"
+        },
+        "vin_reference_v": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-unit": "V",
+          "description": "ADS1115 A0: tensión de alimentación de referencia (null si valid=false)"
+        },
+        "wifi_rssi_dbm": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "x-unit": "dBm",
+          "description": "Wi-Fi: RSSI (copia de connectivity.wifi.rssi_dbm)"
+        }
+      }
+    }
+  }
+}
