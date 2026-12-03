@@ -51,6 +51,7 @@ class Params:
     replicas: int = 1
     seed: int = 1
     drain_timeout: float = 600.0
+    subscription_mode: str = "exclusive"  # ADR-009; "shared" reproduce el worker anterior
 
 
 @dataclass
@@ -72,7 +73,8 @@ class Context:
 
     def new_worker(self, client_id: str) -> WorkerProcess:
         worker = WorkerProcess(self.stack, self.tenant, client_id,
-                               self.run_dir / f"{client_id}.log")
+                               self.run_dir / f"{client_id}.log",
+                               self.params.subscription_mode)
         self.workers.append(worker)
         return worker
 

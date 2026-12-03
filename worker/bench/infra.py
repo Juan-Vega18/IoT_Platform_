@@ -112,7 +112,8 @@ class BenchStack:
 class WorkerProcess:
     """El worker real (``python -m worker``) como subproceso."""
 
-    def __init__(self, stack: BenchStack, tenant: str, client_id: str, log_path: Path) -> None:
+    def __init__(self, stack: BenchStack, tenant: str, client_id: str, log_path: Path,
+                 subscription_mode: str = "exclusive") -> None:
         self.stack = stack
         self.client_id = client_id
         self.log_path = log_path
@@ -126,6 +127,9 @@ class WorkerProcess:
             "MQTT_SHARED_GROUP": "ingesta",
             "MQTT_TENANT_FILTER": tenant,
             "MQTT_SESSION_EXPIRY_SECONDS": "604800",
+            # ADR-009: en modo exclusivo las réplicas comparten la sesión MQTT.
+            "MQTT_SUBSCRIPTION_MODE": subscription_mode,
+            "MQTT_SESSION_CLIENT_ID": "bench-ingesta",
         }
         for var in ("MQTT_USERNAME", "MQTT_PASSWORD", "MQTT_CA_FILE"):
             self.env.pop(var, None)
@@ -137,7 +141,8 @@ class WorkerProcess:
         with psycopg.connect(self.stack.database_url, connect_timeout=3) as conn:
             row = conn.execute(
                 """SELECT count(*) FROM audit_events
-                   WHERE event_type = 'WORKER_CONNECTED' AND actor_id = %s""",
+                   WHERE event_type IN ('WORKER_CONNECTED', 'WORKER_STANDBY')
+                     AND actor_id = %s""",
                 (self.client_id,),
             ).fetchone()
         return int(row[0]) if row else 0
@@ -153,7 +158,8 @@ class WorkerProcess:
         self.starts += 1
         if not wait_ready:
             return
-        # Listo = SUBACK con QoS 1 de ambas suscripciones (evento WORKER_CONNECTED).
+        # Listo = SUBACK con QoS 1 de ambas suscripciones (evento WORKER_CONNECTED)
+        # o, en modo exclusivo, réplica en reserva (WORKER_STANDBY).
         deadline = time.monotonic() + timeout
         while self._connected_events() <= before:
             if self.proc.poll() is not None:

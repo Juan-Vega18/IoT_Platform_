@@ -172,12 +172,53 @@ def test_usuario_sin_contrasena_falla(clean_env: pytest.MonkeyPatch) -> None:
 
 
 def test_suscripciones_compartidas(clean_env: pytest.MonkeyPatch) -> None:
-    _apply_env(clean_env)
+    _apply_env(clean_env, MQTT_SUBSCRIPTION_MODE="shared")
 
     settings = Settings(_env_file=None)
 
     assert settings.telemetry_subscription == "$share/ingesta/iot/v1/+/+/telemetry"
     assert settings.status_subscription == "$share/ingesta/iot/v1/+/+/status"
+    assert settings.mqtt_connect_client_id == settings.mqtt_client_id
+
+
+def test_modo_exclusivo_por_defecto_sin_share(clean_env: pytest.MonkeyPatch) -> None:
+    """ADR-009: suscripción normal, que el broker restaura con la sesión."""
+    _apply_env(clean_env)
+
+    settings = Settings(_env_file=None)
+
+    assert settings.mqtt_subscription_mode == "exclusive"
+    assert settings.telemetry_subscription == "iot/v1/+/+/telemetry"
+    assert settings.status_subscription == "iot/v1/+/+/status"
+    assert settings.mqtt_connect_client_id == "ingesta-all"
+    assert settings.safe_summary()["mqtt_connect_client_id"] == "ingesta-all"
+
+
+def test_sesion_exclusiva_explicita_y_derivada(clean_env: pytest.MonkeyPatch) -> None:
+    _apply_env(clean_env, MQTT_SESSION_CLIENT_ID="ingesta-prod")
+    assert Settings(_env_file=None).mqtt_connect_client_id == "ingesta-prod"
+
+    long_group = "g" * 60
+    clean_env.delenv("MQTT_SESSION_CLIENT_ID")
+    _apply_env(clean_env, MQTT_SHARED_GROUP=long_group,
+               MQTT_TENANT_FILTER="tenant-a")
+    derived = Settings(_env_file=None).mqtt_connect_client_id
+    assert derived.startswith("ingesta-") and len(derived) <= 64
+    assert derived == Settings(_env_file=None).mqtt_connect_client_id
+
+    _apply_env(clean_env, MQTT_TENANT_FILTER="tenant-b")
+    assert Settings(_env_file=None).mqtt_connect_client_id != derived
+
+
+def test_sesion_exclusiva_vacia_se_deriva(clean_env: pytest.MonkeyPatch) -> None:
+    _apply_env(clean_env, MQTT_SESSION_CLIENT_ID="")
+    assert Settings(_env_file=None).mqtt_connect_client_id == "ingesta-all"
+
+
+def test_sesion_exclusiva_invalida(clean_env: pytest.MonkeyPatch) -> None:
+    _apply_env(clean_env, MQTT_SESSION_CLIENT_ID="con espacio")
+    with pytest.raises(ValidationError, match="mqtt_session_client_id"):
+        Settings(_env_file=None)
 
 
 def test_protocolo_311_desde_texto(clean_env: pytest.MonkeyPatch) -> None:

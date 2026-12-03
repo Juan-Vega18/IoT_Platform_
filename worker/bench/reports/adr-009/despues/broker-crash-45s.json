@@ -1,0 +1,144 @@
+{
+  "scenario": "broker-crash",
+  "paper_equivalent": null,
+  "params": {
+    "nodes": 5,
+    "rate_hz": 1.0,
+    "outage_seconds": 45.0,
+    "warmup_seconds": 20.0,
+    "tail_seconds": 20.0,
+    "duration_seconds": 60.0,
+    "duplicate_rate": 0.02,
+    "replicas": 1,
+    "seed": 1,
+    "drain_timeout": 900.0,
+    "subscription_mode": "exclusive"
+  },
+  "started_at": "2026-12-03T00:41:22.864570+00:00",
+  "duration_s": 94.8,
+  "nodes_drained": true,
+  "node_reboots": 0,
+  "duplicates_injected": 7,
+  "worker_starts": 1,
+  "offered_msg_s": 5.0,
+  "timeline": [
+    {
+      "at": 1796258488.9822764,
+      "event": "scenario_start",
+      "scenario": "broker-crash"
+    },
+    {
+      "at": 1796258508.9827518,
+      "event": "broker_sigkill"
+    },
+    {
+      "at": 1796258554.261013,
+      "event": "broker_start"
+    },
+    {
+      "at": 1796258574.5939648,
+      "event": "sampling_stopped"
+    },
+    {
+      "at": 1796258574.5941663,
+      "event": "nodes_drained",
+      "ok": true
+    },
+    {
+      "at": 1796258577.6923296,
+      "event": "db_settled",
+      "stored": 430
+    }
+  ],
+  "git_commit": "6c23c9d32640f71fabcc8be3a763510c6b3041ea",
+  "tenant": "bench-b81576cc",
+  "nodes": 5,
+  "expected_identities": 430,
+  "stored_observations": 430,
+  "missing_count": 0,
+  "missing": [],
+  "missing_detail": {
+    "acked_by_broker": 0,
+    "first_publish_at": null,
+    "last_publish_at": null,
+    "by_last_delivery": {}
+  },
+  "unexpected_count": 0,
+  "raw_classifications": {
+    "NEW": 430,
+    "DUPLICATED": 7
+  },
+  "oracle_classifications": {
+    "NEW": 430,
+    "DUPLICATED": 7
+  },
+  "classification_mismatches": [],
+  "classification_mismatch_count": 0,
+  "duplicates_raw": 7,
+  "identity_conflicts": 0,
+  "rejected": 0,
+  "gaps_now": 0,
+  "audit_events": {
+    "DUPLICATE_RECEIVED": 7,
+    "WORKER_CONNECTED": 2,
+    "WORKER_DISCONNECTED": 1,
+    "WORKER_LEADER": 1
+  },
+  "delivery_types": {
+    "BACKLOG": 237,
+    "LIVE": 193
+  },
+  "time_quality": {
+    "SYNCED": 172,
+    "UNSYNCED": 172,
+    "NO_DEVICE_TIME": 86
+  },
+  "persisted_during_db_outage": null,
+  "latency_ms": {
+    "live_publish_to_persisted": {
+      "n": 193,
+      "p50": 13.92,
+      "p95": 12602.86,
+      "p99": 14474.36,
+      "max": 14477.72,
+      "mean": 2816.53
+    },
+    "live_publish_to_server_received": {
+      "n": 193,
+      "p50": 6.01,
+      "p95": 12528.85,
+      "p99": 14391.82,
+      "max": 14395.3,
+      "mean": 2783.79
+    },
+    "received_to_persisted": {
+      "n": 430,
+      "p50": 79.66,
+      "p95": 128.16,
+      "p99": 129.63,
+      "max": 169.31,
+      "mean": 69.31
+    },
+    "backlog_taken_to_persisted": {
+      "n": 237,
+      "p50": 37362.31,
+      "p95": 58468.36,
+      "p99": 60369.71,
+      "max": 60495.68,
+      "mean": 36946.41
+    }
+  },
+  "throughput_msg_s": 5.06,
+  "drain_throughput_msg_s": null,
+  "checks": {
+    "zero_missing": true,
+    "zero_unexpected": true,
+    "classification_matches_oracle": true,
+    "no_unexpected_identity_conflicts": true,
+    "no_rejected": true,
+    "no_gaps_now": true,
+    "worker_survived_broker_outage": true,
+    "nodes_drained": true
+  },
+  "verdict": "PASS"
+}

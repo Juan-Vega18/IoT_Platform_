@@ -1,0 +1,23 @@
+A-b1 1 false 0 1 exclusive
+B-b50 50 false 0 1 exclusive
+C-b50-defer 50 true 0 1 exclusive
+D-b50-defer-ov25 50 true 25 1 exclusive
+E-b100-defer 100 true 0 1 exclusive
+F-b25-defer 25 true 0 1 exclusive
+G-b100-defer-ov50 100 true 50 1 exclusive
+H-b100-ov50-comb 100 true 50 1 exclusive true
+I-b50-ov25-comb 50 true 25 1 exclusive true
+J-b100-comb 100 true 0 1 exclusive true
+G2-b100-ov50 100 true 50 1 exclusive false
+K-b100-ov25-comb 100 true 25 1 exclusive true
+L-b100-comb-cls 100 true 0 1 exclusive true true false
+M-b100-comb-cls-reuse 100 true 0 1 exclusive true true true
+N-b100-comb-cls-reuse-ov50 100 true 50 1 exclusive true true true
+O-b50-comb-cls-reuse-ov25 50 true 25 1 exclusive true true true
+P-b100-reuse 100 true 0 1 exclusive false false true
+Q-b100-pipe 100 true 0 1 exclusive true true true true
+R-b100-pipe-ov50 100 true 50 1 exclusive true true true true
+S-b50-pipe 50 true 0 1 exclusive true true true true
+T-b100-pipe-lock 100 true 0 1 exclusive true true true true
+U-b100-pipe-ov50-lock 100 true 50 1 exclusive true true true true
+V-b100-defer-lock 100 true 0 1 exclusive false false true false

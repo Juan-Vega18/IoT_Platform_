@@ -1,0 +1,131 @@
+{
+  "scenario": "saturation",
+  "paper_equivalent": null,
+  "params": {
+    "nodes": 50,
+    "rate_hz": 20.0,
+    "outage_seconds": 30.0,
+    "warmup_seconds": 10.0,
+    "tail_seconds": 10.0,
+    "duration_seconds": 60.0,
+    "duplicate_rate": 0.0,
+    "replicas": 1,
+    "seed": 1,
+    "drain_timeout": 900.0,
+    "subscription_mode": "exclusive"
+  },
+  "started_at": "2026-12-03T00:45:21.664579+00:00",
+  "duration_s": 128.2,
+  "nodes_drained": true,
+  "node_reboots": 0,
+  "duplicates_injected": 0,
+  "worker_starts": 1,
+  "offered_msg_s": 1000.0,
+  "timeline": [
+    {
+      "at": 1796258724.969528,
+      "event": "scenario_start",
+      "scenario": "saturation"
+    },
+    {
+      "at": 1796258784.9698727,
+      "event": "sampling_stopped"
+    },
+    {
+      "at": 1796258785.1705832,
+      "event": "nodes_drained",
+      "ok": true
+    },
+    {
+      "at": 1796258849.1634111,
+      "event": "db_settled",
+      "stored": 60145
+    }
+  ],
+  "git_commit": "6c23c9d32640f71fabcc8be3a763510c6b3041ea",
+  "tenant": "bench-77d431fd",
+  "nodes": 50,
+  "expected_identities": 60145,
+  "stored_observations": 60145,
+  "missing_count": 0,
+  "missing": [],
+  "missing_detail": {
+    "acked_by_broker": 0,
+    "first_publish_at": null,
+    "last_publish_at": null,
+    "by_last_delivery": {}
+  },
+  "unexpected_count": 0,
+  "raw_classifications": {
+    "NEW": 60145
+  },
+  "oracle_classifications": {
+    "NEW": 60145
+  },
+  "classification_mismatches": [],
+  "classification_mismatch_count": 0,
+  "duplicates_raw": 0,
+  "identity_conflicts": 0,
+  "rejected": 0,
+  "gaps_now": 0,
+  "audit_events": {
+    "WORKER_CONNECTED": 1,
+    "WORKER_LEADER": 1
+  },
+  "delivery_types": {
+    "BACKLOG": 50,
+    "LIVE": 60095
+  },
+  "time_quality": {
+    "SYNCED": 20445,
+    "UNSYNCED": 20450,
+    "NO_DEVICE_TIME": 19250
+  },
+  "persisted_during_db_outage": null,
+  "latency_ms": {
+    "live_publish_to_persisted": {
+      "n": 60095,
+      "p50": 23620.53,
+      "p95": 57175.66,
+      "p99": 59691.42,
+      "max": 60371.65,
+      "mean": 26666.67
+    },
+    "live_publish_to_server_received": {
+      "n": 60095,
+      "p50": 23417.63,
+      "p95": 57012.71,
+      "p99": 59545.43,
+      "max": 60230.74,
+      "mean": 26513.93
+    },
+    "received_to_persisted": {
+      "n": 60145,
+      "p50": 147.51,
+      "p95": 230.91,
+      "p99": 278.72,
+      "max": 405.02,
+      "mean": 152.67
+    },
+    "backlog_taken_to_persisted": {
+      "n": 50,
+      "p50": 77.06,
+      "p95": 192.12,
+      "p99": 209.27,
+      "max": 209.27,
+      "mean": 98.48
+    }
+  },
+  "throughput_msg_s": 498.08,
+  "drain_throughput_msg_s": 447.76,
+  "checks": {
+    "zero_missing": true,
+    "zero_unexpected": true,
+    "classification_matches_oracle": true,
+    "no_unexpected_identity_conflicts": true,
+    "no_rejected": true,
+    "no_gaps_now": true,
+    "nodes_drained": true
+  },
+  "verdict": "PASS"
+}

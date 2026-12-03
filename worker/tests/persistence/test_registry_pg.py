@@ -42,3 +42,24 @@ def test_cache_y_caducidad(db, worker_dsn, monkeypatch):
     assert registry.get_data_schema("generic-env", 1) == schema
     assert len(connections) == 7
     assert all(conn.closed for conn in connections)
+
+
+def test_conexion_reutilizada(db, worker_dsn):
+    connections = []
+
+    def connect():
+        conn = psycopg.connect(worker_dsn)
+        connections.append(conn)
+        return conn
+
+    registry = PgRegistry(connect, ttl_seconds=0, reuse_connection=True)
+    for _ in range(3):
+        assert registry.get_node("node-001").tenant_id == "lab-a"
+        assert registry.get_data_schema("generic-env", 1) is not None
+    assert len(connections) == 1
+    assert connections[0].info.transaction_status == psycopg.pq.TransactionStatus.IDLE
+    connections[0].close()
+    assert registry.get_node("node-001") is not None  # reconecta tras perder la conexión
+    assert len(connections) == 2
+    registry.close()
+    assert all(conn.closed for conn in connections)

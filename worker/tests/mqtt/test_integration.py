@@ -121,7 +121,7 @@ def test_database_outage(publish, settings_factory, topics, tmp_path, monkeypatc
 
 def test_shared_subscription(publish, settings_factory, topics, tmp_path, monkeypatch):
     handler = SqliteHandler(tmp_path / "ingesta.db")
-    settings = [settings_factory(), settings_factory()]
+    settings = [settings_factory(mqtt_subscription_mode="shared") for _ in range(2)]
     replicas = [IngestClient(item, handler) for item in settings]
     activity = Lock()
     last_delivery = time.monotonic()

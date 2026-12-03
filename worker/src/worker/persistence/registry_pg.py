@@ -1,6 +1,7 @@
 """Catálogo de PostgreSQL para la validación del contrato."""
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterator, Mapping
+from contextlib import contextmanager
 from threading import Lock
 from time import monotonic
 from typing import Any
@@ -14,14 +15,44 @@ class PgRegistry:
     """La fábrica entrega una conexión propia por consulta que falte en caché."""
 
     def __init__(
-        self, conn_factory: Callable[[], psycopg.Connection], *, ttl_seconds: float = 5
+        self,
+        conn_factory: Callable[[], psycopg.Connection],
+        *,
+        ttl_seconds: float = 5,
+        reuse_connection: bool = False,
     ) -> None:
         self._connect = conn_factory
+        # ADR-009: una conexión persistente (autocommit) en vez de una por consulta.
+        self._reuse = reuse_connection
+        self._conn: psycopg.Connection | None = None
         self._ttl = ttl_seconds
         self._expires = 0.0
         self._lock = Lock()
         self._nodes: dict[str, NodeInfo | None] = {}
         self._schemas: dict[tuple[str, int], Mapping[str, Any] | None] = {}
+
+    @contextmanager
+    def _connection(self) -> Iterator[psycopg.Connection]:
+        if not self._reuse:
+            with self._connect() as conn:
+                yield conn
+            return
+        if self._conn is None or self._conn.closed:
+            self._conn = self._connect()
+            self._conn.autocommit = True
+        try:
+            yield self._conn
+        except Exception:
+            conn, self._conn = self._conn, None
+            if conn is not None:
+                conn.close()
+            raise
+
+    def close(self) -> None:
+        with self._lock:
+            if self._conn is not None:
+                self._conn.close()
+                self._conn = None
 
     def invalidate(self) -> None:
         with self._lock:
@@ -38,7 +69,7 @@ class PgRegistry:
         with self._lock:
             self._expire()
             if node_id not in self._nodes:
-                with self._connect() as conn:
+                with self._connection() as conn:
                     row = conn.execute(
                         """SELECT node_id, tenant_id, device_type_id, device_type_version, status
                            FROM nodes WHERE node_id = %s""",
@@ -52,7 +83,7 @@ class PgRegistry:
         with self._lock:
             self._expire()
             if key not in self._schemas:
-                with self._connect() as conn:
+                with self._connection() as conn:
                     row = conn.execute(
                         """SELECT data_schema FROM device_types
                            WHERE device_type_id = %s AND version = %s""",
