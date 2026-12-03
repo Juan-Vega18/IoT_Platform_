@@ -45,7 +45,10 @@ export function NodePage() {
                 {n.health.expected_period_ms ? <>, una muestra cada {duration(n.health.expected_period_ms)}</> : null}. Publica en <span className="m ink-2">{n.topic}</span>.
               </p>
             </div>
-            <RetireControl nodeId={n.node_id} retired={n.status === 'retired'} />
+            <div className="flex gap-2 flex-wrap items-start">
+              <Link className="btn btn--sm" to={`/nodos/${n.node_id}/ficha`}>Ficha y conexión</Link>
+              <RetireControl nodeId={n.node_id} retired={n.status === 'retired'} />
+            </div>
           </div>
 
           {n.status === 'retired' && (

@@ -1,4 +1,4 @@
-"""ADR-008: una sola réplica tiene el cerrojo de la sesión MQTT exclusiva."""
+"""ADR-009: una sola réplica tiene el cerrojo de la sesión MQTT exclusiva."""
 
 from threading import Event
 

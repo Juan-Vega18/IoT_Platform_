@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Competencia de variantes de capacidad (ADR-008): el escenario saturation es la
+# Competencia de variantes de capacidad (ADR-009): el escenario saturation es la
 # función de aptitud. Cada línea de la lista: nombre lote diferir solape réplicas
 # modo combinar clasificar_lote reusar_conexión pipeline [set_flush [ack_chunk
 # [broker_inflight]]]. Si se omiten, las variantes anteriores conservan su perfil.
 # Desde worker/:
-#   bench/compete_variants.sh bench/reports/adr-008/variantes/variantes.txt
+#   bench/compete_variants.sh bench/reports/adr-009/variantes/variantes.txt
 cd "$(dirname "$0")/.."
-OUT=${OUT:-bench/reports/adr-008/variantes}; mkdir -p "$OUT" bench/runs
+OUT=${OUT:-bench/reports/adr-009/variantes}; mkdir -p "$OUT" bench/runs
 while read -r name batch defer chunk reps mode combine classify reuse pipe set_flush ack_chunk broker_inflight; do
   [ -z "$name" ] && continue
   INGEST_BATCH_MAX=$batch INGEST_DEFER_WRITES=$defer INGEST_OVERLAP_CHUNK=$chunk \

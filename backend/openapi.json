@@ -543,7 +543,7 @@
             }
           },
           "422": {
-            "description": "Unprocessable Entity",
+            "description": "Unprocessable Content",
             "content": {
               "application/json": {
                 "schema": {
@@ -868,7 +868,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Unprocessable Content"
           }
         }
       },
@@ -1223,7 +1223,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Unprocessable Content"
           }
         }
       }
@@ -1460,7 +1460,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Unprocessable Content"
           }
         }
       }
@@ -1615,7 +1615,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Unprocessable Content"
           }
         }
       }
@@ -3359,6 +3359,2165 @@
         }
       }
     },
+    "/api/v1/query/observations": {
+      "post": {
+        "tags": [
+          "análisis"
+        ],
+        "summary": "Query Observations",
+        "description": "Observaciones canónicas de varios nodos que cumplen todos los filtros.\n\nEs un POST porque la consulta es estructurada (condiciones por campo), pero no\nescribe nada: corre en una transacción de solo lectura. Orden por el reloj elegido y\n``observation_id``; paginación por cursor atado a la consulta.",
+        "operationId": "query_observations_api_v1_query_observations_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000,
+              "minimum": 1,
+              "default": 200,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "name": "with_total",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Contar las filas que cumplen",
+              "default": false,
+              "title": "With Total"
+            },
+            "description": "Contar las filas que cumplen"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QueryRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QueryPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/query/export": {
+      "post": {
+        "tags": [
+          "análisis"
+        ],
+        "summary": "Export Query",
+        "description": "Exporta todas las filas de la consulta (sin paginar) con su procedencia.\n\nCabeceras ``X-Export-Id``, ``X-Export-Sha256`` (del cuerpo completo),\n``X-Export-Query-Sha256``, ``X-Export-Generated-At`` y ``X-Export-Rows``. En CSV,\ncon ``embed_metadata`` (por defecto) el archivo empieza con líneas ``# clave: valor``\ny termina con ``# fin: filas=N``.",
+        "operationId": "export_query_api_v1_query_export_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/QueryExportFormat",
+              "default": "csv"
+            }
+          },
+          {
+            "name": "max_rows",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000000,
+              "minimum": 1,
+              "default": 200000,
+              "title": "Max Rows"
+            }
+          },
+          {
+            "name": "embed_metadata",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": true,
+              "title": "Embed Metadata"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QueryRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/csv": {},
+              "application/x-ndjson": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/nodes/{node_id}/xy": {
+      "get": {
+        "tags": [
+          "análisis"
+        ],
+        "summary": "Get Xy",
+        "description": "Dispersión Y frente a X con los valores de cada observación del rango.",
+        "operationId": "get_xy_api_v1_nodes__node_id__xy_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Node Id"
+            }
+          },
+          {
+            "name": "x",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Campo del eje X (ruta con puntos dentro de data)",
+              "title": "X"
+            },
+            "description": "Campo del eje X (ruta con puntos dentro de data)"
+          },
+          {
+            "name": "y",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Campo del eje Y (ruta con puntos dentro de data)",
+              "title": "Y"
+            },
+            "description": "Campo del eje Y (ruta con puntos dentro de data)"
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inicio (incluido), con zona",
+              "title": "From"
+            },
+            "description": "Inicio (incluido), con zona"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Fin (excluido), con zona",
+              "title": "To"
+            },
+            "description": "Fin (excluido), con zona"
+          },
+          {
+            "name": "time_basis",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/TimeAxis",
+              "default": "server"
+            }
+          },
+          {
+            "name": "max_points",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 20000,
+              "minimum": 100,
+              "default": 5000,
+              "title": "Max Points"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/XYSeries"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/nodes/{node_id}/marks": {
+      "get": {
+        "tags": [
+          "análisis"
+        ],
+        "summary": "Get Marks",
+        "description": "Identidades del rango que llegaron repetidas, en conflicto o fuera de orden.\n\nEl instante es el de la observación canónica (en el reloj pedido), para que la marca\ncaiga sobre su punto de la serie.",
+        "operationId": "get_marks_api_v1_nodes__node_id__marks_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Node Id"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inicio (incluido), con zona",
+              "title": "From"
+            },
+            "description": "Inicio (incluido), con zona"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Fin (excluido), con zona",
+              "title": "To"
+            },
+            "description": "Fin (excluido), con zona"
+          },
+          {
+            "name": "time_basis",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/TimeAxis",
+              "default": "server"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarkList"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/nodes/{node_id}/live": {
+      "get": {
+        "tags": [
+          "análisis"
+        ],
+        "summary": "Live",
+        "description": "Observaciones y recepciones nuevas del nodo, en cuanto el worker las confirma.",
+        "operationId": "live_api_v1_nodes__node_id__live_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Node Id"
+            }
+          },
+          {
+            "name": "fields",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Campos numéricos de data que se emiten con cada observación",
+              "default": [],
+              "title": "Fields"
+            },
+            "description": "Campos numéricos de data que se emiten con cada observación"
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Emitir desde este server_received_at (por defecto, hace 60 s)",
+              "title": "Since"
+            },
+            "description": "Emitir desde este server_received_at (por defecto, hace 60 s)"
+          },
+          {
+            "name": "max_seconds",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1800,
+              "minimum": 1,
+              "default": 900,
+              "title": "Max Seconds"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/event-stream": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tenants/{tenant_id}/charts": {
+      "get": {
+        "tags": [
+          "gráficas"
+        ],
+        "summary": "List Charts",
+        "description": "Gráficas del tenant visibles para el usuario (compartidas y propias), recientes primero.",
+        "operationId": "list_charts_api_v1_tenants__tenant_id__charts_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "tenant_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Tenant Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Chart"
+                  },
+                  "title": "Response List Charts Api V1 Tenants  Tenant Id  Charts Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "gráficas"
+        ],
+        "summary": "Create Chart",
+        "operationId": "create_chart_api_v1_tenants__tenant_id__charts_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "tenant_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Tenant Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChartIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Chart"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/charts/{chart_id}": {
+      "get": {
+        "tags": [
+          "gráficas"
+        ],
+        "summary": "Get Chart",
+        "operationId": "get_chart_api_v1_charts__chart_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "chart_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Chart Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Chart"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "gráficas"
+        ],
+        "summary": "Update Chart",
+        "operationId": "update_chart_api_v1_charts__chart_id__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "chart_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Chart Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChartUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Chart"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/charts/{chart_id}/archive": {
+      "post": {
+        "tags": [
+          "gráficas"
+        ],
+        "summary": "Archive Chart",
+        "description": "Archiva la gráfica (no se borra). Desaparece de listados y tableros.",
+        "operationId": "archive_chart_api_v1_charts__chart_id__archive_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "chart_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Chart Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArchiveIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tenants/{tenant_id}/dashboards": {
+      "get": {
+        "tags": [
+          "gráficas"
+        ],
+        "summary": "List Dashboards",
+        "operationId": "list_dashboards_api_v1_tenants__tenant_id__dashboards_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "tenant_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Tenant Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Dashboard"
+                  },
+                  "title": "Response List Dashboards Api V1 Tenants  Tenant Id  Dashboards Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "gráficas"
+        ],
+        "summary": "Create Dashboard",
+        "operationId": "create_dashboard_api_v1_tenants__tenant_id__dashboards_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "tenant_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Tenant Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DashboardIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dashboard"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/dashboards/{dashboard_id}": {
+      "get": {
+        "tags": [
+          "gráficas"
+        ],
+        "summary": "Get Dashboard",
+        "description": "El tablero con sus gráficas visibles para quien lo abre.",
+        "operationId": "get_dashboard_api_v1_dashboards__dashboard_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "dashboard_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Dashboard Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dashboard"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "gráficas"
+        ],
+        "summary": "Update Dashboard",
+        "operationId": "update_dashboard_api_v1_dashboards__dashboard_id__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "dashboard_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Dashboard Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DashboardUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dashboard"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/dashboards/{dashboard_id}/archive": {
+      "post": {
+        "tags": [
+          "gráficas"
+        ],
+        "summary": "Archive Dashboard",
+        "operationId": "archive_dashboard_api_v1_dashboards__dashboard_id__archive_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "dashboard_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Dashboard Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArchiveIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tenants/{tenant_id}/nodes/onboard": {
+      "post": {
+        "tags": [
+          "onboarding"
+        ],
+        "summary": "Onboard Node",
+        "description": "Registra el nodo, su ficha v1 (y su foto) y emite la credencial MQTT, todo en una\ntransacción. La contraseña se entrega una sola vez.",
+        "operationId": "onboard_node_api_v1_tenants__tenant_id__nodes_onboard_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "tenant_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{2,63}$",
+              "title": "Tenant Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NodeOnboard"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeOnboarded"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          }
+        }
+      }
+    },
+    "/api/v1/nodes/{node_id}/profile": {
+      "get": {
+        "tags": [
+          "onboarding"
+        ],
+        "summary": "Get Profile",
+        "operationId": "get_profile_api_v1_nodes__node_id__profile_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{2,63}$",
+              "title": "Node Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeProfile"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "onboarding"
+        ],
+        "summary": "Update Profile",
+        "description": "Publica una versión nueva de la ficha. Las anteriores no cambian nunca.",
+        "operationId": "update_profile_api_v1_nodes__node_id__profile_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{2,63}$",
+              "title": "Node Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NodeProfileUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeProfile"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/api/v1/nodes/{node_id}/profile/versions": {
+      "get": {
+        "tags": [
+          "onboarding"
+        ],
+        "summary": "List Profile Versions",
+        "description": "Todas las versiones de la ficha, de la más reciente a la primera.",
+        "operationId": "list_profile_versions_api_v1_nodes__node_id__profile_versions_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{2,63}$",
+              "title": "Node Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/NodeProfile"
+                  },
+                  "title": "Response List Profile Versions Api V1 Nodes  Node Id  Profile Versions Get"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/nodes/{node_id}/photos": {
+      "post": {
+        "tags": [
+          "onboarding"
+        ],
+        "summary": "Upload Photo",
+        "description": "Sube una foto (JPEG, PNG o WebP, máx. 2 MiB) como cuerpo binario. Para usarla en la\nficha, publica una versión nueva con su ``photo_id``.",
+        "operationId": "upload_photo_api_v1_nodes__node_id__photos_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{2,63}$",
+              "title": "Node Id"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Photo"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "image/jpeg": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/png": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/webp": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "onboarding"
+        ],
+        "summary": "List Photos",
+        "operationId": "list_photos_api_v1_nodes__node_id__photos_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{2,63}$",
+              "title": "Node Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Photo"
+                  },
+                  "title": "Response List Photos Api V1 Nodes  Node Id  Photos Get"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/nodes/{node_id}/photos/{photo_id}": {
+      "get": {
+        "tags": [
+          "onboarding"
+        ],
+        "summary": "Get Photo",
+        "operationId": "get_photo_api_v1_nodes__node_id__photos__photo_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{2,63}$",
+              "title": "Node Id"
+            }
+          },
+          {
+            "name": "photo_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Photo Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "image/jpeg": {},
+              "image/png": {},
+              "image/webp": {}
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/nodes/{node_id}/onboarding-kit": {
+      "get": {
+        "tags": [
+          "onboarding"
+        ],
+        "summary": "Onboarding Kit",
+        "description": "Topic, JSON de ejemplo y fragmentos de código. Nunca incluye la contraseña.",
+        "operationId": "onboarding_kit_api_v1_nodes__node_id__onboarding_kit_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{2,63}$",
+              "title": "Node Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnboardingKit"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/nodes/{node_id}/contract-check": {
+      "post": {
+        "tags": [
+          "onboarding"
+        ],
+        "summary": "Check Contract",
+        "description": "¿Aceptaría el worker este mensaje y cómo lo clasificaría? No guarda nada.",
+        "operationId": "check_contract_api_v1_nodes__node_id__contract_check_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{2,63}$",
+              "title": "Node Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContractCheckIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContractCheckResult"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/device-types/{device_type_id}/versions/{version}/fields": {
+      "get": {
+        "tags": [
+          "onboarding"
+        ],
+        "summary": "Device Type Fields",
+        "description": "Campos de ``data`` del tipo, con rango y si admiten null (simulador y asistente).",
+        "operationId": "device_type_fields_api_v1_device_types__device_type_id__versions__version__fields_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "device_type_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{2,63}$",
+              "title": "Device Type Id"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceTypeFields"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tenants/{tenant_id}/simulations": {
+      "get": {
+        "tags": [
+          "simulations"
+        ],
+        "summary": "List Simulations",
+        "operationId": "list_simulations_api_v1_tenants__tenant_id__simulations_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "tenant_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{2,63}$",
+              "title": "Tenant Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Simulation"
+                  },
+                  "title": "Response List Simulations Api V1 Tenants  Tenant Id  Simulations Get"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "simulations"
+        ],
+        "summary": "Create Simulation",
+        "description": "Registra un nodo nuevo marcado como simulado y guarda su configuración. El servicio\n``simulator/`` lo arranca y publica por MQTT al broker real.",
+        "operationId": "create_simulation_api_v1_tenants__tenant_id__simulations_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "tenant_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{2,63}$",
+              "title": "Tenant Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SimulationCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Simulation"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/api/v1/simulations/{node_id}": {
+      "get": {
+        "tags": [
+          "simulations"
+        ],
+        "summary": "Get Simulation",
+        "operationId": "get_simulation_api_v1_simulations__node_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{2,63}$",
+              "title": "Node Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Simulation"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "simulations"
+        ],
+        "summary": "Update Simulation",
+        "description": "Arranca, detiene o cambia la configuración (cada cambio sube ``config_revision`` y el\nsimulador reinicia el nodo: nuevo ``boot_counter``, como un nodo real reprogramado).",
+        "operationId": "update_simulation_api_v1_simulations__node_id__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{2,63}$",
+              "title": "Node Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SimulationUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Simulation"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
     "/api/v1/health": {
       "get": {
         "tags": [
@@ -3387,6 +5546,33 @@
   },
   "components": {
     "schemas": {
+      "AbsoluteRange": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "const": "absolute",
+            "title": "Mode",
+            "default": "absolute"
+          },
+          "from": {
+            "type": "string",
+            "format": "date-time",
+            "title": "From"
+          },
+          "to": {
+            "type": "string",
+            "format": "date-time",
+            "title": "To"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "from",
+          "to"
+        ],
+        "title": "AbsoluteRange"
+      },
       "AggregateBucket": {
         "properties": {
           "bucket_start": {
@@ -3535,6 +5721,52 @@
         ],
         "title": "AggregateResponse"
       },
+      "Aggregation": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "none",
+              "mean",
+              "band"
+            ],
+            "title": "Mode",
+            "description": "none: observaciones (reducción min/max si son muchas); mean: media por ventana; band: media con banda mínimo-máximo por ventana",
+            "default": "none"
+          },
+          "window_seconds": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 31622400.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Window Seconds"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Aggregation"
+      },
+      "ArchiveIn": {
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Revision"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "revision"
+        ],
+        "title": "ArchiveIn"
+      },
       "BootIntegrity": {
         "properties": {
           "boot_counter": {
@@ -3669,6 +5901,29 @@
         ],
         "title": "BootIntegrity"
       },
+      "BrokerInfo": {
+        "properties": {
+          "host": {
+            "type": "string",
+            "title": "Host"
+          },
+          "port": {
+            "type": "integer",
+            "title": "Port"
+          },
+          "tls": {
+            "type": "boolean",
+            "title": "Tls"
+          }
+        },
+        "type": "object",
+        "required": [
+          "host",
+          "port",
+          "tls"
+        ],
+        "title": "BrokerInfo"
+      },
       "ChangePasswordRequest": {
         "properties": {
           "current_password": {
@@ -3692,6 +5947,330 @@
         ],
         "title": "ChangePasswordRequest"
       },
+      "Chart": {
+        "properties": {
+          "chart_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Chart Id"
+          },
+          "tenant_id": {
+            "type": "string",
+            "title": "Tenant Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "private",
+              "tenant"
+            ],
+            "title": "Visibility"
+          },
+          "spec_version": {
+            "type": "integer",
+            "title": "Spec Version"
+          },
+          "spec": {
+            "$ref": "#/components/schemas/ChartSpec"
+          },
+          "revision": {
+            "type": "integer",
+            "title": "Revision"
+          },
+          "created_by": {
+            "type": "integer",
+            "title": "Created By"
+          },
+          "created_by_email": {
+            "type": "string",
+            "title": "Created By Email"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "can_edit": {
+            "type": "boolean",
+            "title": "Can Edit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "chart_id",
+          "tenant_id",
+          "name",
+          "description",
+          "visibility",
+          "spec_version",
+          "spec",
+          "revision",
+          "created_by",
+          "created_by_email",
+          "created_at",
+          "updated_at",
+          "can_edit"
+        ],
+        "title": "Chart"
+      },
+      "ChartIn": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "private",
+              "tenant"
+            ],
+            "title": "Visibility",
+            "default": "private"
+          },
+          "spec": {
+            "$ref": "#/components/schemas/ChartSpec"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "spec"
+        ],
+        "title": "ChartIn"
+      },
+      "ChartSpec": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "time",
+              "xy",
+              "live"
+            ],
+            "title": "Kind",
+            "default": "time"
+          },
+          "series": {
+            "items": {
+              "$ref": "#/components/schemas/SeriesRef"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Series"
+          },
+          "x_field": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "X Field",
+            "description": "Campo del eje X (solo kind=xy)"
+          },
+          "time_basis": {
+            "type": "string",
+            "enum": [
+              "server",
+              "device"
+            ],
+            "title": "Time Basis",
+            "default": "server"
+          },
+          "range": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RelativeRange"
+              },
+              {
+                "$ref": "#/components/schemas/AbsoluteRange"
+              }
+            ],
+            "title": "Range",
+            "discriminator": {
+              "propertyName": "mode",
+              "mapping": {
+                "absolute": "#/components/schemas/AbsoluteRange",
+                "relative": "#/components/schemas/RelativeRange"
+              }
+            }
+          },
+          "aggregation": {
+            "$ref": "#/components/schemas/Aggregation"
+          },
+          "thresholds": {
+            "items": {
+              "$ref": "#/components/schemas/Threshold"
+            },
+            "type": "array",
+            "maxItems": 6,
+            "title": "Thresholds"
+          },
+          "rolling_points": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000.0,
+                "minimum": 2.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rolling Points"
+          },
+          "show_marks": {
+            "type": "boolean",
+            "title": "Show Marks",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "series"
+        ],
+        "title": "ChartSpec",
+        "description": "Especificación v1. ``kind``: ``time`` (series en el tiempo), ``xy`` (Y frente a X de\nla misma observación) o ``live`` (en vivo, con estadísticas móviles)."
+      },
+      "ChartUpdate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "private",
+              "tenant"
+            ],
+            "title": "Visibility",
+            "default": "private"
+          },
+          "spec": {
+            "$ref": "#/components/schemas/ChartSpec"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Revision",
+            "description": "Revisión que se editó (control de concurrencia)"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "spec",
+          "revision"
+        ],
+        "title": "ChartUpdate"
+      },
+      "CheckFinding": {
+        "properties": {
+          "level": {
+            "type": "string",
+            "enum": [
+              "error",
+              "warning",
+              "info",
+              "ok"
+            ],
+            "title": "Level"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Path"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "hint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hint"
+          }
+        },
+        "type": "object",
+        "required": [
+          "level",
+          "code",
+          "message"
+        ],
+        "title": "CheckFinding"
+      },
       "Classification": {
         "type": "string",
         "enum": [
@@ -3702,6 +6281,266 @@
           "IDENTITY_CONFLICT"
         ],
         "title": "Classification"
+      },
+      "Condition": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "op": {
+            "$ref": "#/components/schemas/ConditionOp"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "value2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value2"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "field",
+          "op"
+        ],
+        "title": "Condition",
+        "description": "Condición sobre el valor numérico de un campo de ``data``.\n\n``is_null`` es verdadera si el campo falta, es null o no es un número;\n``is_number`` es la contraria. ``between`` incluye los dos extremos."
+      },
+      "ConditionOp": {
+        "type": "string",
+        "enum": [
+          "lt",
+          "lte",
+          "gt",
+          "gte",
+          "eq",
+          "ne",
+          "between",
+          "is_null",
+          "is_number"
+        ],
+        "title": "ConditionOp"
+      },
+      "Connectivity": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "wifi",
+              "ethernet",
+              "cellular",
+              "lora",
+              "nbiot",
+              "other"
+            ],
+            "title": "Kind"
+          },
+          "network_quality": {
+            "type": "string",
+            "enum": [
+              "stable",
+              "intermittent",
+              "unknown"
+            ],
+            "title": "Network Quality",
+            "description": "stable = red estable; intermittent = cortes esperados",
+            "default": "unknown"
+          },
+          "network_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Network Name",
+            "description": "SSID o APN, sin contraseña (la ficha nunca guarda secretos)"
+          },
+          "expected_rssi_dbm": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 0.0,
+                "minimum": -130.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Rssi Dbm"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "title": "Connectivity"
+      },
+      "ContractCheckIn": {
+        "properties": {
+          "payload": {
+            "type": "string",
+            "maxLength": 65536,
+            "title": "Payload"
+          },
+          "topic": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic",
+            "description": "Por defecto, el topic de telemetría del nodo"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "payload"
+        ],
+        "title": "ContractCheckIn"
+      },
+      "ContractCheckResult": {
+        "properties": {
+          "accepted": {
+            "type": "boolean",
+            "title": "Accepted",
+            "description": "Lo aceptaría el worker (validation_status = ACCEPTED)"
+          },
+          "rejection_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rejection Code"
+          },
+          "topic": {
+            "type": "string",
+            "title": "Topic"
+          },
+          "message_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message Type"
+          },
+          "identity": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Identity"
+          },
+          "time_quality": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Quality"
+          },
+          "predicted_classification": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Predicted Classification",
+            "description": "NEW, DUPLICATED, IDENTITY_CONFLICT, GAP u OUT_OF_ORDER según lo ya guardado"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/CheckFinding"
+            },
+            "type": "array",
+            "title": "Findings"
+          },
+          "observation_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observation Sha256"
+          }
+        },
+        "type": "object",
+        "required": [
+          "accepted",
+          "rejection_code",
+          "topic",
+          "findings"
+        ],
+        "title": "ContractCheckResult"
       },
       "CredentialRevoke": {
         "properties": {
@@ -3722,6 +6561,225 @@
         "additionalProperties": false,
         "type": "object",
         "title": "CredentialRevoke"
+      },
+      "Dashboard": {
+        "properties": {
+          "dashboard_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Dashboard Id"
+          },
+          "tenant_id": {
+            "type": "string",
+            "title": "Tenant Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "private",
+              "tenant"
+            ],
+            "title": "Visibility"
+          },
+          "layout": {
+            "items": {
+              "$ref": "#/components/schemas/DashboardItem"
+            },
+            "type": "array",
+            "title": "Layout"
+          },
+          "revision": {
+            "type": "integer",
+            "title": "Revision"
+          },
+          "created_by": {
+            "type": "integer",
+            "title": "Created By"
+          },
+          "created_by_email": {
+            "type": "string",
+            "title": "Created By Email"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "can_edit": {
+            "type": "boolean",
+            "title": "Can Edit"
+          },
+          "charts": {
+            "items": {
+              "$ref": "#/components/schemas/Chart"
+            },
+            "type": "array",
+            "title": "Charts",
+            "description": "Gráficas del tablero visibles para quien lo abre (las demás se omiten)"
+          },
+          "hidden_charts": {
+            "type": "integer",
+            "title": "Hidden Charts",
+            "description": "Gráficas del tablero que este usuario no puede ver o archivadas",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "dashboard_id",
+          "tenant_id",
+          "name",
+          "description",
+          "visibility",
+          "layout",
+          "revision",
+          "created_by",
+          "created_by_email",
+          "created_at",
+          "updated_at",
+          "can_edit"
+        ],
+        "title": "Dashboard"
+      },
+      "DashboardIn": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "private",
+              "tenant"
+            ],
+            "title": "Visibility",
+            "default": "private"
+          },
+          "layout": {
+            "items": {
+              "$ref": "#/components/schemas/DashboardItem"
+            },
+            "type": "array",
+            "maxItems": 24,
+            "title": "Layout"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "DashboardIn"
+      },
+      "DashboardItem": {
+        "properties": {
+          "chart_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Chart Id"
+          },
+          "width": {
+            "type": "string",
+            "enum": [
+              "full",
+              "half"
+            ],
+            "title": "Width",
+            "default": "full"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "chart_id"
+        ],
+        "title": "DashboardItem"
+      },
+      "DashboardUpdate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "private",
+              "tenant"
+            ],
+            "title": "Visibility",
+            "default": "private"
+          },
+          "layout": {
+            "items": {
+              "$ref": "#/components/schemas/DashboardItem"
+            },
+            "type": "array",
+            "maxItems": 24,
+            "title": "Layout"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Revision"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "revision"
+        ],
+        "title": "DashboardUpdate"
       },
       "DeliveryType": {
         "type": "string",
@@ -3824,6 +6882,32 @@
           "data_schema"
         ],
         "title": "DeviceTypeCreate"
+      },
+      "DeviceTypeFields": {
+        "properties": {
+          "device_type_id": {
+            "type": "string",
+            "title": "Device Type Id"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/SimulationPreviewField"
+            },
+            "type": "array",
+            "title": "Fields"
+          }
+        },
+        "type": "object",
+        "required": [
+          "device_type_id",
+          "version",
+          "fields"
+        ],
+        "title": "DeviceTypeFields"
       },
       "ExportFormat": {
         "type": "string",
@@ -3993,6 +7077,83 @@
         "type": "object",
         "title": "HTTPValidationError"
       },
+      "Hardware": {
+        "properties": {
+          "platform": {
+            "type": "string",
+            "enum": [
+              "esp32",
+              "esp8266",
+              "raspberry-pi",
+              "arduino",
+              "stm32",
+              "rp2040",
+              "simulated",
+              "other"
+            ],
+            "title": "Platform",
+            "description": "Familia del microcontrolador o placa"
+          },
+          "board": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Board",
+            "description": "Placa concreta, p. ej. ESP32-DevKitC V4"
+          },
+          "mcu_model": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mcu Model",
+            "description": "Módulo o chip, p. ej. ESP32-WROOM-32E"
+          },
+          "mcu_revision": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mcu Revision",
+            "description": "Revisión del silicio o de la placa"
+          },
+          "firmware_version": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Firmware Version",
+            "description": "Versión esperada; se compara con node.firmware de cada mensaje"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "platform"
+        ],
+        "title": "Hardware"
+      },
       "IntegrityReport": {
         "properties": {
           "node_id": {
@@ -4104,6 +7265,88 @@
         ],
         "title": "IntegrityTotals"
       },
+      "Location": {
+        "properties": {
+          "site": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Site"
+          },
+          "room": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Room"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "latitude": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 90.0,
+                "minimum": -90.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latitude"
+          },
+          "longitude": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 180.0,
+                "minimum": -180.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longitude"
+          },
+          "elevation_m": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 9000.0,
+                "minimum": -500.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elevation M"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Location"
+      },
       "LoginRequest": {
         "properties": {
           "email": {
@@ -4145,6 +7388,84 @@
         "additionalProperties": false,
         "type": "object",
         "title": "LogoutRequest"
+      },
+      "Mark": {
+        "properties": {
+          "t_ms": {
+            "type": "integer",
+            "title": "T Ms"
+          },
+          "boot_counter": {
+            "type": "integer",
+            "title": "Boot Counter"
+          },
+          "sample_sequence": {
+            "type": "integer",
+            "title": "Sample Sequence"
+          },
+          "observation_id": {
+            "type": "integer",
+            "title": "Observation Id"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/MarkKind"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count",
+            "description": "Recepciones de ese tipo para la identidad"
+          }
+        },
+        "type": "object",
+        "required": [
+          "t_ms",
+          "boot_counter",
+          "sample_sequence",
+          "observation_id",
+          "kind",
+          "count"
+        ],
+        "title": "Mark"
+      },
+      "MarkKind": {
+        "type": "string",
+        "enum": [
+          "DUPLICATED",
+          "IDENTITY_CONFLICT",
+          "OUT_OF_ORDER"
+        ],
+        "title": "MarkKind"
+      },
+      "MarkList": {
+        "properties": {
+          "node_id": {
+            "type": "string",
+            "title": "Node Id"
+          },
+          "time_basis": {
+            "type": "string",
+            "title": "Time Basis"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Mark"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "truncated": {
+            "type": "boolean",
+            "title": "Truncated"
+          }
+        },
+        "type": "object",
+        "required": [
+          "node_id",
+          "time_basis",
+          "items",
+          "truncated"
+        ],
+        "title": "MarkList"
       },
       "Member": {
         "properties": {
@@ -4615,6 +7936,230 @@
           "time_quality_last"
         ],
         "title": "NodeHealth"
+      },
+      "NodeOnboard": {
+        "properties": {
+          "node": {
+            "$ref": "#/components/schemas/NodeCreate"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/NodeProfileIn"
+          },
+          "photo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PhotoIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "node",
+          "profile"
+        ],
+        "title": "NodeOnboard"
+      },
+      "NodeOnboarded": {
+        "properties": {
+          "node": {
+            "$ref": "#/components/schemas/Node"
+          },
+          "mqtt": {
+            "$ref": "#/components/schemas/MqttSecret",
+            "description": "Se muestra UNA vez; la API solo guarda el hash"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/NodeProfile"
+          }
+        },
+        "type": "object",
+        "required": [
+          "node",
+          "mqtt",
+          "profile"
+        ],
+        "title": "NodeOnboarded"
+      },
+      "NodeProfile": {
+        "properties": {
+          "node_id": {
+            "type": "string",
+            "title": "Node Id"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/NodeProfileIn"
+          },
+          "profile_sha256": {
+            "type": "string",
+            "title": "Profile Sha256"
+          },
+          "photo_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photo Id"
+          },
+          "change_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change Note"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "created_by": {
+            "type": "integer",
+            "title": "Created By"
+          },
+          "created_by_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By Email"
+          }
+        },
+        "type": "object",
+        "required": [
+          "node_id",
+          "version",
+          "profile",
+          "profile_sha256",
+          "photo_id",
+          "change_note",
+          "created_at",
+          "created_by"
+        ],
+        "title": "NodeProfile"
+      },
+      "NodeProfileIn": {
+        "properties": {
+          "profile_schema": {
+            "type": "integer",
+            "const": 1,
+            "title": "Profile Schema",
+            "default": 1
+          },
+          "hardware": {
+            "$ref": "#/components/schemas/Hardware"
+          },
+          "sensors": {
+            "items": {
+              "$ref": "#/components/schemas/Sensor"
+            },
+            "type": "array",
+            "maxItems": 32,
+            "title": "Sensors"
+          },
+          "location": {
+            "$ref": "#/components/schemas/Location"
+          },
+          "connectivity": {
+            "$ref": "#/components/schemas/Connectivity"
+          },
+          "power": {
+            "$ref": "#/components/schemas/Power"
+          },
+          "sampling": {
+            "$ref": "#/components/schemas/SamplingPlan"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "hardware",
+          "connectivity"
+        ],
+        "title": "NodeProfileIn",
+        "description": "Ficha técnica del nodo. Cada cambio crea una versión nueva y auditada."
+      },
+      "NodeProfileUpdate": {
+        "properties": {
+          "profile": {
+            "$ref": "#/components/schemas/NodeProfileIn"
+          },
+          "expected_version": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Expected Version",
+            "description": "Versión que editaste (0 si no había ficha); si cambió, 409"
+          },
+          "photo_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photo Id",
+            "description": "Foto ya subida de este nodo"
+          },
+          "keep_photo": {
+            "type": "boolean",
+            "title": "Keep Photo",
+            "description": "Conservar la foto de la versión anterior",
+            "default": true
+          },
+          "change_note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "profile",
+          "expected_version"
+        ],
+        "title": "NodeProfileUpdate"
       },
       "NodeRetire": {
         "properties": {
@@ -5119,6 +8664,97 @@
         ],
         "title": "ObservationPage"
       },
+      "OnboardingKit": {
+        "properties": {
+          "node_id": {
+            "type": "string",
+            "title": "Node Id"
+          },
+          "tenant_id": {
+            "type": "string",
+            "title": "Tenant Id"
+          },
+          "client_id": {
+            "type": "string",
+            "title": "Client Id"
+          },
+          "username": {
+            "type": "string",
+            "title": "Username"
+          },
+          "password_placeholder": {
+            "type": "string",
+            "title": "Password Placeholder",
+            "description": "Marcador de la contraseña en los fragmentos; la interfaz lo sustituye por la contraseña recién emitida (que nunca vuelve a salir de la API)"
+          },
+          "broker": {
+            "$ref": "#/components/schemas/BrokerInfo"
+          },
+          "topic": {
+            "type": "string",
+            "title": "Topic"
+          },
+          "status_topic": {
+            "type": "string",
+            "title": "Status Topic"
+          },
+          "initial_boot_counter": {
+            "type": "integer",
+            "title": "Initial Boot Counter"
+          },
+          "device_type_id": {
+            "type": "string",
+            "title": "Device Type Id"
+          },
+          "device_type_version": {
+            "type": "integer",
+            "title": "Device Type Version"
+          },
+          "example_payload": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Example Payload"
+          },
+          "example_status": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Example Status"
+          },
+          "rules": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Rules"
+          },
+          "snippets": {
+            "items": {
+              "$ref": "#/components/schemas/Snippet"
+            },
+            "type": "array",
+            "title": "Snippets"
+          }
+        },
+        "type": "object",
+        "required": [
+          "node_id",
+          "tenant_id",
+          "client_id",
+          "username",
+          "password_placeholder",
+          "broker",
+          "topic",
+          "status_topic",
+          "initial_boot_counter",
+          "device_type_id",
+          "device_type_version",
+          "example_payload",
+          "example_status",
+          "rules",
+          "snippets"
+        ],
+        "title": "OnboardingKit"
+      },
       "PayloadIntegrity": {
         "properties": {
           "stored_sha256": {
@@ -5157,6 +8793,116 @@
           "size_matches"
         ],
         "title": "PayloadIntegrity"
+      },
+      "Photo": {
+        "properties": {
+          "photo_id": {
+            "type": "integer",
+            "title": "Photo Id"
+          },
+          "node_id": {
+            "type": "string",
+            "title": "Node Id"
+          },
+          "content_type": {
+            "type": "string",
+            "title": "Content Type"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "title": "Size Bytes"
+          },
+          "sha256": {
+            "type": "string",
+            "title": "Sha256"
+          },
+          "uploaded_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Uploaded At"
+          },
+          "uploaded_by": {
+            "type": "integer",
+            "title": "Uploaded By"
+          }
+        },
+        "type": "object",
+        "required": [
+          "photo_id",
+          "node_id",
+          "content_type",
+          "size_bytes",
+          "sha256",
+          "uploaded_at",
+          "uploaded_by"
+        ],
+        "title": "Photo"
+      },
+      "PhotoIn": {
+        "properties": {
+          "content_type": {
+            "type": "string",
+            "enum": [
+              "image/jpeg",
+              "image/png",
+              "image/webp"
+            ],
+            "title": "Content Type"
+          },
+          "data_base64": {
+            "type": "string",
+            "maxLength": 2900000,
+            "minLength": 4,
+            "title": "Data Base64"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "content_type",
+          "data_base64"
+        ],
+        "title": "PhotoIn"
+      },
+      "Power": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "mains",
+              "usb",
+              "battery",
+              "solar",
+              "poe",
+              "other"
+            ],
+            "title": "Source"
+          },
+          "battery_capacity_mah": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 10000000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Battery Capacity Mah"
+          },
+          "has_backup": {
+            "type": "boolean",
+            "title": "Has Backup",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source"
+        ],
+        "title": "Power"
       },
       "Problem": {
         "properties": {
@@ -5209,6 +8955,348 @@
         ],
         "title": "Problem",
         "description": "Error en formato RFC 9457 (``application/problem+json``)."
+      },
+      "QueryExportFormat": {
+        "type": "string",
+        "enum": [
+          "csv",
+          "ndjson"
+        ],
+        "title": "QueryExportFormat"
+      },
+      "QueryPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/QueryRow"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          },
+          "total": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total",
+            "description": "Filas que cumplen la consulta (si se pidió)"
+          },
+          "query_sha256": {
+            "type": "string",
+            "title": "Query Sha256",
+            "description": "SHA-256 de la consulta canónica (reproducibilidad)"
+          },
+          "query": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Query",
+            "description": "Consulta canónica que se ejecutó"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "next_cursor",
+          "total",
+          "query_sha256",
+          "query",
+          "limit"
+        ],
+        "title": "QueryPage"
+      },
+      "QueryRequest": {
+        "properties": {
+          "node_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Node Ids"
+          },
+          "time_basis": {
+            "type": "string",
+            "enum": [
+              "server",
+              "device"
+            ],
+            "title": "Time Basis",
+            "default": "server"
+          },
+          "from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From"
+          },
+          "to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To"
+          },
+          "boot_counter": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Boot Counter"
+          },
+          "from_sequence": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Sequence"
+          },
+          "to_sequence": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To Sequence"
+          },
+          "classifications": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "NEW",
+                "GAP",
+                "OUT_OF_ORDER"
+              ]
+            },
+            "type": "array",
+            "title": "Classifications",
+            "description": "Clasificación de la recepción canónica (la que creó la observación)"
+          },
+          "time_quality": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "SYNCED",
+                "UNSYNCED",
+                "NO_DEVICE_TIME"
+              ]
+            },
+            "type": "array",
+            "title": "Time Quality"
+          },
+          "delivery_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "LIVE",
+                  "BACKLOG"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery Type"
+          },
+          "with_duplicates": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "With Duplicates",
+            "description": "true: solo identidades que llegaron más de una vez"
+          },
+          "with_conflicts": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "With Conflicts",
+            "description": "true: solo identidades con una recepción IDENTITY_CONFLICT"
+          },
+          "conditions": {
+            "items": {
+              "$ref": "#/components/schemas/Condition"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "title": "Conditions"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 16,
+            "title": "Fields"
+          },
+          "order": {
+            "type": "string",
+            "enum": [
+              "asc",
+              "desc"
+            ],
+            "title": "Order",
+            "default": "desc"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "node_ids"
+        ],
+        "title": "QueryRequest",
+        "description": "Consulta del explorador. Todos los filtros se combinan con AND."
+      },
+      "QueryRow": {
+        "properties": {
+          "observation_id": {
+            "type": "integer",
+            "title": "Observation Id"
+          },
+          "node_id": {
+            "type": "string",
+            "title": "Node Id"
+          },
+          "boot_counter": {
+            "type": "integer",
+            "title": "Boot Counter"
+          },
+          "sample_sequence": {
+            "type": "integer",
+            "title": "Sample Sequence"
+          },
+          "server_received_at": {
+            "type": "string",
+            "title": "Server Received At"
+          },
+          "device_utc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device Utc"
+          },
+          "time_quality": {
+            "type": "string",
+            "title": "Time Quality"
+          },
+          "delivery_type": {
+            "type": "string",
+            "title": "Delivery Type"
+          },
+          "classification": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Classification",
+            "description": "Clasificación de la recepción canónica"
+          },
+          "receptions": {
+            "type": "integer",
+            "title": "Receptions",
+            "description": "Veces que llegó la identidad (1 = sin duplicados)"
+          },
+          "conflicts": {
+            "type": "integer",
+            "title": "Conflicts",
+            "description": "Recepciones IDENTITY_CONFLICT de la identidad"
+          },
+          "first_raw_message_id": {
+            "type": "integer",
+            "title": "First Raw Message Id"
+          },
+          "observation_sha256": {
+            "type": "string",
+            "title": "Observation Sha256"
+          },
+          "values": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Values",
+            "description": "Valor JSON de cada campo pedido tal como está en data (null si falta)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "observation_id",
+          "node_id",
+          "boot_counter",
+          "sample_sequence",
+          "server_received_at",
+          "device_utc",
+          "time_quality",
+          "delivery_type",
+          "classification",
+          "receptions",
+          "conflicts",
+          "first_raw_message_id",
+          "observation_sha256",
+          "values"
+        ],
+        "title": "QueryRow"
       },
       "RawMessage": {
         "properties": {
@@ -5709,6 +9797,114 @@
         ],
         "title": "RefreshRequest"
       },
+      "RelativeRange": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "const": "relative",
+            "title": "Mode",
+            "default": "relative"
+          },
+          "last_seconds": {
+            "type": "integer",
+            "maximum": 31622400.0,
+            "minimum": 60.0,
+            "title": "Last Seconds"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "last_seconds"
+        ],
+        "title": "RelativeRange"
+      },
+      "SamplingPlan": {
+        "properties": {
+          "period_ms": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 86400000.0,
+                "minimum": 10.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Ms"
+          },
+          "clock_source": {
+            "type": "string",
+            "enum": [
+              "NTP",
+              "GPS",
+              "RTC",
+              "ESTIMATED",
+              "NONE"
+            ],
+            "title": "Clock Source",
+            "description": "Fuente de reloj esperada (time.source del contrato)",
+            "default": "NONE"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "SamplingPlan"
+      },
+      "Sensor": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Model"
+          },
+          "field": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Field",
+            "description": "Campo de `data` que produce"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "model"
+        ],
+        "title": "Sensor"
+      },
       "Series": {
         "properties": {
           "node_id": {
@@ -5887,6 +10083,37 @@
         ],
         "title": "SeriesGap"
       },
+      "SeriesRef": {
+        "properties": {
+          "node_id": {
+            "type": "string",
+            "title": "Node Id"
+          },
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "node_id",
+          "field"
+        ],
+        "title": "SeriesRef"
+      },
       "Session": {
         "properties": {
           "access_token": {
@@ -5931,6 +10158,601 @@
           "user"
         ],
         "title": "Session"
+      },
+      "SimConfig": {
+        "properties": {
+          "rate_hz": {
+            "type": "number",
+            "maximum": 5.0,
+            "minimum": 0.01,
+            "title": "Rate Hz",
+            "default": 1.0
+          },
+          "time_source": {
+            "type": "string",
+            "enum": [
+              "NTP",
+              "ESTIMATED",
+              "NONE"
+            ],
+            "title": "Time Source",
+            "default": "NTP"
+          },
+          "clock_offset_s": {
+            "type": "number",
+            "maximum": 3600.0,
+            "minimum": -3600.0,
+            "title": "Clock Offset S",
+            "default": 0.0
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/SimField"
+            },
+            "type": "array",
+            "maxItems": 16,
+            "minItems": 1,
+            "title": "Fields"
+          },
+          "constants": {
+            "patternProperties": {
+              "^[A-Za-z_][A-Za-z0-9_]{0,63}$": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "type": "object",
+            "maxProperties": 16,
+            "title": "Constants"
+          },
+          "reboot_every_s": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 604800.0,
+                "minimum": 30.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reboot Every S"
+          },
+          "outage_every_s": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 604800.0,
+                "minimum": 30.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outage Every S"
+          },
+          "outage_duration_s": {
+            "type": "number",
+            "maximum": 3600.0,
+            "minimum": 1.0,
+            "title": "Outage Duration S",
+            "default": 20.0
+          },
+          "gap_rate": {
+            "type": "number",
+            "maximum": 0.5,
+            "minimum": 0.0,
+            "title": "Gap Rate",
+            "default": 0.0
+          },
+          "duplicate_rate": {
+            "type": "number",
+            "maximum": 0.5,
+            "minimum": 0.0,
+            "title": "Duplicate Rate",
+            "default": 0.0
+          },
+          "firmware": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Firmware",
+            "default": "sim-1.0"
+          },
+          "seed": {
+            "type": "integer",
+            "maximum": 2147483647.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "fields"
+        ],
+        "title": "SimConfig",
+        "description": "Cómo se comporta el nodo simulado. Lo ejecuta el servicio ``simulator/``."
+      },
+      "SimField": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+            "title": "Name"
+          },
+          "base": {
+            "type": "number",
+            "maximum": 1000000000.0,
+            "minimum": -1000000000.0,
+            "title": "Base"
+          },
+          "amplitude": {
+            "type": "number",
+            "maximum": 1000000000.0,
+            "minimum": 0.0,
+            "title": "Amplitude",
+            "default": 0.0
+          },
+          "period_s": {
+            "type": "number",
+            "maximum": 604800.0,
+            "minimum": 1.0,
+            "title": "Period S",
+            "default": 600.0
+          },
+          "noise_sd": {
+            "type": "number",
+            "maximum": 1000000000.0,
+            "minimum": 0.0,
+            "title": "Noise Sd",
+            "default": 0.0
+          },
+          "null_rate": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Null Rate",
+            "default": 0.0
+          },
+          "decimals": {
+            "type": "integer",
+            "maximum": 6.0,
+            "minimum": 0.0,
+            "title": "Decimals",
+            "default": 3
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "base"
+        ],
+        "title": "SimField"
+      },
+      "Simulation": {
+        "properties": {
+          "node_id": {
+            "type": "string",
+            "title": "Node Id"
+          },
+          "tenant_id": {
+            "type": "string",
+            "title": "Tenant Id"
+          },
+          "alias": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alias"
+          },
+          "device_type_id": {
+            "type": "string",
+            "title": "Device Type Id"
+          },
+          "device_type_version": {
+            "type": "integer",
+            "title": "Device Type Version"
+          },
+          "node_status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "retired"
+            ],
+            "title": "Node Status"
+          },
+          "topic": {
+            "type": "string",
+            "title": "Topic"
+          },
+          "config": {
+            "$ref": "#/components/schemas/SimConfig"
+          },
+          "config_revision": {
+            "type": "integer",
+            "title": "Config Revision"
+          },
+          "desired_state": {
+            "type": "string",
+            "enum": [
+              "running",
+              "stopped"
+            ],
+            "title": "Desired State"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "report": {
+            "$ref": "#/components/schemas/SimulationReport"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "node_id",
+          "tenant_id",
+          "alias",
+          "device_type_id",
+          "device_type_version",
+          "node_status",
+          "topic",
+          "config",
+          "config_revision",
+          "desired_state",
+          "created_at",
+          "updated_at",
+          "report"
+        ],
+        "title": "Simulation"
+      },
+      "SimulationCreate": {
+        "properties": {
+          "node_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{2,63}$",
+            "title": "Node Id"
+          },
+          "alias": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alias"
+          },
+          "device_type_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{2,63}$",
+            "title": "Device Type Id"
+          },
+          "device_type_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Device Type Version"
+          },
+          "config": {
+            "$ref": "#/components/schemas/SimConfig"
+          },
+          "start": {
+            "type": "boolean",
+            "title": "Start",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "node_id",
+          "device_type_id",
+          "device_type_version",
+          "config"
+        ],
+        "title": "SimulationCreate"
+      },
+      "SimulationPreviewField": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "numeric": {
+            "type": "boolean",
+            "title": "Numeric"
+          },
+          "nullable": {
+            "type": "boolean",
+            "title": "Nullable"
+          },
+          "minimum": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minimum"
+          },
+          "maximum": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maximum"
+          },
+          "required": {
+            "type": "boolean",
+            "title": "Required"
+          },
+          "enum": {
+            "anyOf": [
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enum"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "numeric",
+          "nullable",
+          "minimum",
+          "maximum",
+          "required",
+          "enum"
+        ],
+        "title": "SimulationPreviewField"
+      },
+      "SimulationReport": {
+        "properties": {
+          "state": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "running",
+                  "stopped",
+                  "error"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State"
+          },
+          "config_revision": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Config Revision"
+          },
+          "boot_counter": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Boot Counter"
+          },
+          "sample_sequence": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sample Sequence"
+          },
+          "published": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published"
+          },
+          "pending": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pending"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "reported_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reported At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "state",
+          "config_revision",
+          "boot_counter",
+          "sample_sequence",
+          "published",
+          "pending",
+          "error",
+          "reported_at"
+        ],
+        "title": "SimulationReport"
+      },
+      "SimulationUpdate": {
+        "properties": {
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Revision"
+          },
+          "config": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SimConfig"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "desired_state": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "running",
+                  "stopped"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Desired State"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_revision"
+        ],
+        "title": "SimulationUpdate"
+      },
+      "Snippet": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "platforms": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Platforms"
+          },
+          "language": {
+            "type": "string",
+            "title": "Language"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Notes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "platforms",
+          "language",
+          "filename",
+          "code",
+          "notes"
+        ],
+        "title": "Snippet"
       },
       "SortOrder": {
         "type": "string",
@@ -6030,6 +10852,35 @@
           "name"
         ],
         "title": "TenantUpdate"
+      },
+      "Threshold": {
+        "properties": {
+          "value": {
+            "type": "number",
+            "title": "Value"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Label",
+            "default": ""
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "upper",
+              "lower"
+            ],
+            "title": "Kind",
+            "default": "upper"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "value"
+        ],
+        "title": "Threshold"
       },
       "TimeAxis": {
         "type": "string",
@@ -6195,6 +11046,135 @@
           "REJECTED"
         ],
         "title": "ValidationStatus"
+      },
+      "XYField": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "path",
+          "unit"
+        ],
+        "title": "XYField"
+      },
+      "XYSeries": {
+        "properties": {
+          "node_id": {
+            "type": "string",
+            "title": "Node Id"
+          },
+          "x": {
+            "$ref": "#/components/schemas/XYField"
+          },
+          "y": {
+            "$ref": "#/components/schemas/XYField"
+          },
+          "time_basis": {
+            "type": "string",
+            "title": "Time Basis"
+          },
+          "total_pairs": {
+            "type": "integer",
+            "title": "Total Pairs",
+            "description": "Observaciones con X e Y numéricos en el rango"
+          },
+          "incomplete": {
+            "type": "integer",
+            "title": "Incomplete",
+            "description": "Observaciones del rango sin X o sin Y numérico"
+          },
+          "reduced": {
+            "type": "boolean",
+            "title": "Reduced",
+            "description": "True si se aplicó la reducción por rejilla"
+          },
+          "reduction": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reduction",
+            "description": "'grid': una observación real por celda de la rejilla, sin interpolar"
+          },
+          "grid": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grid",
+            "description": "Celdas por eje de la rejilla, si se redujo"
+          },
+          "points": {
+            "items": {
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "type": "array",
+              "maxItems": 7,
+              "minItems": 7
+            },
+            "type": "array",
+            "title": "Points",
+            "description": "[x, y, boot_counter, sample_sequence, observation_id, t_ms, observaciones_en_la_celda]"
+          }
+        },
+        "type": "object",
+        "required": [
+          "node_id",
+          "x",
+          "y",
+          "time_basis",
+          "total_pairs",
+          "incomplete",
+          "reduced",
+          "reduction",
+          "grid",
+          "points"
+        ],
+        "title": "XYSeries"
       },
       "app__queries__schemas__AuditEvent": {
         "properties": {

@@ -23,6 +23,7 @@ x-servicios: &servicios
     PG_ADMIN_URL: postgresql://iot_demo:iot_demo_solo_local@127.0.0.1:5432/iot_demo
     WORKER_DB_PASSWORD: worker_demo_solo_local
     API_DB_PASSWORD: api_demo_solo_local
+    SIMULATOR_DB_PASSWORD: simulador_demo_solo_local
     DEMO_ADMIN_EMAIL: demo@lab.example.org
     IOT_API_BOOTSTRAP_PASSWORD: demo-metrologia
     IOT_API_DATABASE_URL: postgresql://iot_api_demo:api_demo_solo_local@127.0.0.1:5432/iot_demo
@@ -114,6 +115,25 @@ services:
       worker: { condition: service_started }
       api: { condition: service_started }
 
+  # Nodos simulados creados desde la interfaz (pantalla Simulador). Lee simulated_nodes y
+  # publica por MQTT al mismo broker; ver simulator/README.md.
+  simulador-ui:
+    <<: *servicios
+    command: ["python", "-m", "simulator"]
+    environment:
+      SIM_DATABASE_URL: postgresql://iot_simulator_demo:simulador_demo_solo_local@127.0.0.1:5432/iot_demo
+      SIM_MQTT_HOST: 127.0.0.1
+      SIM_MQTT_PORT: "1883"
+      SIM_MQTT_TLS: "false"
+      SIM_STATE_DIR: /var/lib/iot-simulator
+      SIM_BENCH_DIR: /app/worker
+    volumes:
+      - simulador-ui-estado:/var/lib/iot-simulator
+    depends_on:
+      preparar: { condition: service_completed_successfully }
+      mosquitto: { condition: service_started }
+    restart: unless-stopped
+
   web:
     build:
       context: ../..
@@ -134,3 +154,4 @@ volumes:
   postgres-data:
   mosquitto-data:
   simulador-estado:
+  simulador-ui-estado:

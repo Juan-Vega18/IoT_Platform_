@@ -1,4 +1,4 @@
-"""ADR-008: un lote guarda exactamente lo mismo que los mensajes uno a uno."""
+"""ADR-009: un lote guarda exactamente lo mismo que los mensajes uno a uno."""
 
 from dataclasses import replace
 from itertools import product

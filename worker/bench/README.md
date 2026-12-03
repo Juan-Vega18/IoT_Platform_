@@ -42,7 +42,7 @@ escenarios nuevos. El informe JSON es la función de aptitud de las variantes �
 | `classification` | — | Inyecta GAP, OUT_OF_ORDER, DUPLICATED, IDENTITY_CONFLICT y un reinicio |
 | `saturation` | — | Carga ofrecida mayor que la capacidad; mide msg/s por réplica |
 
-## Modo de suscripción (ADR-008)
+## Modo de suscripción (ADR-009)
 
 `--subscription-mode exclusive` (por defecto) arranca el worker con
 `MQTT_SUBSCRIPTION_MODE=exclusive`: suscripción normal y una sola réplica

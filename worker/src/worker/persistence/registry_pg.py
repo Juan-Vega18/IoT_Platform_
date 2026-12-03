@@ -22,7 +22,7 @@ class PgRegistry:
         reuse_connection: bool = False,
     ) -> None:
         self._connect = conn_factory
-        # ADR-008: una conexión persistente (autocommit) en vez de una por consulta.
+        # ADR-009: una conexión persistente (autocommit) en vez de una por consulta.
         self._reuse = reuse_connection
         self._conn: psycopg.Connection | None = None
         self._ttl = ttl_seconds

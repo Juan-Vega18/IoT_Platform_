@@ -1,8 +1,8 @@
-# ADR-009: Capacidad sostenida de 500 msg/s por réplica
+# ADR-010: Capacidad sostenida de 500 msg/s por réplica
 
 - **Estado:** Aceptado
 - **Fecha:** 2026-12-03
-- **Complementa:** [ADR-004](ADR-004-esquema-postgresql.md) (objetivo de 500 msg/s), [ADR-008](ADR-008-suscripcion-exclusiva-y-lotes.md) (lotes por transacción y modo exclusivo).
+- **Complementa:** [ADR-004](ADR-004-esquema-postgresql.md) (objetivo de 500 msg/s), [ADR-009](ADR-009-suscripcion-exclusiva-y-lotes.md) (lotes por transacción y modo exclusivo).
 - **Evidencia:** [T2.8b, reinicio del broker y capacidad](../../resultados/T2.8b-reinicio-broker-y-capacidad.md), sección "Qué limita ahora".
 
 ## Contexto
@@ -17,7 +17,7 @@ T2.8b midió 482 msg/s de media por réplica (448 a 516, 5 ejecuciones) frente a
 | **2. Confirmar por tramos (COMMIT y ACK cada N mensajes)** | Reduce el tamaño de la transacción y permite soltar antes parte del lote; puede bajar latencia y presión en BD. | **ACK solo tras COMMIT y en orden**: un tramo confirmado no puede deshacerse si falla el siguiente; un fallo a mitad obliga a reentrega parcial y complica la atomicidad del lote. Alto riesgo si no se delimita con cuidado. |
 | **3. Encadenar transacciones en pipeline en la misma conexión** | Aprovecha el tiempo de espera de PostgreSQL enviando la siguiente transacción sin cortar el ciclo de ida y vuelta. | **ACK solo tras COMMIT y en orden**: el ACK de cada lote debe esperar el COMMIT de ese mismo lote; el pipeline no puede confirmar fuera de orden. **Clasificación** y **auditoría** se preservan si cada transacción mantiene sus cerrojos y orden. |
 | **4. Subir `max_inflight` del broker** | Rompe el techo de 100 mensajes en vuelo que impone Mosquitto y permite lotes o ventanas mayores. | **ACK solo tras COMMIT y en orden**: más mensajes en vuelo aumentan la ventana de reentrega ante caída. No toca **identidad**, **clasificación**, **payload crudo** ni **auditoría**, pero depende de configuración del broker (en HiveMQ Cloud puede no ser controlable). |
-| **5. Más réplicas repartidas por tenant** | Escala la capacidad total sin exigir más rendimiento a una réplica; ya previsto por ADR-008. | **Identidad** `(node_id, boot_counter, sample_sequence)`: el reparto debe garantizar que un nodo no quede atendido por dos grupos. **ACK tras COMMIT**, **clasificación**, **payload crudo** y **auditoría** se conservan si cada grupo mantiene sesión exclusiva y cerrojo propios. |
+| **5. Más réplicas repartidas por tenant** | Escala la capacidad total sin exigir más rendimiento a una réplica; ya previsto por ADR-009. | **Identidad** `(node_id, boot_counter, sample_sequence)`: el reparto debe garantizar que un nodo no quede atendido por dos grupos. **ACK tras COMMIT**, **clasificación**, **payload crudo** y **auditoría** se conservan si cada grupo mantiene sesión exclusiva y cerrojo propios. |
 
 ## Decisión
 
@@ -46,7 +46,7 @@ opción 4 por ahora.
    confirmados no se deshacen y la idempotencia absorbe la reentrega parcial.
 
 3. **Ajustes nuevos por defecto:** `INGEST_SET_FLUSH=true` e
-   `INGEST_ACK_CHUNK=75`. El resto de valores de ADR-008 se mantienen.
+   `INGEST_ACK_CHUNK=75`. El resto de valores de ADR-009 se mantienen.
 
 4. **Opciones descartadas por ahora:**
    - **Opción 3 (encadenar transacciones en pipeline):** por complejidad y
@@ -59,7 +59,7 @@ opción 4 por ahora.
 
 Medido en una Mac Apple M1 (8 núcleos, 8 GB; Docker Desktop con 8 vCPU y 4 GB)
 con el escenario `saturation` (50 nodos a 20 Hz, 60 s, una réplica, modo
-exclusivo): de **611,49 msg/s** antes (rama de ADR-008) a **733,62** y
+exclusivo): de **611,49 msg/s** antes (rama de ADR-009) a **733,62** y
 **691,17 msg/s** después, ambos PASS, sin pérdidas y con clasificación igual al
 oráculo. La media después es **712 msg/s (+16 %)**. El detalle, la validación
 (333 pruebas en verde, 1 xfail ya existente, ruff y mypy limpios) y el entorno
@@ -73,7 +73,7 @@ de producción y con HiveMQ Cloud.
 ## Consecuencias
 
 - La capacidad de una réplica supera los 500 msg/s de ADR-004 en el entorno
-  medido, con margen; el escalado sigue siendo por tenant (ADR-008).
+  medido, con margen; el escalado sigue siendo por tenant (ADR-009).
 - La atomicidad pasa a ser **por tramo**, no por lote completo: un fallo después
   de confirmar un tramo deja ese tramo persistido y confirmado, y el resto se
   reentrega. Es aceptable porque la identidad es única y los duplicados se

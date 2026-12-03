@@ -43,7 +43,7 @@ class Settings(BaseSettings):
     mqtt_client_id: str = Field(pattern=r"^[A-Za-z0-9_-]{1,64}$")
     mqtt_session_expiry_seconds: int = Field(default=604800, ge=1, le=4294967295)
     mqtt_shared_group: str = "ingesta"
-    # ADR-008: "exclusive" usa una suscripción normal, que el broker restaura con
+    # ADR-009: "exclusive" usa una suscripción normal, que el broker restaura con
     # la sesión tras reiniciarse, y una sola réplica activa (cerrojo en PostgreSQL).
     # "shared" es el modo $share de ADR-001; Mosquitto lo pierde al reiniciarse.
     mqtt_subscription_mode: Literal["exclusive", "shared"] = "exclusive"
@@ -61,7 +61,7 @@ class Settings(BaseSettings):
     db_lock_timeout_ms: int = Field(default=15000, ge=1, le=2147483647)
     db_statement_timeout_ms: int = Field(default=30000, ge=1, le=2147483647)
 
-    # Máximo del lote (ADR-008). Solo agrupa lo que ya espera en la cola
+    # Mensajes por transacción (ADR-009). Solo agrupa lo que ya espera en la cola
     # local; el ACK de cada uno sigue después del COMMIT y en orden.
     ingest_batch_max: int = Field(default=100, ge=1, le=1000)
     # Tope adicional por COMMIT para devolver crédito antes al broker (0 = sin tope adicional).
