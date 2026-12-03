@@ -6,6 +6,9 @@ import { Icon, Mark } from './Icon'
 
 const links = [
   { to: '/nodos', label: 'Nodos' },
+  { to: '/graficas', label: 'Gráficas' },
+  { to: '/consultas', label: 'Consultas' },
+  { to: '/en-vivo', label: 'En vivo' },
   { to: '/integridad', label: 'Integridad' },
   { to: '/evidencia', label: 'Evidencia cruda' },
   { to: '/tipos', label: 'Tipos de dispositivo' },

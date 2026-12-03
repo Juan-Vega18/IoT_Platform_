@@ -26,7 +26,6 @@ class SeriesRef(BaseModel):
     node_id: str
     field: str
     label: str | None = Field(default=None, max_length=60)
-    axis: Literal["y", "y2"] = "y"
 
     @field_validator("node_id")
     @classmethod

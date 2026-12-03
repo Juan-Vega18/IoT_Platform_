@@ -7976,15 +7976,6 @@
               }
             ],
             "title": "Label"
-          },
-          "axis": {
-            "type": "string",
-            "enum": [
-              "y",
-              "y2"
-            ],
-            "title": "Axis",
-            "default": "y"
           }
         },
         "additionalProperties": false,
