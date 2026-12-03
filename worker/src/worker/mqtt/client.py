@@ -68,6 +68,10 @@ class IngestClient:
         self._handler = handler
         # Lote = mensajes ya en la cola local; nunca se espera a llenarlo.
         self._batch_max = batch_max if hasattr(handler, "handle_batch") else 1
+        # Cada tramo usa el mismo COMMIT y ACK en FIFO. El broker puede reponer
+        # crédito mientras se escribe el siguiente, con transacciones independientes.
+        if settings.ingest_ack_chunk:
+            self._batch_max = min(self._batch_max, settings.ingest_ack_chunk)
         self._events = events
         self._on_stopped = on_stopped
         self._backoff_initial = backoff_initial

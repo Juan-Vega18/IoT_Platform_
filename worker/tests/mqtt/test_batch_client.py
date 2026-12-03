@@ -72,6 +72,29 @@ def test_lote_fallido_no_confirma_ninguno(transport, settings_factory):  # noqa:
     assert [call.args for call in transport.ack.call_args_list] == [(1, 1)]
 
 
+def test_tramo_fallido_conserva_solo_los_ack_de_los_commits_previos(
+    transport, settings_factory,  # noqa: F811
+):
+    handler = BatchHandler(transport, fail_on=6)
+    ingest = IngestClient(
+        settings_factory(ingest_ack_chunk=3), handler, batch_max=10, backoff_initial=0.01,
+    )
+    ingest.start()
+    try:
+        connect(transport)
+        receive(transport, 1)
+        assert handler.entered.wait(3)
+        for mid in range(2, 9):
+            receive(transport, mid)
+        handler.release.set()
+        wait_for(lambda: transport.loop_start.call_count == 2, "reconexión tras el tramo fallido")
+    finally:
+        ingest.stop()
+    assert handler.batches == [[1], [2, 3, 4], [5, 6, 7]]
+    assert handler.acks_seen == [0, 1, 4]
+    assert [call.args for call in transport.ack.call_args_list] == [(mid, 1) for mid in range(1, 5)]
+
+
 def test_lote_maximo(transport, settings_factory):  # noqa: F811
     handler = BatchHandler(transport)
     ingest = IngestClient(settings_factory(), handler, batch_max=2)

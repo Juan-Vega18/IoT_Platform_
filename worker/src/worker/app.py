@@ -47,6 +47,7 @@ def _build(settings: Settings, conninfo: str) -> tuple[IngestClient, IngestRepos
         combine_inserts=settings.ingest_combine_inserts,
         batch_classify=settings.ingest_batch_classify,
         pipeline=settings.ingest_pipeline,
+        set_flush=settings.ingest_set_flush,
     )
     # El repositorio serializa las transacciones de ingesta y del hilo de red.
     client = IngestClient(

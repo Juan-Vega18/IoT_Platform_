@@ -26,7 +26,7 @@ services:
     ports:
       - "127.0.0.1:${BENCH_MQTT_PORT:-19001}:1883"
     volumes:
-      - ./mosquitto.bench.conf:/mosquitto/config/mosquitto.conf:ro
+      - "${BENCH_MOSQUITTO_CONF:-./mosquitto.bench.conf}:/mosquitto/config/mosquitto.conf:ro"
       - mosquitto-data:/mosquitto/data
 
 volumes:

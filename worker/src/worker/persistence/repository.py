@@ -356,18 +356,26 @@ _INSERT_RAW_AND_OBSERVATION = """WITH raw AS (
    FROM raw
    RETURNING first_raw_message_id, observation_id"""
 _LINK_RAW = "UPDATE raw_messages SET observation_id = %s WHERE raw_message_id = %s"
-_UPSERT_STATE = """INSERT INTO node_state AS s (
-               node_id, last_boot_counter, last_sample_sequence, last_seen_at, last_observation_id)
-           VALUES (%s,%s,%s,%s,%s)
+_LINK_RAW_SET = """UPDATE raw_messages AS r SET observation_id = links.observation_id
+           FROM unnest(%s::bigint[], %s::bigint[]) AS links(observation_id, raw_message_id)
+           WHERE r.raw_message_id = links.raw_message_id"""
+_INSERT_STATE = """INSERT INTO node_state AS s (
+               node_id, last_boot_counter, last_sample_sequence, last_seen_at,
+               last_observation_id)"""
+_UPDATE_STATE = """
            ON CONFLICT (node_id) DO UPDATE SET
                last_boot_counter = excluded.last_boot_counter,
                last_sample_sequence = excluded.last_sample_sequence,
                last_seen_at = excluded.last_seen_at,
-               last_observation_id = excluded.last_observation_id
+               last_observation_id = excluded.last_observation_id"""
+_UPSERT_STATE = _INSERT_STATE + " VALUES (%s,%s,%s,%s,%s)" + _UPDATE_STATE + """
            WHERE (s.last_boot_counter = excluded.last_boot_counter
                   AND s.last_sample_sequence < excluded.last_sample_sequence)
               OR (s.last_boot_counter <> excluded.last_boot_counter AND %s = 'LIVE')
               OR s.last_boot_counter < excluded.last_boot_counter"""
+_UPSERT_STATE_SET = _INSERT_STATE + """
+           SELECT * FROM unnest(%s::text[], %s::bigint[], %s::bigint[],
+                                %s::timestamptz[], %s::bigint[])""" + _UPDATE_STATE
 
 
 @dataclass
@@ -378,16 +386,48 @@ class _Deferred:
     """
 
     links: list[tuple[int, int]] = field(default_factory=list)
-    states: list[tuple[Any, ...]] = field(default_factory=list)
+    states: list[tuple[str, int, int, datetime, int, str]] = field(default_factory=list)
     audits: list[tuple[Any, ...]] = field(default_factory=list)
 
-    def flush(self, cur: psycopg.Cursor) -> None:
+    def flush(self, cur: psycopg.Cursor, *, set_flush: bool) -> None:
+        if set_flush:
+            if self.links:
+                cur.execute(_LINK_RAW_SET, tuple(map(list, zip(*self.links, strict=True))))
+            if self.states:
+                self._flush_states(cur)
+            if self.audits:
+                cur.execute(_INSERT_AUDIT_SET, tuple(map(list, zip(*self.audits, strict=True))))
+            return
         if self.links:
             cur.executemany(_LINK_RAW, self.links)
         if self.states:
             cur.executemany(_UPSERT_STATE, self.states)
         if self.audits:
             cur.executemany(_INSERT_AUDIT, self.audits)
+
+    def _flush_states(self, cur: psycopg.Cursor) -> None:
+        # Todos los cerrojos por nodo ya están tomados. Reproduce _UPSERT_STATE
+        # en orden: un LIVE de otro boot puede hacer retroceder la proyección.
+        nodes = list({row[0] for row in self.states})
+        cur.execute(
+            """SELECT node_id, last_boot_counter, last_sample_sequence
+               FROM node_state WHERE node_id = ANY(%s)""",
+            (nodes,),
+        )
+        current = {node: (boot, seq) for node, boot, seq in cur.fetchall()}
+        changed: dict[str, tuple[str, int, int, datetime, int]] = {}
+        for node, boot, seq, received_at, obs_id, delivery in self.states:
+            previous = current.get(node)
+            if previous is not None:
+                last_boot, last_seq = previous
+                if boot == last_boot and seq <= last_seq:
+                    continue
+                if boot < last_boot and delivery != "LIVE":
+                    continue
+            current[node] = (boot, seq)
+            changed[node] = (node, boot, seq, received_at, obs_id)
+        if changed:
+            cur.execute(_UPSERT_STATE_SET, tuple(map(list, zip(*changed.values(), strict=True))))
 
 
 def _audit(
@@ -409,9 +449,15 @@ def _audit(
         cur.execute(_INSERT_AUDIT, params)
 
 
-_INSERT_AUDIT = """INSERT INTO audit_events (actor_type, actor_id, event_type, severity, details,
-                                     tenant_id, node_id, raw_message_id, observation_id)
-           VALUES ('worker',%s,%s,%s,%s,%s,%s,%s,%s)"""
+_AUDIT_COLUMNS = """INSERT INTO audit_events (actor_type, actor_id, event_type, severity, details,
+                                     tenant_id, node_id, raw_message_id, observation_id)"""
+_INSERT_AUDIT = _AUDIT_COLUMNS + " VALUES ('worker',%s,%s,%s,%s,%s,%s,%s,%s)"
+_INSERT_AUDIT_SET = _AUDIT_COLUMNS + """
+           SELECT 'worker', actor, event, severity, details, tenant, node, raw_id, obs_id
+           FROM unnest(%s::text[], %s::text[], %s::text[], %s::jsonb[], %s::text[],
+                       %s::text[], %s::bigint[], %s::bigint[]) WITH ORDINALITY
+                AS events(actor, event, severity, details, tenant, node, raw_id, obs_id, pos)
+           ORDER BY pos"""
 
 
 def _raw_counter(value: int | None) -> int | None:
@@ -462,8 +508,10 @@ class IngestRepository:
         combine_inserts: bool = False,
         batch_classify: bool = False,
         pipeline: bool = False,
+        set_flush: bool = False,
     ) -> None:
         self._pipeline = pipeline
+        self._set_flush = set_flush
         self._batch_classify = batch_classify
         self._combine_inserts = combine_inserts
         self._conninfo = conninfo
@@ -544,7 +592,7 @@ class IngestRepository:
                         nodes.append(item.node)
                 self._write_all(cur, prepared, deferred, state)
             if deferred is not None:
-                deferred.flush(cur)
+                deferred.flush(cur, set_flush=self._set_flush)
 
     def _executor(self) -> ThreadPoolExecutor:
         if self._pool is None:
@@ -566,7 +614,7 @@ class IngestRepository:
                 state.load(cur, _identities(prepared))
             self._write_all(cur, prepared, deferred, state)
             if deferred is not None:
-                deferred.flush(cur)
+                deferred.flush(cur, set_flush=self._set_flush)
 
     def _prepare(self, msg: ReceivedMessage) -> "_Prepared":
         registry = _ValidationRegistry(self._registry)
