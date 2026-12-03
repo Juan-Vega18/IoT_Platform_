@@ -858,6 +858,211 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tenants/{tenant_id}/nodes/onboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Onboard Node
+         * @description Registra el nodo, su ficha v1 (y su foto) y emite la credencial MQTT, todo en una
+         *     transacción. La contraseña se entrega una sola vez.
+         */
+        post: operations["onboard_node_api_v1_tenants__tenant_id__nodes_onboard_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/nodes/{node_id}/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Profile */
+        get: operations["get_profile_api_v1_nodes__node_id__profile_get"];
+        /**
+         * Update Profile
+         * @description Publica una versión nueva de la ficha. Las anteriores no cambian nunca.
+         */
+        put: operations["update_profile_api_v1_nodes__node_id__profile_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/nodes/{node_id}/profile/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Profile Versions
+         * @description Todas las versiones de la ficha, de la más reciente a la primera.
+         */
+        get: operations["list_profile_versions_api_v1_nodes__node_id__profile_versions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/nodes/{node_id}/photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Photos */
+        get: operations["list_photos_api_v1_nodes__node_id__photos_get"];
+        put?: never;
+        /**
+         * Upload Photo
+         * @description Sube una foto (JPEG, PNG o WebP, máx. 2 MiB) como cuerpo binario. Para usarla en la
+         *     ficha, publica una versión nueva con su ``photo_id``.
+         */
+        post: operations["upload_photo_api_v1_nodes__node_id__photos_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/nodes/{node_id}/photos/{photo_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Photo */
+        get: operations["get_photo_api_v1_nodes__node_id__photos__photo_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/nodes/{node_id}/onboarding-kit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Onboarding Kit
+         * @description Topic, JSON de ejemplo y fragmentos de código. Nunca incluye la contraseña.
+         */
+        get: operations["onboarding_kit_api_v1_nodes__node_id__onboarding_kit_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/nodes/{node_id}/contract-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check Contract
+         * @description ¿Aceptaría el worker este mensaje y cómo lo clasificaría? No guarda nada.
+         */
+        post: operations["check_contract_api_v1_nodes__node_id__contract_check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/device-types/{device_type_id}/versions/{version}/fields": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Device Type Fields
+         * @description Campos de ``data`` del tipo, con rango y si admiten null (simulador y asistente).
+         */
+        get: operations["device_type_fields_api_v1_device_types__device_type_id__versions__version__fields_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenant_id}/simulations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Simulations */
+        get: operations["list_simulations_api_v1_tenants__tenant_id__simulations_get"];
+        put?: never;
+        /**
+         * Create Simulation
+         * @description Registra un nodo nuevo marcado como simulado y guarda su configuración. El servicio
+         *     ``simulator/`` lo arranca y publica por MQTT al broker real.
+         */
+        post: operations["create_simulation_api_v1_tenants__tenant_id__simulations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/simulations/{node_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Simulation */
+        get: operations["get_simulation_api_v1_simulations__node_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Simulation
+         * @description Arranca, detiene o cambia la configuración (cada cambio sube ``config_revision`` y el
+         *     simulador reinicia el nodo: nuevo ``boot_counter``, como un nodo real reprogramado).
+         */
+        patch: operations["update_simulation_api_v1_simulations__node_id__patch"];
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -1029,6 +1234,15 @@ export interface components {
                 [key: string]: number;
             };
         };
+        /** BrokerInfo */
+        BrokerInfo: {
+            /** Host */
+            host: string;
+            /** Port */
+            port: number;
+            /** Tls */
+            tls: boolean;
+        };
         /** ChangePasswordRequest */
         ChangePasswordRequest: {
             /** Current Password */
@@ -1147,6 +1361,22 @@ export interface components {
              */
             revision: number;
         };
+        /** CheckFinding */
+        CheckFinding: {
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "error" | "warning" | "info" | "ok";
+            /** Code */
+            code: string;
+            /** Path */
+            path?: string | null;
+            /** Message */
+            message: string;
+            /** Hint */
+            hint?: string | null;
+        };
         /**
          * Classification
          * @enum {string}
@@ -1173,6 +1403,69 @@ export interface components {
          * @enum {string}
          */
         ConditionOp: "lt" | "lte" | "gt" | "gte" | "eq" | "ne" | "between" | "is_null" | "is_number";
+        /** Connectivity */
+        Connectivity: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "wifi" | "ethernet" | "cellular" | "lora" | "nbiot" | "other";
+            /**
+             * Network Quality
+             * @description stable = red estable; intermittent = cortes esperados
+             * @default unknown
+             * @enum {string}
+             */
+            network_quality: "stable" | "intermittent" | "unknown";
+            /**
+             * Network Name
+             * @description SSID o APN, sin contraseña (la ficha nunca guarda secretos)
+             */
+            network_name?: string | null;
+            /** Expected Rssi Dbm */
+            expected_rssi_dbm?: number | null;
+            /** Notes */
+            notes?: string | null;
+        };
+        /** ContractCheckIn */
+        ContractCheckIn: {
+            /** Payload */
+            payload: string;
+            /**
+             * Topic
+             * @description Por defecto, el topic de telemetría del nodo
+             */
+            topic?: string | null;
+        };
+        /** ContractCheckResult */
+        ContractCheckResult: {
+            /**
+             * Accepted
+             * @description Lo aceptaría el worker (validation_status = ACCEPTED)
+             */
+            accepted: boolean;
+            /** Rejection Code */
+            rejection_code: string | null;
+            /** Topic */
+            topic: string;
+            /** Message Type */
+            message_type?: string | null;
+            /** Identity */
+            identity?: {
+                [key: string]: number | string;
+            } | null;
+            /** Time Quality */
+            time_quality?: string | null;
+            /**
+             * Predicted Classification
+             * @description NEW, DUPLICATED, IDENTITY_CONFLICT, GAP u OUT_OF_ORDER según lo ya guardado
+             */
+            predicted_classification?: string | null;
+            /** Findings */
+            findings: components["schemas"]["CheckFinding"][];
+            /** Observation Sha256 */
+            observation_sha256?: string | null;
+        };
         /** CredentialRevoke */
         CredentialRevoke: {
             /** Reason */
@@ -1323,6 +1616,15 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /** DeviceTypeFields */
+        DeviceTypeFields: {
+            /** Device Type Id */
+            device_type_id: string;
+            /** Version */
+            version: number;
+            /** Fields */
+            fields: components["schemas"]["SimulationPreviewField"][];
+        };
         /**
          * ExportFormat
          * @enum {string}
@@ -1377,6 +1679,35 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** Hardware */
+        Hardware: {
+            /**
+             * Platform
+             * @description Familia del microcontrolador o placa
+             * @enum {string}
+             */
+            platform: "esp32" | "esp8266" | "raspberry-pi" | "arduino" | "stm32" | "rp2040" | "simulated" | "other";
+            /**
+             * Board
+             * @description Placa concreta, p. ej. ESP32-DevKitC V4
+             */
+            board?: string | null;
+            /**
+             * Mcu Model
+             * @description Módulo o chip, p. ej. ESP32-WROOM-32E
+             */
+            mcu_model?: string | null;
+            /**
+             * Mcu Revision
+             * @description Revisión del silicio o de la placa
+             */
+            mcu_revision?: string | null;
+            /**
+             * Firmware Version
+             * @description Versión esperada; se compara con node.firmware de cada mensaje
+             */
+            firmware_version?: string | null;
+        };
         /** IntegrityReport */
         IntegrityReport: {
             /** Node Id */
@@ -1420,6 +1751,21 @@ export interface components {
             rejected: number;
             /** Boots */
             boots: number;
+        };
+        /** Location */
+        Location: {
+            /** Site */
+            site?: string | null;
+            /** Room */
+            room?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Latitude */
+            latitude?: number | null;
+            /** Longitude */
+            longitude?: number | null;
+            /** Elevation M */
+            elevation_m?: number | null;
         };
         /** LoginRequest */
         LoginRequest: {
@@ -1632,6 +1978,85 @@ export interface components {
             boot_regressions_total: number;
             /** Time Quality Last */
             time_quality_last: ("SYNCED" | "UNSYNCED" | "NO_DEVICE_TIME") | null;
+        };
+        /** NodeOnboard */
+        NodeOnboard: {
+            node: components["schemas"]["NodeCreate"];
+            profile: components["schemas"]["NodeProfileIn"];
+            photo?: components["schemas"]["PhotoIn"] | null;
+        };
+        /** NodeOnboarded */
+        NodeOnboarded: {
+            node: components["schemas"]["Node"];
+            /** @description Se muestra UNA vez; la API solo guarda el hash */
+            mqtt: components["schemas"]["MqttSecret"];
+            profile: components["schemas"]["NodeProfile"];
+        };
+        /** NodeProfile */
+        NodeProfile: {
+            /** Node Id */
+            node_id: string;
+            /** Version */
+            version: number;
+            profile: components["schemas"]["NodeProfileIn"];
+            /** Profile Sha256 */
+            profile_sha256: string;
+            /** Photo Id */
+            photo_id: number | null;
+            /** Change Note */
+            change_note: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By */
+            created_by: number;
+            /** Created By Email */
+            created_by_email?: string | null;
+        };
+        /**
+         * NodeProfileIn
+         * @description Ficha técnica del nodo. Cada cambio crea una versión nueva y auditada.
+         */
+        NodeProfileIn: {
+            /**
+             * Profile Schema
+             * @default 1
+             * @constant
+             */
+            profile_schema: 1;
+            hardware: components["schemas"]["Hardware"];
+            /** Sensors */
+            sensors?: components["schemas"]["Sensor"][];
+            location?: components["schemas"]["Location"];
+            connectivity: components["schemas"]["Connectivity"];
+            power?: components["schemas"]["Power"];
+            sampling?: components["schemas"]["SamplingPlan"];
+            /** Notes */
+            notes?: string | null;
+        };
+        /** NodeProfileUpdate */
+        NodeProfileUpdate: {
+            profile: components["schemas"]["NodeProfileIn"];
+            /**
+             * Expected Version
+             * @description Versión que editaste (0 si no había ficha); si cambió, 409
+             */
+            expected_version: number;
+            /**
+             * Photo Id
+             * @description Foto ya subida de este nodo
+             */
+            photo_id?: number | null;
+            /**
+             * Keep Photo
+             * @description Conservar la foto de la versión anterior
+             * @default true
+             */
+            keep_photo: boolean;
+            /** Change Note */
+            change_note?: string | null;
         };
         /** NodeRetire */
         NodeRetire: {
@@ -1848,6 +2273,45 @@ export interface components {
             /** Limit */
             limit: number;
         };
+        /** OnboardingKit */
+        OnboardingKit: {
+            /** Node Id */
+            node_id: string;
+            /** Tenant Id */
+            tenant_id: string;
+            /** Client Id */
+            client_id: string;
+            /** Username */
+            username: string;
+            /**
+             * Password Placeholder
+             * @description Marcador de la contraseña en los fragmentos; la interfaz lo sustituye por la contraseña recién emitida (que nunca vuelve a salir de la API)
+             */
+            password_placeholder: string;
+            broker: components["schemas"]["BrokerInfo"];
+            /** Topic */
+            topic: string;
+            /** Status Topic */
+            status_topic: string;
+            /** Initial Boot Counter */
+            initial_boot_counter: number;
+            /** Device Type Id */
+            device_type_id: string;
+            /** Device Type Version */
+            device_type_version: number;
+            /** Example Payload */
+            example_payload: {
+                [key: string]: unknown;
+            };
+            /** Example Status */
+            example_status: {
+                [key: string]: unknown;
+            };
+            /** Rules */
+            rules: string[];
+            /** Snippets */
+            snippets: components["schemas"]["Snippet"][];
+        };
         /** PayloadIntegrity */
         PayloadIntegrity: {
             /** Stored Sha256 */
@@ -1865,6 +2329,51 @@ export interface components {
             computed_size: number;
             /** Size Matches */
             size_matches: boolean;
+        };
+        /** Photo */
+        Photo: {
+            /** Photo Id */
+            photo_id: number;
+            /** Node Id */
+            node_id: string;
+            /** Content Type */
+            content_type: string;
+            /** Size Bytes */
+            size_bytes: number;
+            /** Sha256 */
+            sha256: string;
+            /**
+             * Uploaded At
+             * Format: date-time
+             */
+            uploaded_at: string;
+            /** Uploaded By */
+            uploaded_by: number;
+        };
+        /** PhotoIn */
+        PhotoIn: {
+            /**
+             * Content Type
+             * @enum {string}
+             */
+            content_type: "image/jpeg" | "image/png" | "image/webp";
+            /** Data Base64 */
+            data_base64: string;
+        };
+        /** Power */
+        Power: {
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "mains" | "usb" | "battery" | "solar" | "poe" | "other";
+            /** Battery Capacity Mah */
+            battery_capacity_mah?: number | null;
+            /**
+             * Has Backup
+             * @default false
+             */
+            has_backup: boolean;
         };
         /**
          * Problem
@@ -2172,6 +2681,32 @@ export interface components {
             /** Last Seconds */
             last_seconds: number;
         };
+        /** SamplingPlan */
+        SamplingPlan: {
+            /** Period Ms */
+            period_ms?: number | null;
+            /**
+             * Clock Source
+             * @description Fuente de reloj esperada (time.source del contrato)
+             * @default NONE
+             * @enum {string}
+             */
+            clock_source: "NTP" | "GPS" | "RTC" | "ESTIMATED" | "NONE";
+        };
+        /** Sensor */
+        Sensor: {
+            /** Model */
+            model: string;
+            /**
+             * Field
+             * @description Campo de `data` que produce
+             */
+            field?: string | null;
+            /** Unit */
+            unit?: string | null;
+            /** Notes */
+            notes?: string | null;
+        };
         /** Series */
         Series: {
             /** Node Id */
@@ -2283,6 +2818,214 @@ export interface components {
              */
             refresh_expires_at: string;
             user: components["schemas"]["User"];
+        };
+        /**
+         * SimConfig
+         * @description Cómo se comporta el nodo simulado. Lo ejecuta el servicio ``simulator/``.
+         */
+        SimConfig: {
+            /**
+             * Rate Hz
+             * @default 1
+             */
+            rate_hz: number;
+            /**
+             * Time Source
+             * @default NTP
+             * @enum {string}
+             */
+            time_source: "NTP" | "ESTIMATED" | "NONE";
+            /**
+             * Clock Offset S
+             * @default 0
+             */
+            clock_offset_s: number;
+            /** Fields */
+            fields: components["schemas"]["SimField"][];
+            /** Constants */
+            constants?: {
+                [key: string]: string | number | boolean | null;
+            };
+            /** Reboot Every S */
+            reboot_every_s?: number | null;
+            /** Outage Every S */
+            outage_every_s?: number | null;
+            /**
+             * Outage Duration S
+             * @default 20
+             */
+            outage_duration_s: number;
+            /**
+             * Gap Rate
+             * @default 0
+             */
+            gap_rate: number;
+            /**
+             * Duplicate Rate
+             * @default 0
+             */
+            duplicate_rate: number;
+            /**
+             * Firmware
+             * @default sim-1.0
+             */
+            firmware: string;
+            /**
+             * Seed
+             * @default 0
+             */
+            seed: number;
+        };
+        /** SimField */
+        SimField: {
+            /** Name */
+            name: string;
+            /** Base */
+            base: number;
+            /**
+             * Amplitude
+             * @default 0
+             */
+            amplitude: number;
+            /**
+             * Period S
+             * @default 600
+             */
+            period_s: number;
+            /**
+             * Noise Sd
+             * @default 0
+             */
+            noise_sd: number;
+            /**
+             * Null Rate
+             * @default 0
+             */
+            null_rate: number;
+            /**
+             * Decimals
+             * @default 3
+             */
+            decimals: number;
+        };
+        /** Simulation */
+        Simulation: {
+            /** Node Id */
+            node_id: string;
+            /** Tenant Id */
+            tenant_id: string;
+            /** Alias */
+            alias: string | null;
+            /** Device Type Id */
+            device_type_id: string;
+            /** Device Type Version */
+            device_type_version: number;
+            /**
+             * Node Status
+             * @enum {string}
+             */
+            node_status: "active" | "retired";
+            /** Topic */
+            topic: string;
+            config: components["schemas"]["SimConfig"];
+            /** Config Revision */
+            config_revision: number;
+            /**
+             * Desired State
+             * @enum {string}
+             */
+            desired_state: "running" | "stopped";
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            report: components["schemas"]["SimulationReport"];
+            /** Warnings */
+            warnings?: string[];
+        };
+        /** SimulationCreate */
+        SimulationCreate: {
+            /** Node Id */
+            node_id: string;
+            /** Alias */
+            alias?: string | null;
+            /** Device Type Id */
+            device_type_id: string;
+            /** Device Type Version */
+            device_type_version: number;
+            config: components["schemas"]["SimConfig"];
+            /**
+             * Start
+             * @default true
+             */
+            start: boolean;
+        };
+        /** SimulationPreviewField */
+        SimulationPreviewField: {
+            /** Name */
+            name: string;
+            /** Numeric */
+            numeric: boolean;
+            /** Nullable */
+            nullable: boolean;
+            /** Minimum */
+            minimum: number | null;
+            /** Maximum */
+            maximum: number | null;
+            /** Required */
+            required: boolean;
+            /** Enum */
+            enum: unknown[] | null;
+        };
+        /** SimulationReport */
+        SimulationReport: {
+            /** State */
+            state: ("running" | "stopped" | "error") | null;
+            /** Config Revision */
+            config_revision: number | null;
+            /** Boot Counter */
+            boot_counter: number | null;
+            /** Sample Sequence */
+            sample_sequence: number | null;
+            /** Published */
+            published: number | null;
+            /** Pending */
+            pending: number | null;
+            /** Error */
+            error: string | null;
+            /** Reported At */
+            reported_at: string | null;
+        };
+        /** SimulationUpdate */
+        SimulationUpdate: {
+            /** Expected Revision */
+            expected_revision: number;
+            config?: components["schemas"]["SimConfig"] | null;
+            /** Desired State */
+            desired_state?: ("running" | "stopped") | null;
+        };
+        /** Snippet */
+        Snippet: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            /** Platforms */
+            platforms: string[];
+            /** Language */
+            language: string;
+            /** Filename */
+            filename: string;
+            /** Code */
+            code: string;
+            /** Notes */
+            notes: string[];
         };
         /**
          * SortOrder
@@ -2956,7 +3699,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Unprocessable Entity */
+            /** @description Unprocessable Content */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -3170,7 +3913,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Unprocessable Entity */
+            /** @description Unprocessable Content */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -3356,7 +4099,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Unprocessable Entity */
+            /** @description Unprocessable Content */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -3510,7 +4253,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Unprocessable Entity */
+            /** @description Unprocessable Content */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -3621,7 +4364,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Unprocessable Entity */
+            /** @description Unprocessable Content */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -4841,6 +5584,812 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    onboard_node_api_v1_tenants__tenant_id__nodes_onboard_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NodeOnboard"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeOnboarded"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Content Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_profile_api_v1_nodes__node_id__profile_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeProfile"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_profile_api_v1_nodes__node_id__profile_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NodeProfileUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeProfile"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_profile_versions_api_v1_nodes__node_id__profile_versions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeProfile"][];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_photos_api_v1_nodes__node_id__photos_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Photo"][];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_photo_api_v1_nodes__node_id__photos_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "image/jpeg": string;
+                "image/png": string;
+                "image/webp": string;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Photo"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Content Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_photo_api_v1_nodes__node_id__photos__photo_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                node_id: string;
+                photo_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": unknown;
+                    "image/png": unknown;
+                    "image/webp": unknown;
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    onboarding_kit_api_v1_nodes__node_id__onboarding_kit_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnboardingKit"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_contract_api_v1_nodes__node_id__contract_check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContractCheckIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContractCheckResult"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    device_type_fields_api_v1_device_types__device_type_id__versions__version__fields_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                device_type_id: string;
+                version: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceTypeFields"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_simulations_api_v1_tenants__tenant_id__simulations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Simulation"][];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_simulation_api_v1_tenants__tenant_id__simulations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SimulationCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Simulation"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_simulation_api_v1_simulations__node_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Simulation"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_simulation_api_v1_simulations__node_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SimulationUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Simulation"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
                 };
             };
         };

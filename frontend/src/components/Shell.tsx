@@ -12,6 +12,7 @@ const links = [
   { to: '/integridad', label: 'Integridad' },
   { to: '/evidencia', label: 'Evidencia cruda' },
   { to: '/tipos', label: 'Tipos de dispositivo' },
+  { to: '/simulador', label: 'Simulador' },
 ]
 
 type Theme = 'graphite' | 'paper'
