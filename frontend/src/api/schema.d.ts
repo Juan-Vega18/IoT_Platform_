@@ -631,6 +631,233 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/query/observations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Query Observations
+         * @description Observaciones canónicas de varios nodos que cumplen todos los filtros.
+         *
+         *     Es un POST porque la consulta es estructurada (condiciones por campo), pero no
+         *     escribe nada: corre en una transacción de solo lectura. Orden por el reloj elegido y
+         *     ``observation_id``; paginación por cursor atado a la consulta.
+         */
+        post: operations["query_observations_api_v1_query_observations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/query/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Export Query
+         * @description Exporta todas las filas de la consulta (sin paginar) con su procedencia.
+         *
+         *     Cabeceras ``X-Export-Id``, ``X-Export-Sha256`` (del cuerpo completo),
+         *     ``X-Export-Query-Sha256``, ``X-Export-Generated-At`` y ``X-Export-Rows``. En CSV,
+         *     con ``embed_metadata`` (por defecto) el archivo empieza con líneas ``# clave: valor``
+         *     y termina con ``# fin: filas=N``.
+         */
+        post: operations["export_query_api_v1_query_export_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/nodes/{node_id}/xy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Xy
+         * @description Dispersión Y frente a X con los valores de cada observación del rango.
+         */
+        get: operations["get_xy_api_v1_nodes__node_id__xy_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/nodes/{node_id}/marks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Marks
+         * @description Identidades del rango que llegaron repetidas, en conflicto o fuera de orden.
+         *
+         *     El instante es el de la observación canónica (en el reloj pedido), para que la marca
+         *     caiga sobre su punto de la serie.
+         */
+        get: operations["get_marks_api_v1_nodes__node_id__marks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/nodes/{node_id}/live": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Live
+         * @description Observaciones y recepciones nuevas del nodo, en cuanto el worker las confirma.
+         */
+        get: operations["live_api_v1_nodes__node_id__live_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenant_id}/charts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Charts
+         * @description Gráficas del tenant visibles para el usuario (compartidas y propias), recientes primero.
+         */
+        get: operations["list_charts_api_v1_tenants__tenant_id__charts_get"];
+        put?: never;
+        /** Create Chart */
+        post: operations["create_chart_api_v1_tenants__tenant_id__charts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/charts/{chart_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Chart */
+        get: operations["get_chart_api_v1_charts__chart_id__get"];
+        /** Update Chart */
+        put: operations["update_chart_api_v1_charts__chart_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/charts/{chart_id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Archive Chart
+         * @description Archiva la gráfica (no se borra). Desaparece de listados y tableros.
+         */
+        post: operations["archive_chart_api_v1_charts__chart_id__archive_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenant_id}/dashboards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Dashboards */
+        get: operations["list_dashboards_api_v1_tenants__tenant_id__dashboards_get"];
+        put?: never;
+        /** Create Dashboard */
+        post: operations["create_dashboard_api_v1_tenants__tenant_id__dashboards_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dashboards/{dashboard_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Dashboard
+         * @description El tablero con sus gráficas visibles para quien lo abre.
+         */
+        get: operations["get_dashboard_api_v1_dashboards__dashboard_id__get"];
+        /** Update Dashboard */
+        put: operations["update_dashboard_api_v1_dashboards__dashboard_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dashboards/{dashboard_id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Archive Dashboard */
+        post: operations["archive_dashboard_api_v1_dashboards__dashboard_id__archive_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -652,6 +879,24 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AbsoluteRange */
+        AbsoluteRange: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            mode: "absolute";
+            /**
+             * From
+             * Format: date-time
+             */
+            from: string;
+            /**
+             * To
+             * Format: date-time
+             */
+            to: string;
+        };
         /** AggregateBucket */
         AggregateBucket: {
             /** Bucket Start */
@@ -706,6 +951,23 @@ export interface components {
             buckets: components["schemas"]["AggregateBucket"][];
             /** Note */
             note: string;
+        };
+        /** Aggregation */
+        Aggregation: {
+            /**
+             * Mode
+             * @description none: observaciones (reducción min/max si son muchas); mean: media por ventana; band: media con banda mínimo-máximo por ventana
+             * @default none
+             * @enum {string}
+             */
+            mode: "none" | "mean" | "band";
+            /** Window Seconds */
+            window_seconds?: number | null;
+        };
+        /** ArchiveIn */
+        ArchiveIn: {
+            /** Revision */
+            revision: number;
         };
         /** BootIntegrity */
         BootIntegrity: {
@@ -774,15 +1036,243 @@ export interface components {
             /** New Password */
             new_password: string;
         };
+        /** Chart */
+        Chart: {
+            /**
+             * Chart Id
+             * Format: uuid
+             */
+            chart_id: string;
+            /** Tenant Id */
+            tenant_id: string;
+            /** Name */
+            name: string;
+            /** Description */
+            description: string | null;
+            /**
+             * Visibility
+             * @enum {string}
+             */
+            visibility: "private" | "tenant";
+            /** Spec Version */
+            spec_version: number;
+            spec: components["schemas"]["ChartSpec"];
+            /** Revision */
+            revision: number;
+            /** Created By */
+            created_by: number;
+            /** Created By Email */
+            created_by_email: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Can Edit */
+            can_edit: boolean;
+        };
+        /** ChartIn */
+        ChartIn: {
+            /** Name */
+            name: string;
+            /** Description */
+            description?: string | null;
+            /**
+             * Visibility
+             * @default private
+             * @enum {string}
+             */
+            visibility: "private" | "tenant";
+            spec: components["schemas"]["ChartSpec"];
+        };
+        /**
+         * ChartSpec
+         * @description Especificación v1. ``kind``: ``time`` (series en el tiempo), ``xy`` (Y frente a X de
+         *     la misma observación) o ``live`` (en vivo, con estadísticas móviles).
+         */
+        ChartSpec: {
+            /**
+             * Kind
+             * @default time
+             * @enum {string}
+             */
+            kind: "time" | "xy" | "live";
+            /** Series */
+            series: components["schemas"]["SeriesRef"][];
+            /**
+             * X Field
+             * @description Campo del eje X (solo kind=xy)
+             */
+            x_field?: string | null;
+            /**
+             * Time Basis
+             * @default server
+             * @enum {string}
+             */
+            time_basis: "server" | "device";
+            /** Range */
+            range?: components["schemas"]["RelativeRange"] | components["schemas"]["AbsoluteRange"];
+            aggregation?: components["schemas"]["Aggregation"];
+            /** Thresholds */
+            thresholds?: components["schemas"]["Threshold"][];
+            /** Rolling Points */
+            rolling_points?: number | null;
+            /**
+             * Show Marks
+             * @default true
+             */
+            show_marks: boolean;
+        };
+        /** ChartUpdate */
+        ChartUpdate: {
+            /** Name */
+            name: string;
+            /** Description */
+            description?: string | null;
+            /**
+             * Visibility
+             * @default private
+             * @enum {string}
+             */
+            visibility: "private" | "tenant";
+            spec: components["schemas"]["ChartSpec"];
+            /**
+             * Revision
+             * @description Revisión que se editó (control de concurrencia)
+             */
+            revision: number;
+        };
         /**
          * Classification
          * @enum {string}
          */
         Classification: "NEW" | "GAP" | "OUT_OF_ORDER" | "DUPLICATED" | "IDENTITY_CONFLICT";
+        /**
+         * Condition
+         * @description Condición sobre el valor numérico de un campo de ``data``.
+         *
+         *     ``is_null`` es verdadera si el campo falta, es null o no es un número;
+         *     ``is_number`` es la contraria. ``between`` incluye los dos extremos.
+         */
+        Condition: {
+            /** Field */
+            field: string;
+            op: components["schemas"]["ConditionOp"];
+            /** Value */
+            value?: number | null;
+            /** Value2 */
+            value2?: number | null;
+        };
+        /**
+         * ConditionOp
+         * @enum {string}
+         */
+        ConditionOp: "lt" | "lte" | "gt" | "gte" | "eq" | "ne" | "between" | "is_null" | "is_number";
         /** CredentialRevoke */
         CredentialRevoke: {
             /** Reason */
             reason?: string | null;
+        };
+        /** Dashboard */
+        Dashboard: {
+            /**
+             * Dashboard Id
+             * Format: uuid
+             */
+            dashboard_id: string;
+            /** Tenant Id */
+            tenant_id: string;
+            /** Name */
+            name: string;
+            /** Description */
+            description: string | null;
+            /**
+             * Visibility
+             * @enum {string}
+             */
+            visibility: "private" | "tenant";
+            /** Layout */
+            layout: components["schemas"]["DashboardItem"][];
+            /** Revision */
+            revision: number;
+            /** Created By */
+            created_by: number;
+            /** Created By Email */
+            created_by_email: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Can Edit */
+            can_edit: boolean;
+            /**
+             * Charts
+             * @description Gráficas del tablero visibles para quien lo abre (las demás se omiten)
+             */
+            charts?: components["schemas"]["Chart"][];
+            /**
+             * Hidden Charts
+             * @description Gráficas del tablero que este usuario no puede ver o archivadas
+             * @default 0
+             */
+            hidden_charts: number;
+        };
+        /** DashboardIn */
+        DashboardIn: {
+            /** Name */
+            name: string;
+            /** Description */
+            description?: string | null;
+            /**
+             * Visibility
+             * @default private
+             * @enum {string}
+             */
+            visibility: "private" | "tenant";
+            /** Layout */
+            layout?: components["schemas"]["DashboardItem"][];
+        };
+        /** DashboardItem */
+        DashboardItem: {
+            /**
+             * Chart Id
+             * Format: uuid
+             */
+            chart_id: string;
+            /**
+             * Width
+             * @default full
+             * @enum {string}
+             */
+            width: "full" | "half";
+        };
+        /** DashboardUpdate */
+        DashboardUpdate: {
+            /** Name */
+            name: string;
+            /** Description */
+            description?: string | null;
+            /**
+             * Visibility
+             * @default private
+             * @enum {string}
+             */
+            visibility: "private" | "tenant";
+            /** Layout */
+            layout?: components["schemas"]["DashboardItem"][];
+            /** Revision */
+            revision: number;
         };
         /**
          * DeliveryType
@@ -945,6 +1435,39 @@ export interface components {
         LogoutRequest: {
             /** Refresh Token */
             refresh_token?: string | null;
+        };
+        /** Mark */
+        Mark: {
+            /** T Ms */
+            t_ms: number;
+            /** Boot Counter */
+            boot_counter: number;
+            /** Sample Sequence */
+            sample_sequence: number;
+            /** Observation Id */
+            observation_id: number;
+            kind: components["schemas"]["MarkKind"];
+            /**
+             * Count
+             * @description Recepciones de ese tipo para la identidad
+             */
+            count: number;
+        };
+        /**
+         * MarkKind
+         * @enum {string}
+         */
+        MarkKind: "DUPLICATED" | "IDENTITY_CONFLICT" | "OUT_OF_ORDER";
+        /** MarkList */
+        MarkList: {
+            /** Node Id */
+            node_id: string;
+            /** Time Basis */
+            time_basis: string;
+            /** Items */
+            items: components["schemas"]["Mark"][];
+            /** Truncated */
+            truncated: boolean;
         };
         /** Member */
         Member: {
@@ -1364,6 +1887,135 @@ export interface components {
                 [key: string]: string;
             }[] | null;
         };
+        /**
+         * QueryExportFormat
+         * @enum {string}
+         */
+        QueryExportFormat: "csv" | "ndjson";
+        /** QueryPage */
+        QueryPage: {
+            /** Items */
+            items: components["schemas"]["QueryRow"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+            /**
+             * Total
+             * @description Filas que cumplen la consulta (si se pidió)
+             */
+            total: number | null;
+            /**
+             * Query Sha256
+             * @description SHA-256 de la consulta canónica (reproducibilidad)
+             */
+            query_sha256: string;
+            /**
+             * Query
+             * @description Consulta canónica que se ejecutó
+             */
+            query: {
+                [key: string]: unknown;
+            };
+            /** Limit */
+            limit: number;
+        };
+        /**
+         * QueryRequest
+         * @description Consulta del explorador. Todos los filtros se combinan con AND.
+         */
+        QueryRequest: {
+            /** Node Ids */
+            node_ids: string[];
+            /**
+             * Time Basis
+             * @default server
+             * @enum {string}
+             */
+            time_basis: "server" | "device";
+            /** From */
+            from?: string | null;
+            /** To */
+            to?: string | null;
+            /** Boot Counter */
+            boot_counter?: number | null;
+            /** From Sequence */
+            from_sequence?: number | null;
+            /** To Sequence */
+            to_sequence?: number | null;
+            /**
+             * Classifications
+             * @description Clasificación de la recepción canónica (la que creó la observación)
+             */
+            classifications?: ("NEW" | "GAP" | "OUT_OF_ORDER")[];
+            /** Time Quality */
+            time_quality?: ("SYNCED" | "UNSYNCED" | "NO_DEVICE_TIME")[];
+            /** Delivery Type */
+            delivery_type?: ("LIVE" | "BACKLOG") | null;
+            /**
+             * With Duplicates
+             * @description true: solo identidades que llegaron más de una vez
+             */
+            with_duplicates?: boolean | null;
+            /**
+             * With Conflicts
+             * @description true: solo identidades con una recepción IDENTITY_CONFLICT
+             */
+            with_conflicts?: boolean | null;
+            /** Conditions */
+            conditions?: components["schemas"]["Condition"][];
+            /** Fields */
+            fields?: string[];
+            /**
+             * Order
+             * @default desc
+             * @enum {string}
+             */
+            order: "asc" | "desc";
+        };
+        /** QueryRow */
+        QueryRow: {
+            /** Observation Id */
+            observation_id: number;
+            /** Node Id */
+            node_id: string;
+            /** Boot Counter */
+            boot_counter: number;
+            /** Sample Sequence */
+            sample_sequence: number;
+            /** Server Received At */
+            server_received_at: string;
+            /** Device Utc */
+            device_utc: string | null;
+            /** Time Quality */
+            time_quality: string;
+            /** Delivery Type */
+            delivery_type: string;
+            /**
+             * Classification
+             * @description Clasificación de la recepción canónica
+             */
+            classification: string | null;
+            /**
+             * Receptions
+             * @description Veces que llegó la identidad (1 = sin duplicados)
+             */
+            receptions: number;
+            /**
+             * Conflicts
+             * @description Recepciones IDENTITY_CONFLICT de la identidad
+             */
+            conflicts: number;
+            /** First Raw Message Id */
+            first_raw_message_id: number;
+            /** Observation Sha256 */
+            observation_sha256: string;
+            /**
+             * Values
+             * @description Valor JSON de cada campo pedido tal como está en data (null si falta)
+             */
+            values: {
+                [key: string]: unknown;
+            };
+        };
         /** RawMessage */
         RawMessage: {
             /** Raw Message Id */
@@ -1510,6 +2162,16 @@ export interface components {
             /** Refresh Token */
             refresh_token: string;
         };
+        /** RelativeRange */
+        RelativeRange: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            mode: "relative";
+            /** Last Seconds */
+            last_seconds: number;
+        };
         /** Series */
         Series: {
             /** Node Id */
@@ -1587,6 +2249,15 @@ export interface components {
              */
             to_t_ms: number | null;
         };
+        /** SeriesRef */
+        SeriesRef: {
+            /** Node Id */
+            node_id: string;
+            /** Field */
+            field: string;
+            /** Label */
+            label?: string | null;
+        };
         /** Session */
         Session: {
             /** Access Token */
@@ -1651,6 +2322,22 @@ export interface components {
         TenantUpdate: {
             /** Name */
             name: string;
+        };
+        /** Threshold */
+        Threshold: {
+            /** Value */
+            value: number;
+            /**
+             * Label
+             * @default
+             */
+            label: string;
+            /**
+             * Kind
+             * @default upper
+             * @enum {string}
+             */
+            kind: "upper" | "lower";
         };
         /**
          * TimeAxis
@@ -1726,6 +2413,60 @@ export interface components {
          * @enum {string}
          */
         ValidationStatus: "ACCEPTED" | "REJECTED";
+        /** XYField */
+        XYField: {
+            /** Path */
+            path: string;
+            /** Unit */
+            unit: string | null;
+        };
+        /** XYSeries */
+        XYSeries: {
+            /** Node Id */
+            node_id: string;
+            x: components["schemas"]["XYField"];
+            y: components["schemas"]["XYField"];
+            /** Time Basis */
+            time_basis: string;
+            /**
+             * Total Pairs
+             * @description Observaciones con X e Y numéricos en el rango
+             */
+            total_pairs: number;
+            /**
+             * Incomplete
+             * @description Observaciones del rango sin X o sin Y numérico
+             */
+            incomplete: number;
+            /**
+             * Reduced
+             * @description True si se aplicó la reducción por rejilla
+             */
+            reduced: boolean;
+            /**
+             * Reduction
+             * @description 'grid': una observación real por celda de la rejilla, sin interpolar
+             */
+            reduction: string | null;
+            /**
+             * Grid
+             * @description Celdas por eje de la rejilla, si se redujo
+             */
+            grid: number | null;
+            /**
+             * Points
+             * @description [x, y, boot_counter, sample_sequence, observation_id, t_ms, observaciones_en_la_celda]
+             */
+            points: [
+                number,
+                number,
+                number,
+                number,
+                number,
+                number,
+                number
+            ][];
+        };
         /** AuditEvent */
         app__queries__schemas__AuditEvent: {
             /** Audit Event Id */
@@ -3570,6 +4311,528 @@ export interface operations {
                 content: {
                     "application/octet-stream": unknown;
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    query_observations_api_v1_query_observations_post: {
+        parameters: {
+            query?: {
+                limit?: number;
+                cursor?: string | null;
+                /** @description Contar las filas que cumplen */
+                with_total?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QueryRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QueryPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_query_api_v1_query_export_post: {
+        parameters: {
+            query?: {
+                format?: components["schemas"]["QueryExportFormat"];
+                max_rows?: number;
+                embed_metadata?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QueryRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": unknown;
+                    "application/x-ndjson": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_xy_api_v1_nodes__node_id__xy_get: {
+        parameters: {
+            query: {
+                /** @description Campo del eje X (ruta con puntos dentro de data) */
+                x: string;
+                /** @description Campo del eje Y (ruta con puntos dentro de data) */
+                y: string;
+                /** @description Inicio (incluido), con zona */
+                from?: string | null;
+                /** @description Fin (excluido), con zona */
+                to?: string | null;
+                time_basis?: components["schemas"]["TimeAxis"];
+                max_points?: number;
+            };
+            header?: never;
+            path: {
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["XYSeries"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_marks_api_v1_nodes__node_id__marks_get: {
+        parameters: {
+            query?: {
+                /** @description Inicio (incluido), con zona */
+                from?: string | null;
+                /** @description Fin (excluido), con zona */
+                to?: string | null;
+                time_basis?: components["schemas"]["TimeAxis"];
+            };
+            header?: never;
+            path: {
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarkList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    live_api_v1_nodes__node_id__live_get: {
+        parameters: {
+            query?: {
+                /** @description Campos numéricos de data que se emiten con cada observación */
+                fields?: string[];
+                /** @description Emitir desde este server_received_at (por defecto, hace 60 s) */
+                since?: string | null;
+                max_seconds?: number;
+            };
+            header?: never;
+            path: {
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_charts_api_v1_tenants__tenant_id__charts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Chart"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_chart_api_v1_tenants__tenant_id__charts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChartIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Chart"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_chart_api_v1_charts__chart_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chart_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Chart"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_chart_api_v1_charts__chart_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chart_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChartUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Chart"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    archive_chart_api_v1_charts__chart_id__archive_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chart_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ArchiveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_dashboards_api_v1_tenants__tenant_id__dashboards_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Dashboard"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_dashboard_api_v1_tenants__tenant_id__dashboards_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DashboardIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Dashboard"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_dashboard_api_v1_dashboards__dashboard_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dashboard_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Dashboard"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_dashboard_api_v1_dashboards__dashboard_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dashboard_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DashboardUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Dashboard"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    archive_dashboard_api_v1_dashboards__dashboard_id__archive_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dashboard_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ArchiveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
