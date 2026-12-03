@@ -210,6 +210,11 @@ def test_sesion_exclusiva_explicita_y_derivada(clean_env: pytest.MonkeyPatch) ->
     assert Settings(_env_file=None).mqtt_connect_client_id != derived
 
 
+def test_sesion_exclusiva_vacia_se_deriva(clean_env: pytest.MonkeyPatch) -> None:
+    _apply_env(clean_env, MQTT_SESSION_CLIENT_ID="")
+    assert Settings(_env_file=None).mqtt_connect_client_id == "ingesta-all"
+
+
 def test_sesion_exclusiva_invalida(clean_env: pytest.MonkeyPatch) -> None:
     _apply_env(clean_env, MQTT_SESSION_CLIENT_ID="con espacio")
     with pytest.raises(ValidationError, match="mqtt_session_client_id"):

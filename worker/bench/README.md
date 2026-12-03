@@ -37,10 +37,20 @@ escenarios nuevos. El informe JSON es la función de aptitud de las variantes �
 | `db-down` | — | `docker compose pause postgres` |
 | `broker-down` | — | Parada ordenada de Mosquitto |
 | `broker-crash` | — | SIGKILL a Mosquitto |
-| `two-replicas` | — | Dos réplicas en `$share`; una muere y vuelve |
+| `two-replicas` | — | Dos réplicas (activa y reserva en modo exclusivo, o ambas en `$share`); la primera muere y vuelve |
 | `burst` | — | Todos acumulan y vuelven a la vez (ráfaga de backlog) |
 | `classification` | — | Inyecta GAP, OUT_OF_ORDER, DUPLICATED, IDENTITY_CONFLICT y un reinicio |
 | `saturation` | — | Carga ofrecida mayor que la capacidad; mide msg/s por réplica |
+
+## Modo de suscripción (ADR-008)
+
+`--subscription-mode exclusive` (por defecto) arranca el worker con
+`MQTT_SUBSCRIPTION_MODE=exclusive`: suscripción normal y una sola réplica
+activa; con `--replicas 2` la segunda espera en reserva y toma la sesión si la
+primera cae. `--subscription-mode shared` reproduce el worker anterior con
+`$share` (útil para comparar; pierde mensajes si Mosquitto se reinicia). Las
+variables `INGEST_BATCH_MAX`, `INGEST_DEFER_WRITES` e `INGEST_OVERLAP_CHUNK` del
+entorno pasan tal cual al worker, así se comparan variantes de capacidad.
 
 ## Uso
 

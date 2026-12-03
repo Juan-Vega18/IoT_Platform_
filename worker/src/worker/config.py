@@ -63,7 +63,19 @@ class Settings(BaseSettings):
 
     # Mensajes por transacción (ADR-008). Solo agrupa lo que ya espera en la cola
     # local; el ACK de cada uno sigue después del COMMIT y en orden.
-    ingest_batch_max: int = Field(default=1, ge=1, le=1000)
+    ingest_batch_max: int = Field(default=100, ge=1, le=1000)
+    # Envía juntas, al final del lote, las escrituras que ninguna clasificación lee.
+    ingest_defer_writes: bool = True
+    # Valida el tramo siguiente del lote en otro hilo mientras se escribe (0 = no).
+    ingest_overlap_chunk: int = Field(default=50, ge=0, le=1000)
+    # Inserta raw_messages y observations en una sola sentencia (CTE).
+    ingest_combine_inserts: bool = True
+    # Clasifica el lote con una lectura por tramo en vez de una consulta por mensaje.
+    ingest_batch_classify: bool = True
+    # El catálogo reutiliza una conexión en vez de abrir una por consulta.
+    ingest_registry_reuse_connection: bool = True
+    # Envía los INSERT del lote en modo pipeline (requiere clasificar por lote y diferir).
+    ingest_pipeline: bool = True
 
     # Límite del payload del contrato v1 (16 KiB, ADR-003 §3).
     max_payload_bytes: int = Field(default=16384, ge=1)
@@ -88,6 +100,14 @@ class Settings(BaseSettings):
     @classmethod
     def _normalize_ca_file(cls, value: object) -> object:
         """Un valor vacío significa usar la CA del sistema."""
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
+
+    @field_validator("mqtt_session_client_id", mode="before")
+    @classmethod
+    def _normalize_session_client_id(cls, value: object) -> object:
+        """Un valor vacío significa derivarlo del grupo y del filtro de tenant."""
         if isinstance(value, str) and not value.strip():
             return None
         return value
@@ -240,6 +260,12 @@ class Settings(BaseSettings):
             "database_url": self.masked_database_url(),
             "max_payload_bytes": self.max_payload_bytes,
             "ingest_batch_max": self.ingest_batch_max,
+            "ingest_defer_writes": self.ingest_defer_writes,
+            "ingest_overlap_chunk": self.ingest_overlap_chunk,
+            "ingest_combine_inserts": self.ingest_combine_inserts,
+            "ingest_batch_classify": self.ingest_batch_classify,
+            "ingest_registry_reuse_connection": self.ingest_registry_reuse_connection,
+            "ingest_pipeline": self.ingest_pipeline,
         }
 
     def __repr__(self) -> str:

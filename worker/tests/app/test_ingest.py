@@ -269,7 +269,7 @@ def test_insert_bloqueado_se_reentrega(
                         """SELECT EXISTS (
                             SELECT 1 FROM pg_stat_activity
                             WHERE %s = ANY(pg_blocking_pids(pid))
-                              AND query LIKE 'INSERT INTO raw_messages%%'
+                              AND query LIKE '%%INSERT INTO raw_messages%%'
                         )""",
                         (blocker.info.backend_pid,),
                     ).fetchone()[0],

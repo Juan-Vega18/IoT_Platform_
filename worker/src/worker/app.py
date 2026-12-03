@@ -32,13 +32,21 @@ def _database_conninfo(settings: Settings) -> str:
 
 
 def _build(settings: Settings, conninfo: str) -> tuple[IngestClient, IngestRepository]:
-    registry = PgRegistry(lambda: psycopg.connect(conninfo))
+    registry = PgRegistry(
+        lambda: psycopg.connect(conninfo),
+        reuse_connection=settings.ingest_registry_reuse_connection,
+    )
     repository = IngestRepository(
         conninfo,
         registry,
         receiver_id=settings.mqtt_client_id,
         broker_id=settings.broker_id,
         max_payload_bytes=settings.max_payload_bytes,
+        defer_writes=settings.ingest_defer_writes,
+        overlap_chunk=settings.ingest_overlap_chunk,
+        combine_inserts=settings.ingest_combine_inserts,
+        batch_classify=settings.ingest_batch_classify,
+        pipeline=settings.ingest_pipeline,
     )
     # El repositorio serializa las transacciones de ingesta y del hilo de red.
     client = IngestClient(
