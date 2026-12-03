@@ -1,0 +1,1149 @@
+{
+  "scenario": "broker-crash",
+  "paper_equivalent": null,
+  "params": {
+    "nodes": 5,
+    "rate_hz": 1.0,
+    "outage_seconds": 45.0,
+    "warmup_seconds": 20.0,
+    "tail_seconds": 20.0,
+    "duration_seconds": 60.0,
+    "duplicate_rate": 0.02,
+    "replicas": 1,
+    "seed": 1,
+    "drain_timeout": 900.0
+  },
+  "started_at": "2026-12-02T23:10:07.234451+00:00",
+  "duration_s": 150.2,
+  "nodes_drained": true,
+  "node_reboots": 0,
+  "duplicates_injected": 6,
+  "worker_starts": 1,
+  "offered_msg_s": 5.0,
+  "timeline": [
+    {
+      "at": 1796253011.6043801,
+      "event": "scenario_start",
+      "scenario": "broker-crash"
+    },
+    {
+      "at": 1796253031.6047373,
+      "event": "broker_sigkill"
+    },
+    {
+      "at": 1796253076.864495,
+      "event": "broker_start"
+    },
+    {
+      "at": 1796253097.1543968,
+      "event": "sampling_stopped"
+    },
+    {
+      "at": 1796253097.1546938,
+      "event": "nodes_drained",
+      "ok": true
+    },
+    {
+      "at": 1796253157.4794211,
+      "event": "db_settled",
+      "stored": 125
+    }
+  ],
+  "git_commit": "dc8d6e171f34844b33178ea4c3a45f8538699867",
+  "tenant": "bench-054a4e8c",
+  "nodes": 5,
+  "expected_identities": 430,
+  "stored_observations": 125,
+  "missing_count": 305,
+  "missing": [
+    [
+      "bench-054a4e8c-n000",
+      0,
+      21
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      22
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      23
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      24
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      25
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      26
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      27
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      28
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      29
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      30
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      31
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      32
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      33
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      34
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      35
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      36
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      37
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      38
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      39
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      40
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      41
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      42
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      43
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      44
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      45
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      46
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      47
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      48
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      49
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      50
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      51
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      52
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      53
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      54
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      55
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      56
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      57
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      58
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      59
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      60
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      61
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      62
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      63
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      64
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      65
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      66
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      67
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      68
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      69
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      70
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      71
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      72
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      73
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      74
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      75
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      76
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      77
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      78
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      79
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      80
+    ],
+    [
+      "bench-054a4e8c-n000",
+      0,
+      81
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      21
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      22
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      23
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      24
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      25
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      26
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      27
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      28
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      29
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      30
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      31
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      32
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      33
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      34
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      35
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      36
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      37
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      38
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      39
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      40
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      41
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      42
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      43
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      44
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      45
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      46
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      47
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      48
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      49
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      50
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      51
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      52
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      53
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      54
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      55
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      56
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      57
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      58
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      59
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      60
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      61
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      62
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      63
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      64
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      65
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      66
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      67
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      68
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      69
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      70
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      71
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      72
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      73
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      74
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      75
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      76
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      77
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      78
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      79
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      80
+    ],
+    [
+      "bench-054a4e8c-n001",
+      0,
+      81
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      21
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      22
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      23
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      24
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      25
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      26
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      27
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      28
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      29
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      30
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      31
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      32
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      33
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      34
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      35
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      36
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      37
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      38
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      39
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      40
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      41
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      42
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      43
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      44
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      45
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      46
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      47
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      48
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      49
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      50
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      51
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      52
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      53
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      54
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      55
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      56
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      57
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      58
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      59
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      60
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      61
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      62
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      63
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      64
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      65
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      66
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      67
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      68
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      69
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      70
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      71
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      72
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      73
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      74
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      75
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      76
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      77
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      78
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      79
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      80
+    ],
+    [
+      "bench-054a4e8c-n002",
+      0,
+      81
+    ],
+    [
+      "bench-054a4e8c-n003",
+      0,
+      21
+    ],
+    [
+      "bench-054a4e8c-n003",
+      0,
+      22
+    ],
+    [
+      "bench-054a4e8c-n003",
+      0,
+      23
+    ],
+    [
+      "bench-054a4e8c-n003",
+      0,
+      24
+    ],
+    [
+      "bench-054a4e8c-n003",
+      0,
+      25
+    ],
+    [
+      "bench-054a4e8c-n003",
+      0,
+      26
+    ],
+    [
+      "bench-054a4e8c-n003",
+      0,
+      27
+    ],
+    [
+      "bench-054a4e8c-n003",
+      0,
+      28
+    ],
+    [
+      "bench-054a4e8c-n003",
+      0,
+      29
+    ],
+    [
+      "bench-054a4e8c-n003",
+      0,
+      30
+    ],
+    [
+      "bench-054a4e8c-n003",
+      0,
+      31
+    ],
+    [
+      "bench-054a4e8c-n003",
+      0,
+      32
+    ],
+    [
+      "bench-054a4e8c-n003",
+      0,
+      33
+    ],
+    [
+      "bench-054a4e8c-n003",
+      0,
+      34
+    ],
+    [
+      "bench-054a4e8c-n003",
+      0,
+      35
+    ],
+    [
+      "bench-054a4e8c-n003",
+      0,
+      36
+    ],
+    [
+      "bench-054a4e8c-n003",
+      0,
+      37
+    ]
+  ],
+  "missing_detail": {
+    "acked_by_broker": 305,
+    "first_publish_at": 1796253077.7265732,
+    "last_publish_at": 1796253092.5019085,
+    "by_last_delivery": {
+      "BACKLOG": 233,
+      "LIVE": 72
+    }
+  },
+  "unexpected_count": 0,
+  "raw_classifications": {
+    "NEW": 120,
+    "DUPLICATED": 1,
+    "GAP": 5
+  },
+  "oracle_classifications": {
+    "NEW": 120,
+    "DUPLICATED": 1,
+    "GAP": 5
+  },
+  "classification_mismatches": [],
+  "classification_mismatch_count": 0,
+  "duplicates_raw": 1,
+  "identity_conflicts": 0,
+  "rejected": 0,
+  "gaps_now": 305,
+  "audit_events": {
+    "DUPLICATE_RECEIVED": 1,
+    "SEQUENCE_GAP_DETECTED": 5,
+    "WORKER_CONNECTED": 2,
+    "WORKER_DISCONNECTED": 1
+  },
+  "delivery_types": {
+    "BACKLOG": 5,
+    "LIVE": 120
+  },
+  "time_quality": {
+    "SYNCED": 50,
+    "UNSYNCED": 50,
+    "NO_DEVICE_TIME": 25
+  },
+  "persisted_during_db_outage": null,
+  "latency_ms": {
+    "live_publish_to_persisted": {
+      "n": 120,
+      "p50": 4.51,
+      "p95": 28.53,
+      "p99": 69.2,
+      "max": 86.61,
+      "mean": 9.9
+    },
+    "live_publish_to_server_received": {
+      "n": 120,
+      "p50": 0.86,
+      "p95": 12.23,
+      "p99": 16.22,
+      "max": 16.96,
+      "mean": 2.74
+    },
+    "received_to_persisted": {
+      "n": 125,
+      "p50": 2.98,
+      "p95": 47.19,
+      "p99": 79.12,
+      "max": 86.13,
+      "mean": 9.23
+    },
+    "backlog_taken_to_persisted": {
+      "n": 5,
+      "p50": 71.56,
+      "p95": 84.37,
+      "p99": 84.37,
+      "max": 84.37,
+      "mean": 66.21
+    }
+  },
+  "throughput_msg_s": 1.47,
+  "drain_throughput_msg_s": null,
+  "checks": {
+    "zero_missing": false,
+    "zero_unexpected": true,
+    "classification_matches_oracle": true,
+    "no_unexpected_identity_conflicts": true,
+    "no_rejected": true,
+    "no_gaps_now": false,
+    "worker_survived_broker_outage": true,
+    "nodes_drained": true
+  },
+  "verdict": "FAIL"
+}

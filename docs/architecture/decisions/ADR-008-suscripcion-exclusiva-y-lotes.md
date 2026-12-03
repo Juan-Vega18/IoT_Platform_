@@ -57,12 +57,19 @@ Optimizaciones que compitieron (función de aptitud: escenario `saturation` del 
 - `INGEST_OVERLAP_CHUNK`: la validación del tramo siguiente del lote corre en otro hilo mientras el actual espera a PostgreSQL.
 - `INGEST_COMBINE_INSERTS`: `raw_messages` y `observations` en una sola sentencia.
 
+- `INGEST_BATCH_CLASSIFY`: el lote lee una vez el estado que necesita la clasificación y lo mantiene en memoria (válido porque tiene los cerrojos de sus nodos desde el principio).
+- `INGEST_REGISTRY_REUSE_CONNECTION`: el catálogo de nodos usa una conexión persistente en vez de abrir una por consulta.
+- `INGEST_PIPELINE`: los INSERT del lote se envían en modo pipeline de PostgreSQL.
+- Los cerrojos por nodo del lote se toman en una sola sentencia.
+
+Ganó la combinación de todas (variante U de T2.8b): lote de 100, solape de 50 y el resto activado; son los valores por defecto. **Una réplica pasa de 262 a 482 msg/s de media** (5 ejecuciones, 448 a 516). El objetivo de 500 de ADR-004 se roza pero no se cumple de forma estable en la máquina del banco (4 vCPU compartidas con PostgreSQL, Mosquitto, el simulador y el proxy de Docker). Cada opción se puede desactivar por entorno para volver al comportamiento anterior (`INGEST_BATCH_MAX=1` y las demás a `false`/`0`).
+
 No se usó `synchronous_commit = off` ni nada que confirme al broker antes de que el COMMIT sea durable.
 
 ## Consecuencias
 
 - R9 de ADR-007 queda cerrado en Mosquitto (medido) y, con una suscripción normal, no depende de cómo trate HiveMQ `$share`. **Hay que confirmarlo en el clúster de J** con M4 (escenarios `worker-down` y, si HiveMQ lo permite, un reinicio).
 - **M1 de ADR-007 cambia de sentido:** las dos réplicas siguen siendo obligatorias, pero la segunda es reserva caliente, no reparto de carga. Ventaja medida: cuando cae la activa, la reserva hereda la cola y nada espera a que vuelva la réplica caída (hallazgo 3 de T2.8 desaparece).
-- La capacidad total de un grupo es la de una réplica. Con el objetivo de ADR-004 alcanzado (o no, ver T2.8b) por réplica, más capacidad exige repartir por tenant.
+- La capacidad total de un grupo es la de una réplica (≈482 msg/s medidos). Más capacidad exige repartir por tenant o un PostgreSQL con más holgura.
 - Riesgo residual: con SIGKILL al broker, Mosquitto guarda su base cada `autosave_interval` (1 s en el banco); lo recibido en ese último segundo podría perderse. Es un riesgo del broker, no del worker; en HiveMQ Cloud depende de su replicación.
 - El README de `worker/` (punto 2, suscripción compartida) queda superado por este ADR.
