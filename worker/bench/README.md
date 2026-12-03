@@ -49,8 +49,14 @@ escenarios nuevos. El informe JSON es la funci贸n de aptitud de las variantes 馃
 activa; con `--replicas 2` la segunda espera en reserva y toma la sesi贸n si la
 primera cae. `--subscription-mode shared` reproduce el worker anterior con
 `$share` (煤til para comparar; pierde mensajes si Mosquitto se reinicia). Las
-variables `INGEST_BATCH_MAX`, `INGEST_DEFER_WRITES` e `INGEST_OVERLAP_CHUNK` del
-entorno pasan tal cual al worker, as铆 se comparan variantes de capacidad.
+variables `INGEST_*` del entorno pasan tal cual al worker, as铆 se comparan
+variantes de capacidad.
+
+El banco usa una ventana de 100 mensajes sin confirmar. Para medir si una
+ventana mayor ayuda, ejecuta `saturation` con `BENCH_MQTT_MAX_INFLIGHT=200`.
+El banco guarda la configuraci贸n de Mosquitto de esa variante en su propio
+directorio de ejecuci贸n. En `compete_variants.sh` las tres 煤ltimas columnas
+opcionales son `set_flush`, `ack_chunk` y `broker_inflight`.
 
 ## Uso
 

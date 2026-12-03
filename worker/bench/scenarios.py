@@ -288,7 +288,7 @@ def run(name: str, params: Params, out: Path | None = None,
     node_ids = [f"{tenant}-n{i:03d}" for i in range(params.nodes)]
     run_dir = (artifacts_dir or Path("bench/runs")) / f"{name}-{run_id}"
     run_dir.mkdir(parents=True, exist_ok=True)
-    stack = BenchStack(run_id)
+    stack = BenchStack(run_id, run_dir)
     started = time.time()
     fleet: Fleet | None = None
     ctx: Context | None = None

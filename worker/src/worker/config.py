@@ -64,8 +64,12 @@ class Settings(BaseSettings):
     # Mensajes por transacción (ADR-009). Solo agrupa lo que ya espera en la cola
     # local; el ACK de cada uno sigue después del COMMIT y en orden.
     ingest_batch_max: int = Field(default=100, ge=1, le=1000)
+    # Tope adicional por COMMIT para devolver crédito antes al broker (0 = sin tope adicional).
+    ingest_ack_chunk: int = Field(default=75, ge=0, le=1000)
     # Envía juntas, al final del lote, las escrituras que ninguna clasificación lee.
     ingest_defer_writes: bool = True
+    # Usa sentencias por conjunto para las escrituras diferidas.
+    ingest_set_flush: bool = True
     # Valida el tramo siguiente del lote en otro hilo mientras se escribe (0 = no).
     ingest_overlap_chunk: int = Field(default=50, ge=0, le=1000)
     # Inserta raw_messages y observations en una sola sentencia (CTE).
@@ -260,7 +264,9 @@ class Settings(BaseSettings):
             "database_url": self.masked_database_url(),
             "max_payload_bytes": self.max_payload_bytes,
             "ingest_batch_max": self.ingest_batch_max,
+            "ingest_ack_chunk": self.ingest_ack_chunk,
             "ingest_defer_writes": self.ingest_defer_writes,
+            "ingest_set_flush": self.ingest_set_flush,
             "ingest_overlap_chunk": self.ingest_overlap_chunk,
             "ingest_combine_inserts": self.ingest_combine_inserts,
             "ingest_batch_classify": self.ingest_batch_classify,

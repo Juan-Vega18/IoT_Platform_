@@ -27,18 +27,30 @@ def free_port() -> int:
 class BenchStack:
     """Un PostgreSQL y un Mosquitto propios de una ejecución."""
 
-    def __init__(self, run_id: str) -> None:
+    def __init__(self, run_id: str, run_dir: Path) -> None:
         self.project = f"iotbench-{run_id}"
         self.pg_port = free_port()
         self.mqtt_port = free_port()
         self.database_url = (
             f"postgresql://iot_bench:iot_bench_only@127.0.0.1:{self.pg_port}/iot_bench"
         )
+        self.mosquitto_conf = BENCH_DIR / "mosquitto.bench.conf"
+        if value := os.getenv("BENCH_MQTT_MAX_INFLIGHT"):
+            limit = int(value)
+            if not 1 <= limit <= 65535:
+                raise ValueError("BENCH_MQTT_MAX_INFLIGHT debe estar entre 1 y 65535")
+            lines = self.mosquitto_conf.read_text().splitlines()
+            self.mosquitto_conf = (run_dir / "mosquitto.conf").resolve()
+            self.mosquitto_conf.write_text("\n".join(
+                f"max_inflight_messages {limit}" if line.startswith("max_inflight_messages ")
+                else line for line in lines
+            ) + "\n")
 
     def _compose(self, *args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
         env = os.environ | {
             "BENCH_PG_PORT": str(self.pg_port),
             "BENCH_MQTT_PORT": str(self.mqtt_port),
+            "BENCH_MOSQUITTO_CONF": str(self.mosquitto_conf),
         }
         return subprocess.run(
             ["docker", "compose", "-p", self.project, "-f", str(COMPOSE_FILE), *args],
