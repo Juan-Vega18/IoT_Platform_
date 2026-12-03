@@ -77,7 +77,7 @@ def _leadership_event(
 
 
 def _run_exclusive(settings: Settings, conninfo: str) -> None:
-    """Modo exclusivo (ADR-008): solo la réplica con el cerrojo conecta a MQTT."""
+    """Modo exclusivo (ADR-009): solo la réplica con el cerrojo conecta a MQTT."""
     client, repository = _build(settings, conninfo)
     # Keepalives TCP: un PostgreSQL caído rompe la conexión del cerrojo en segundos.
     lock_conninfo = make_conninfo(

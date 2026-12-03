@@ -51,7 +51,7 @@ class Params:
     replicas: int = 1
     seed: int = 1
     drain_timeout: float = 600.0
-    subscription_mode: str = "exclusive"  # ADR-008; "shared" reproduce el worker anterior
+    subscription_mode: str = "exclusive"  # ADR-009; "shared" reproduce el worker anterior
 
 
 @dataclass

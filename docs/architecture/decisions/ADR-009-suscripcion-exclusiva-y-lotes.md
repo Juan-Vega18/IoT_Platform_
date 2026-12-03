@@ -1,9 +1,9 @@
-# ADR-008: Suscripción exclusiva con una réplica activa, y lotes por transacción
+# ADR-009: Suscripción exclusiva con una réplica activa, y lotes por transacción
 
 - **Estado:** propuesta (PR en revisión, pendiente de aprobación de J)
 - **Fecha:** 2026-12-02
 - **Complementa:** [ADR-001](ADR-001-arquitectura-de-ingesta.md) (sustituye su suscripción `$share` como modo por defecto, sin modificar su texto), [ADR-004](ADR-004-esquema-postgresql.md) (objetivo de 500 msg/s) y [ADR-007](ADR-007-broker-hivemq-cloud-gratuito.md) (cierra R9 y cambia el sentido de M1).
-- **Evidencia:** [T2.8b, reinicio del broker y capacidad](../../resultados/T2.8b-reinicio-broker-y-capacidad.md), informes en `worker/bench/reports/adr-008/`.
+- **Evidencia:** [T2.8b, reinicio del broker y capacidad](../../resultados/T2.8b-reinicio-broker-y-capacidad.md), informes en `worker/bench/reports/adr-009/`.
 
 ## Contexto
 

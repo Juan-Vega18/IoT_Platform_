@@ -127,7 +127,7 @@ class WorkerProcess:
             "MQTT_SHARED_GROUP": "ingesta",
             "MQTT_TENANT_FILTER": tenant,
             "MQTT_SESSION_EXPIRY_SECONDS": "604800",
-            # ADR-008: en modo exclusivo las réplicas comparten la sesión MQTT.
+            # ADR-009: en modo exclusivo las réplicas comparten la sesión MQTT.
             "MQTT_SUBSCRIPTION_MODE": subscription_mode,
             "MQTT_SESSION_CLIENT_ID": "bench-ingesta",
         }

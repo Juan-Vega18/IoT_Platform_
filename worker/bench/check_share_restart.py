@@ -1,4 +1,4 @@
-"""¿Sobrevive una suscripción al reinicio de Mosquitto? (ADR-008)
+"""¿Sobrevive una suscripción al reinicio de Mosquitto? (ADR-009)
 
 Un suscriptor MQTT 5 con sesión persistente se suscribe y se desconecta; un
 publicador envía "before"; se reinicia el broker; el publicador envía "after";

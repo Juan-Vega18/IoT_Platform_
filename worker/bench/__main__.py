@@ -33,7 +33,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                         help="Réplicas del worker (en $share o en reserva, según el modo).")
     parser.add_argument("--subscription-mode", choices=["exclusive", "shared"],
                         default="exclusive",
-                        help="Modo de suscripción del worker (ADR-008).")
+                        help="Modo de suscripción del worker (ADR-009).")
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--drain-timeout", type=float, default=900.0)
     parser.add_argument("--out", type=Path, required=True)

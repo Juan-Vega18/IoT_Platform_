@@ -93,7 +93,7 @@ def _classify(cur: psycopg.Cursor, identity: Identity, digest: bytes, delivery: 
 
 
 class _BatchState:
-    """Estado de clasificación de un lote, leído una vez y mantenido en memoria (ADR-008).
+    """Estado de clasificación de un lote, leído una vez y mantenido en memoria (ADR-009).
 
     Reproduce _classify sin una consulta por mensaje: lee de una vez lo que
     _classify leería para las identidades del tramo y lo actualiza con cada
@@ -372,7 +372,7 @@ _UPSERT_STATE = """INSERT INTO node_state AS s (
 
 @dataclass
 class _Deferred:
-    """Escrituras que ninguna clasificación posterior del lote lee (ADR-008).
+    """Escrituras que ninguna clasificación posterior del lote lee (ADR-009).
 
     Se envían juntas antes del COMMIT, en el mismo orden en que se generaron.
     """

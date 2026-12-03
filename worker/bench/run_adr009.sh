@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Campaña "antes/después" de ADR-008 (T2.8b). Desde worker/ con Docker y .venv:
-#   bench/run_adr008.sh bench/reports/adr-008/despues
+# Campaña "antes/después" de ADR-009 (T2.8b). Desde worker/ con Docker y .venv:
+#   bench/run_adr009.sh bench/reports/adr-009/despues
 # Para el "antes" se ejecutó lo mismo en un worktree de main (dc8d6e1).
 set -uo pipefail
 cd "$(dirname "$0")/.."
-OUT=${1:-bench/reports/adr-008/despues}; shift || true; EXTRA="$*"
+OUT=${1:-bench/reports/adr-009/despues}; shift || true; EXTRA="$*"
 PY=${PY:-.venv/bin/python}
 mkdir -p "$OUT" bench/runs
 C="--nodes 5 --rate-hz 1 --warmup-seconds 20 --tail-seconds 20 --duplicate-rate 0.02"

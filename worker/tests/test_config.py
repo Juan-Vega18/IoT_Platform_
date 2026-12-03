@@ -182,7 +182,7 @@ def test_suscripciones_compartidas(clean_env: pytest.MonkeyPatch) -> None:
 
 
 def test_modo_exclusivo_por_defecto_sin_share(clean_env: pytest.MonkeyPatch) -> None:
-    """ADR-008: suscripción normal, que el broker restaura con la sesión."""
+    """ADR-009: suscripción normal, que el broker restaura con la sesión."""
     _apply_env(clean_env)
 
     settings = Settings(_env_file=None)

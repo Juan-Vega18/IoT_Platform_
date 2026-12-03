@@ -1,4 +1,4 @@
-"""Una sola réplica activa por sesión MQTT exclusiva (ADR-008).
+"""Una sola réplica activa por sesión MQTT exclusiva (ADR-009).
 
 En modo exclusivo todas las réplicas comparten el client ID MQTT para heredar
 la sesión persistente (y su cola) de la réplica que cae. Dos conexiones con el

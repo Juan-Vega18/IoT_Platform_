@@ -48,7 +48,7 @@ def test_escenario_sin_perdidas(scenario, tmp_path):
 
 @pytest.mark.parametrize("scenario", ["broker-down", "broker-crash"])
 def test_broker_reiniciado_sin_perdidas(scenario, tmp_path):
-    """R9 de ADR-007, cerrado por ADR-008: la suscripción exclusiva sobrevive al reinicio."""
+    """R9 de ADR-007, cerrado por ADR-009: la suscripción exclusiva sobrevive al reinicio."""
     report = run(scenario, SHORT, tmp_path / "report.json", tmp_path)
     failed = [name for name, ok in report["checks"].items() if not ok]
     assert report["verdict"] == "PASS", failed
@@ -57,7 +57,7 @@ def test_broker_reiniciado_sin_perdidas(scenario, tmp_path):
 
 
 @pytest.mark.xfail(strict=True, reason=(
-    "Hallazgo T2.8 (ADR-008): Mosquitto 2 no restaura las suscripciones $share tras "
+    "Hallazgo T2.8 (ADR-009): Mosquitto 2 no restaura las suscripciones $share tras "
     "reiniciar; en modo shared lo publicado antes de la resuscripción se pierde."
 ))
 def test_broker_reiniciado_modo_shared_pierde(tmp_path):

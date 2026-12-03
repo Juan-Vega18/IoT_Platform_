@@ -1,4 +1,4 @@
-"""ADR-008: lotes con ACK tras el COMMIT y en orden; sesión tomada por otra réplica."""
+"""ADR-009: lotes con ACK tras el COMMIT y en orden; sesión tomada por otra réplica."""
 
 from __future__ import annotations
 

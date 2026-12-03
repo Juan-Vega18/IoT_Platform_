@@ -25,7 +25,7 @@ from worker.mqtt.types import ConnectionEventSink, MessageHandler, ReceivedMessa
 logger = logging.getLogger(__name__)
 _SHUTDOWN_TIMEOUT_SECONDS = 5.0
 # MQTT 5: otra conexión con el mismo client ID tomó la sesión. Reconectar
-# provocaría una guerra de sesiones entre réplicas (ADR-008).
+# provocaría una guerra de sesiones entre réplicas (ADR-009).
 _SESSION_TAKEN_OVER = 142
 
 
