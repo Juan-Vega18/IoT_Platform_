@@ -1,0 +1,43 @@
+{
+  "archivo": "enose-muestra.jsonl.gz",
+  "sha256": "8eee7b5044c503faf714f3efe7e3a7516732b0d3e4164210ff1d91c3a9d8351d",
+  "importador": "1.0.0",
+  "origen": "PostgreSQL E-NOSE Fase II, tabla message_instances",
+  "muestra": true,
+  "recepciones": 3598,
+  "arranques_node_001": [
+    0,
+    12,
+    72,
+    73,
+    81,
+    116,
+    172
+  ],
+  "por_nodo_y_estado_legado": {
+    "node-001": {
+      "accepted": 1945,
+      "duplicated": 569,
+      "sequence_gap": 7,
+      "out_of_order": 1
+    },
+    "node-002": {
+      "accepted": 118,
+      "duplicated": 45,
+      "sequence_gap": 3
+    },
+    "node-003": {
+      "accepted": 573,
+      "duplicated": 33
+    },
+    "node-004": {
+      "accepted": 165,
+      "duplicated": 27
+    },
+    "node-005": {
+      "accepted": 88,
+      "duplicated": 24
+    }
+  },
+  "seudonimizado": "connectivity.wifi.{ssid,bssid,mac,ip}"
+}
